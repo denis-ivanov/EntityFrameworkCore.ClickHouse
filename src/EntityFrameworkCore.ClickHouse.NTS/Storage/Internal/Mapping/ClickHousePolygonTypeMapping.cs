@@ -1,9 +1,12 @@
 ﻿using ClickHouse.Driver.ADO.Parameters;
+using ClickHouse.EntityFrameworkCore.Extensions;
 using EntityFrameworkCore.ClickHouse.NTS.Storage.Json;
 using EntityFrameworkCore.ClickHouse.NTS.Storage.ValueConversion.Internal;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using NetTopologySuite.Geometries;
+using NetTopologySuite.IO;
+using System;
 using System.Data.Common;
 
 namespace EntityFrameworkCore.ClickHouse.NTS.Storage.Internal.Mapping;
@@ -11,7 +14,7 @@ namespace EntityFrameworkCore.ClickHouse.NTS.Storage.Internal.Mapping;
 public class ClickHousePolygonTypeMapping : RelationalGeometryTypeMapping<Polygon, byte[]>
 {
     public ClickHousePolygonTypeMapping()
-        : base(new ClickHousePolygonValueConverter(), "Polygon", ClickHouseJsonGeometryWktReaderWriter.Instance)
+        : base(new ClickHousePolygonValueConverter(), Geometry.TypeNamePolygon, ClickHouseJsonGeometryWktReaderWriter.Instance)
     {
     }
 
@@ -26,21 +29,19 @@ public class ClickHousePolygonTypeMapping : RelationalGeometryTypeMapping<Polygo
 
     protected override string AsText(object value)
     {
-        throw new NotImplementedException();
+        return ((Polygon)value).AsText();
     }
 
     protected override int GetSrid(object value)
     {
-        throw new NotImplementedException();
+        return ((Polygon)value).SRID;
     }
 
     protected override void ConfigureParameter(DbParameter parameter)
     {
-        if (parameter is ClickHouseDbParameter p)
-        {
-            p.ClickHouseType = StoreType;
-        }
+        base.ConfigureParameter(parameter);
+        ((ClickHouseDbParameter)parameter).ClickHouseType = StoreType;
     }
 
-    protected override Type WktReaderType { get; }
+    protected override Type WktReaderType => typeof(WKTReader);
 }

@@ -29,6 +29,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\EntityFrameworkCore.ClickHouse.NTS\EntityFrameworkCore.ClickHouse.NTS.csproj" />
     <ProjectReference Include="..\..\src\EntityFrameworkCore.ClickHouse\EntityFrameworkCore.ClickHouse.csproj" />
   </ItemGroup>
 
