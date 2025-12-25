@@ -81,37 +81,4 @@ public static class ClickHouseDecimal256DbFunctionsExtensions
     {
         throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDecimal256OrDefault)));
     }
-
-    /// <summary>
-    /// Performs division on two decimals. Result value will be of type Decimal256.
-    /// </summary>
-    /// <param name="x">First value.</param>
-    /// <param name="y">Second value.</param>
-    /// <param name="_">DbFunctions instance.</param>
-    /// <returns></returns>
-    /// <exception cref="InvalidOperationException">
-    /// <see cref="DivideDecimal(DbFunctions, decimal, decimal)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.
-    /// </exception>
-    /// <remarks>https://clickhouse.com/docs/sql-reference/functions/arithmetic-functions#divideDecimal</remarks>
-    public static decimal DivideDecimal(this DbFunctions _, decimal x, decimal y)
-    {
-        throw new InvalidOperationException();
-    }
-
-    /// <summary>
-    /// Performs division on two decimals. Result value will be of type Decimal256.
-    /// </summary>
-    /// <param name="x">First value.</param>
-    /// <param name="y">Second value.</param>
-    /// <param name="scale">Scale of result.</param>
-    /// <param name="_">DbFunctions instance.</param>
-    /// <returns></returns>
-    /// <exception cref="InvalidOperationException">
-    /// <see cref="DivideDecimal(DbFunctions, decimal, decimal, byte)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.
-    /// </exception>
-    /// <remarks>https://clickhouse.com/docs/sql-reference/functions/arithmetic-functions#divideDecimal</remarks>
-    public static decimal DivideDecimal(this DbFunctions _, decimal x, decimal y, [Range(0, 76)] byte scale)
-    {
-        throw new InvalidOperationException();
-    }
 }

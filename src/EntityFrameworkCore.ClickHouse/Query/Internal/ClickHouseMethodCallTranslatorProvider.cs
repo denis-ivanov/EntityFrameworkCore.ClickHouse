@@ -23,7 +23,6 @@ public sealed class ClickHouseMethodCallTranslatorProvider : RelationalMethodCal
             new ClickHouseDate32MethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseRegexMethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseBinaryPrimitivesMethodTranslator(dependencies.SqlExpressionFactory, dependencies.RelationalTypeMappingSource),
-            new ClickHouseArithmeticMethodTranslator(dependencies.SqlExpressionFactory, dependencies.RelationalTypeMappingSource),
             new ClickHouseDecimal32MethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseDecimal64MethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseDecimal128MethodTranslator(dependencies.SqlExpressionFactory),
