@@ -104,8 +104,10 @@ public class ClickHouseDateTimeOffsetTranslator : IMemberTranslator, IMethodCall
         SqlExpression wallClock = _sql.Function(
             "toDateTime64", [dateTime, _sql.Constant(7)], nullable: true, [true, false], typeof(DateTime), temporalMapping);
 
-        // ClickHouse columns have no CLR DateTimeKind. The constructor treats an unspecified offset as UTC.
-        return ToStoredValue(wallClock, _sql.Constant(FormatOffset(offset ?? TimeSpan.Zero)), mapping);
+        // The one-argument constructor requires DateTimeKind and local time-zone information.
+        return offset is TimeSpan constructorOffset
+            ? ToStoredValue(wallClock, _sql.Constant(FormatOffset(constructorOffset)), mapping)
+            : null;
     }
 
     private SqlExpression ToStoredValue(SqlExpression clock, SqlExpression offset, RelationalTypeMapping mapping)
