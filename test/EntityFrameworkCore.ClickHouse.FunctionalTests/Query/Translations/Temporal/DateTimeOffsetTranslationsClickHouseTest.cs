@@ -14,6 +14,13 @@ public class DateTimeOffsetTranslationsClickHouseTest : DateTimeOffsetTranslatio
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
     }
 
+#if NET11_0_OR_GREATER
+    // A ClickHouse DateTime column cannot supply the CLR DateTimeKind needed to infer an offset.
+    [Fact]
+    public override Task Ctor_DateTime()
+        => AssertTranslationFailed(() => base.Ctor_DateTime());
+#endif
+
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task UtcNow() => base.UtcNow();
 
