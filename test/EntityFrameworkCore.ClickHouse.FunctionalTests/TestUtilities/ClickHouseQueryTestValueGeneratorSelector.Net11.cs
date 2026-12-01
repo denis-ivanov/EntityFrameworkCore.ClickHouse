@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 
-internal sealed class ClickHouseQueryTestValueGeneratorSelector : RelationalValueGeneratorSelector
+public class ClickHouseQueryTestValueGeneratorSelector : RelationalValueGeneratorSelector
 {
     public ClickHouseQueryTestValueGeneratorSelector(ValueGeneratorSelectorDependencies dependencies)
         : base(dependencies)
