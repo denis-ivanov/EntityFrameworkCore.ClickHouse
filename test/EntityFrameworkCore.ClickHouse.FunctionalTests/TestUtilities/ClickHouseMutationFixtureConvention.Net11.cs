@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Conventions.Infrastructure;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 
-internal sealed class ClickHouseMutationFixtureConvention : IConventionSetPlugin, IModelFinalizingConvention
+public class ClickHouseMutationFixtureConvention : IConventionSetPlugin, IModelFinalizingConvention
 {
     public ConventionSet ModifyConventions(ConventionSet conventionSet)
     {
