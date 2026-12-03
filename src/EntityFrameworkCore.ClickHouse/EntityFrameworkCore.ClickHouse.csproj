@@ -30,7 +30,7 @@ Full release notes: https://github.com/denis-ivanov/EntityFrameworkCore.ClickHou
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ClickHouse.Driver" Version="1.5.0" />
+    <PackageReference Include="ClickHouse.Driver" Version="1.7.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="$(EntityFrameworkCoreVersion)" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="$(EntityFrameworkCoreVersion)" PrivateAssets="none" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="$(EntityFrameworkCoreVersion)" PrivateAssets="none" />
