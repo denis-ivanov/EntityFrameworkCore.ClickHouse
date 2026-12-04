@@ -1,3 +1,4 @@
+using ClickHouse.Driver.Types.Grammar;
 using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Storage.Json;
@@ -166,6 +167,7 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
 
         RelationalTypeMapping? mapping = FindExistingMapping(mappingInfo)
             ?? FindFixedStringTypeMapping(mappingInfo)
+            ?? FindTupleArrayMapping(mappingInfo)
             ?? FindArrayMapping(mappingInfo)
             ?? FindTupleMapping(mappingInfo)
             ?? FindDecimalMapping(mappingInfo)
@@ -232,6 +234,94 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
         }
 
         return null;
+    }
+
+    private RelationalTypeMapping? FindTupleArrayMapping(in RelationalTypeMappingInfo mappingInfo)
+    {
+        if (mappingInfo is not
+            {
+                StoreTypeNameBase: "Nested" or "Array",
+                StoreTypeName: { } storeType,
+                ClrType: { IsSZArray: true } arrayType
+            })
+        {
+            return null;
+        }
+
+        var tupleType = arrayType.GetElementType()!;
+
+        bool useInterfaceTuple = tupleType == typeof(ITuple);
+
+        if (!useInterfaceTuple
+            && (tupleType is not { IsGenericType: true, Namespace: "System" }
+                || !tupleType.Name.StartsWith("Tuple`", StringComparison.Ordinal)))
+        {
+            return null;
+        }
+
+        var tupleNode = Parser.Parse(storeType);
+
+        if (tupleNode is { Value: "Array", ChildNodes: [{ Value: "Tuple" } elementNode] })
+        {
+            tupleNode = elementNode;
+        }
+        else if (tupleNode?.Value != "Nested")
+        {
+            return null;
+        }
+
+        // Wide and empty tuples are exposed by the driver through ITuple.
+        int fieldCount = tupleNode.ChildNodes.Count;
+
+        if ((fieldCount == 0 && tupleNode.Value == "Nested") || (fieldCount > 7 && !useInterfaceTuple))
+        {
+            return null;
+        }
+
+        var elementMapping = useInterfaceTuple
+            ? FindInterfaceTupleMapping(tupleNode.ChildNodes)
+            : FindTupleMapping(tupleType, fieldCount);
+
+        return elementMapping == null ? null : CreateArrayMapping(mappingInfo, storeType, elementMapping, arrayType);
+    }
+
+    private RelationalTypeMapping? FindInterfaceTupleMapping(IList<SyntaxTreeNode> fields)
+    {
+        var mappings = new RelationalTypeMapping[fields.Count];
+
+        for (var i = 0; i < fields.Count; i++)
+        {
+            if (FindTupleFieldMapping(fields[i]) is not { } mapping)
+            {
+                return null;
+            }
+
+            mappings[i] = mapping;
+        }
+
+        return new ClickHouseTupleTypeMapping(typeof(ITuple), mappings);
+    }
+
+    private RelationalTypeMapping? FindTupleFieldMapping(SyntaxTreeNode field)
+    {
+        var definition = field.ToString();
+
+        int typeStart = field.Value.AsSpan().LastIndexOfAny(" \t\r\n") + 1;
+
+        if (typeStart > 0 && FindMapping(definition) is { } aliasMapping)
+        {
+            return aliasMapping;
+        }
+
+        var typeName = field.Value.AsSpan(typeStart);
+
+        if ((typeName.SequenceEqual("Nullable") || typeName.SequenceEqual("LowCardinality"))
+            && field.ChildNodes is [var underlyingType])
+        {
+            return FindTupleFieldMapping(underlyingType);
+        }
+
+        return FindMapping(definition[typeStart..]);
     }
 
     private RelationalTypeMapping? FindArrayMapping(in RelationalTypeMappingInfo mappingInfo)
@@ -309,12 +399,28 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
             : null;
     }
 
-    private RelationalTypeMapping? FindTupleMapping(in RelationalTypeMappingInfo mappingInfo)
+    private RelationalTypeMapping? FindTupleMapping(RelationalTypeMappingInfo mappingInfo, int? expectedFieldCount = null)
     {
         if (mappingInfo.ClrType is { IsGenericType: true } && mappingInfo.ClrType.IsAssignableTo(typeof(ITuple)))
         {
             var genericArguments = mappingInfo.ClrType.GetGenericArguments();
-            var elementsMappings = Array.ConvertAll(genericArguments, e => FindMapping(new RelationalTypeMappingInfo(e))!);
+
+            if (expectedFieldCount is int count && genericArguments.Length != count)
+            {
+                return null;
+            }
+
+            var elementsMappings = new RelationalTypeMapping[genericArguments.Length];
+
+            for (var i = 0; i < genericArguments.Length; i++)
+            {
+                if (FindMapping(new RelationalTypeMappingInfo(genericArguments[i])) is not RelationalTypeMapping elementMapping)
+                {
+                    return null;
+                }
+
+                elementsMappings[i] = elementMapping;
+            }
 
             return new ClickHouseTupleTypeMapping(mappingInfo.ClrType, elementsMappings);
         }
