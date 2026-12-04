@@ -1,16 +1,21 @@
-﻿using ClickHouse.Driver.ADO.Parameters;
+using ClickHouse.Driver.ADO.Parameters;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Data.Common;
 using System.Diagnostics;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 
 public class ClickHouseArrayTypeMapping : RelationalTypeMapping
 {
+    private readonly RelationalTypeMapping _elementMapping;
+
     public ClickHouseArrayTypeMapping(string storeType, RelationalTypeMapping elementMapping)
         : this(storeType, elementMapping, elementMapping.ClrType.MakeArrayType())
     {
@@ -23,7 +28,8 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
                     arrayType,
                     null,
                     CreateComparer(elementMapping, arrayType),
-                    elementMapping: elementMapping),
+                    // ITuple fields depend on the full SQL column type.
+                    elementMapping: arrayType == typeof(ITuple[]) ? null : elementMapping),
                 storeType),
             elementMapping)
     {
@@ -32,10 +38,11 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
     protected ClickHouseArrayTypeMapping(RelationalTypeMappingParameters parameters, RelationalTypeMapping elementMapping)
         : base(parameters)
     {
+        _elementMapping = elementMapping;
     }
 
     protected override RelationalTypeMapping Clone(RelationalTypeMappingParameters parameters)
-        => new ClickHouseArrayTypeMapping(parameters, (RelationalTypeMapping)parameters.CoreParameters.ElementTypeMapping!);
+        => new ClickHouseArrayTypeMapping(parameters, (RelationalTypeMapping?)parameters.CoreParameters.ElementTypeMapping ?? _elementMapping);
 
     protected override string GenerateNonNullSqlLiteral(object value)
     {
@@ -46,14 +53,12 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
             throw new NotSupportedException("Multidimensional array literals aren't supported");
         }
 
-        var elementTypeMapping = (RelationalTypeMapping)ElementTypeMapping!;
-
         var sb = new StringBuilder();
         sb.Append('[');
         
         for (var i = 0; i < arr.Length; i++)
         {
-            sb.Append(elementTypeMapping.GenerateSqlLiteral(arr.GetValue(i)));
+            sb.Append(_elementMapping.GenerateSqlLiteral(arr.GetValue(i)));
             
             if (i < arr.Length - 1)
             {
@@ -65,8 +70,24 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
         return sb.ToString();
     }
 
+    public override Expression CustomizeDataReaderExpression(Expression expression)
+        // Copy the driver's covariant array to an ITuple[] that accepts caller-supplied tuples.
+        => ClrType == typeof(ITuple[])
+            ? Expression.Call(typeof(Enumerable), nameof(Enumerable.ToArray), [typeof(ITuple)], expression)
+            : base.CustomizeDataReaderExpression(expression);
+
     protected override void ConfigureParameter(DbParameter parameter)
     {
+        if (ClrType == typeof(ITuple[])
+            && _elementMapping is ClickHouseTupleTypeMapping tupleMapping
+            && parameter.Value is ITuple[] tuples)
+        {
+            foreach (var tuple in tuples)
+            {
+                tupleMapping.ValidateTuple(tuple);
+            }
+        }
+
         ((ClickHouseDbParameter)parameter).ClickHouseType = GetStoreType(parameter.Value);
     }
 
@@ -103,7 +124,7 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
     {
         public SingleDimComparerWithComparer(ValueComparer<TElem> elementComparer) : base(
             (a, b) => Compare(a, b, elementComparer),
-            o => o!.GetHashCode(), // TODO: Need to get hash code of elements...
+            source => GetArrayHashCode(source, elementComparer),
             source => Snapshot(source, elementComparer))
         {
         }
@@ -136,6 +157,23 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
             }
 
             return true;
+        }
+
+        private static int GetArrayHashCode(TElem[]? source, ValueComparer<TElem> elementComparer)
+        {
+            if (source == null)
+            {
+                return 0;
+            }
+
+            var hash = new HashCode();
+
+            foreach (var value in source)
+            {
+                hash.Add(value is null ? 0 : elementComparer.GetHashCode(value));
+            }
+
+            return hash.ToHashCode();
         }
 
         static TElem[]? Snapshot(TElem[]? source, ValueComparer<TElem> elementComparer)
