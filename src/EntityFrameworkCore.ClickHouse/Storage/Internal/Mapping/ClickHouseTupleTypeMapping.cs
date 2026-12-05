@@ -88,12 +88,17 @@ public class ClickHouseTupleTypeMapping : RelationalTypeMapping
         }
     }
 
-    private sealed class InterfaceTupleComparer(IReadOnlyList<RelationalTypeMapping> fields)
-        : ValueComparer<ITuple>(
-            (left, right) => Compare(left, right, fields),
-            value => GetTupleHashCode(value, fields),
-            value => SnapshotTuple(value, fields))
+    private sealed class InterfaceTupleComparer : ValueComparer<ITuple>
     {
+        public InterfaceTupleComparer(IReadOnlyList<RelationalTypeMapping> fields)
+            : base(
+                  (left, right) => Compare(left, right, fields),
+                  value => GetTupleHashCode(value, fields),
+                  value => SnapshotTuple(value, fields))
+        {
+
+        }
+
         private static bool Compare(ITuple? left, ITuple? right, IReadOnlyList<RelationalTypeMapping> fields)
         {
             if (ReferenceEquals(left, right))
