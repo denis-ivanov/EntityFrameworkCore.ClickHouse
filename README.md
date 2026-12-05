@@ -137,3 +137,19 @@ class Program
 │     101 │ Granules are the smallest chunks of data read      │ 04/30/2024 21:05:31 │ 3.14159 │
 └─────────┴────────────────────────────────────────────────────┴─────────────────────┴─────────┘
 ```
+
+## Querying dotted columns and tuple subcolumns
+
+For an existing ClickHouse table that exposes `ResourceAttributes.ServiceName` as a dotted column or a named `Tuple` subcolumn, configure the full name on the scalar member of the EF Core complex property.
+
+```csharp
+modelBuilder.Entity<OtelTrace>()
+    .HasNoKey()
+    .ToTable("otel_traces", table => table.ExcludeFromMigrations())
+    .ComplexProperty(trace => trace.ResourceAttributes, attributes =>
+        attributes.Property(value => value.ServiceName)
+            .HasColumnName("ResourceAttributes.ServiceName"));
+```
+
+You can then use `trace.ResourceAttributes.ServiceName` in LINQ projections and filters.
+`HasColumnName("ServiceName")` targets a column named `ServiceName` on the table.
