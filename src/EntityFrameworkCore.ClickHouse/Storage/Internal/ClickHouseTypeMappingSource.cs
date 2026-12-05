@@ -399,11 +399,18 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
             : null;
     }
 
+
+
     private RelationalTypeMapping? FindTupleMapping(RelationalTypeMappingInfo mappingInfo, int? expectedFieldCount = null)
     {
-        if (mappingInfo.ClrType is { IsGenericType: true } && mappingInfo.ClrType.IsAssignableTo(typeof(ITuple)))
+        return FindTupleMapping(mappingInfo.ClrType!, expectedFieldCount);
+    }
+
+    private RelationalTypeMapping? FindTupleMapping(Type clrType, int? expectedFieldCount = null)
+    {
+        if (clrType is { IsGenericType: true } && clrType.IsAssignableTo(typeof(ITuple)))
         {
-            var genericArguments = mappingInfo.ClrType.GetGenericArguments();
+            var genericArguments = clrType.GetGenericArguments();
 
             if (expectedFieldCount is int count && genericArguments.Length != count)
             {
@@ -422,7 +429,7 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
                 elementsMappings[i] = elementMapping;
             }
 
-            return new ClickHouseTupleTypeMapping(mappingInfo.ClrType, elementsMappings);
+            return new ClickHouseTupleTypeMapping(clrType, elementsMappings);
         }
 
         return null;
