@@ -99,7 +99,8 @@ public class ClickHouseUpdateSqlGenerator : UpdateSqlGenerator
                     }
                     else
                     {
-                        g.SqlGenerationHelper.GenerateParameterNamePlaceholder(sb, o.ParameterName, o.ColumnType!);
+                        var clickHouseSqlHelper = (ClickHouseSqlGenerationHelper)g.SqlGenerationHelper;
+                        clickHouseSqlHelper.GenerateParameterNamePlaceholder(sb, o, nullable: false);
                     }
                 });
     }

@@ -1,4 +1,4 @@
-﻿using ClickHouse.EntityFrameworkCore.Design.Internal;
+using ClickHouse.EntityFrameworkCore.Design.Internal;
 using ClickHouse.EntityFrameworkCore.Diagnostics.Internal;
 using ClickHouse.EntityFrameworkCore.Extensions;
 using ClickHouse.EntityFrameworkCore.Metadata;
@@ -275,6 +275,7 @@ public class ClickHouseDatabaseModelFactoryTests : IClassFixture<ClickHouseDatab
             CREATE TABLE Nullable (
                 Id int,
                 NullableInt int NULL,
+                VariantValue Variant(Int32, String),
                 NonNullString text NOT NULL
             ) ENGINE = StripeLog;
             """],
@@ -285,6 +286,11 @@ public class ClickHouseDatabaseModelFactoryTests : IClassFixture<ClickHouseDatab
                 var columns = dbModel.Tables.Single().Columns;
 
                 Assert.True(columns.Single(c => c.Name == "NullableInt").IsNullable);
+
+                var variant = columns.Single(c => c.Name == "VariantValue");
+
+                Assert.True(variant.IsNullable);
+                Assert.Equal("Variant(Int32, String)", variant.StoreType);
                 Assert.False(columns.Single(c => c.Name == "NonNullString").IsNullable);
             },
             ["DROP TABLE Nullable;"]);

@@ -317,7 +317,7 @@ public class ClickHouseDatabaseModelFactory : DatabaseModelFactory
     {
         return storeType.StartsWith("Nullable(")
             ? (true, storeType.Substring(9, storeType.Length - 10))
-            : (false, storeType);
+            : (storeType.IsVariant(), storeType);
     }
 
     private static bool IsInteger(Type type)

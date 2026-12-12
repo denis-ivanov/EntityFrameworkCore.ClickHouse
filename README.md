@@ -138,6 +138,27 @@ class Program
 └─────────┴────────────────────────────────────────────────────┴─────────────────────┴─────────┘
 ```
 
+## Mapping a Variant column
+
+Declare the property as `object?` (or `dynamic?`) and specify all the ClickHouse alternatives with `HasColumnType`. EF Core cannot infer them from `object` alone.
+
+```csharp
+public class Data
+{
+    public int Id { get; set; }
+    public object? Value { get; set; }
+}
+
+// In OnModelCreating
+modelBuilder.Entity<Data>()
+    .Property(row => row.Value)
+    .HasColumnType("Variant(Int32, String, Array(Int32))");
+```
+
+In this example, each row can hold an `int`, a `string`, an `int[]`, or `null`. [ClickHouse Variant](https://clickhouse.com/docs/reference/data-types/variant) already allows nulls, so use the type directly without wrapping it in `Nullable(...)`.
+
+Use `object.Equals(row.Value, "42")` in a LINQ filter to match the string `"42"` separately from the integer `42`.
+
 ## Querying dotted columns and tuple subcolumns
 
 For an existing ClickHouse table that exposes `ResourceAttributes.ServiceName` as a dotted column or a named `Tuple` subcolumn, configure the full name on the scalar member of the EF Core complex property.

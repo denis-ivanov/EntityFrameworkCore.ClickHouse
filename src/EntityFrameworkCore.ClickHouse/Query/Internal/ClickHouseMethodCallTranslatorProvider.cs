@@ -16,6 +16,7 @@ public sealed class ClickHouseMethodCallTranslatorProvider : RelationalMethodCal
             new ClickHouseDateTimeMethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseDateTimeOffsetTranslator(dependencies.SqlExpressionFactory, dependencies.RelationalTypeMappingSource),
             new ClickHouseTupleMemberTranslator(dependencies.SqlExpressionFactory, dependencies.RelationalTypeMappingSource),
+            new ClickHouseVariantEqualsTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseObjectToStringTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseDateOnlyMethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseDate32MethodTranslator(dependencies.SqlExpressionFactory),
