@@ -759,10 +759,12 @@ public class PrecompiledQueryClickHouseTest : PrecompiledQueryRelationalTestBase
 
         protected override async Task SeedAsync(PrecompiledQueryContext context)
         {
+            // The base fixture uses a lightweight UPDATE. ClickHouse requires both block columns at creation.
             await context.Database.ExecuteSqlRawAsync(
                 """
-                ALTER TABLE "EntitiesWithPrimitiveCollection"
-                MODIFY SETTING enable_block_number_column = 1, enable_block_offset_column = 1
+                CREATE TABLE "EntitiesWithPrimitiveCollection" ("Id" Int32, "Tags" Nullable(String))
+                ENGINE = MergeTree ORDER BY tuple()
+                SETTINGS enable_block_number_column = 1, enable_block_offset_column = 1
                 """,
                 TestContext.Current.CancellationToken);
 
@@ -775,6 +777,7 @@ public class PrecompiledQueryClickHouseTest : PrecompiledQueryRelationalTestBase
 
             // The specification fixture seeds a JSON null token into this collection column.
             modelBuilder.Entity<EntityWithPrimitiveCollection>()
+                .ToTable(table => table.ExcludeFromMigrations())
                 .Property(entity => entity.Tags)
                 .HasConversion(
                     static tags => JsonSerializer.Serialize(tags, (JsonSerializerOptions?)null),
