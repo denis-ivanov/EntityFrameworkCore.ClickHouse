@@ -88,19 +88,9 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
             }
         }
 
-        ((ClickHouseDbParameter)parameter).ClickHouseType = GetStoreType(parameter.Value);
+        ((ClickHouseDbParameter)parameter).ClickHouseType = StoreType;
     }
 
-    protected virtual string GetStoreType(bool? isNullable)
-    {
-        return isNullable == true ? $"Nullable({StoreType})" : StoreType;
-    }
-    
-    protected virtual string GetStoreType(object? parameterValue)
-    {
-        return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);
-    }
-    
     #region Value Comparison
 
     private static ValueComparer? CreateComparer(RelationalTypeMapping elementMapping, Type arrayType)
