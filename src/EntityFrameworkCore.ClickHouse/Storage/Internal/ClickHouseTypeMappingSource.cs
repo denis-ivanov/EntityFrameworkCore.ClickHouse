@@ -1,4 +1,5 @@
 using ClickHouse.Driver.Types.Grammar;
+using ClickHouse.EntityFrameworkCore.Extensions;
 using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Storage.Json;
@@ -152,6 +153,13 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
 
     protected override RelationalTypeMapping? FindMapping(in RelationalTypeMappingInfo mappingInfo)
     {
+        if (mappingInfo.StoreTypeName is string storeType && storeType.IsVariant())
+        {
+            return mappingInfo.ClrType == null || mappingInfo.ClrType == typeof(object)
+                ? new ClickHouseVariantTypeMapping(storeType, this)
+                : null;
+        }
+
         if (mappingInfo.ClrType == typeof(JsonTypePlaceholder))
         {
             if (string.Equals(mappingInfo.StoreTypeName, s_structuralJsonTextMapping.StoreType, StringComparison.OrdinalIgnoreCase))
