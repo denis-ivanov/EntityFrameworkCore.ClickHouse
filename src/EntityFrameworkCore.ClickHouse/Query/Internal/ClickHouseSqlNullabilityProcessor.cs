@@ -1,4 +1,5 @@
 ﻿using ClickHouse.EntityFrameworkCore.Query.Expressions.Internal;
+using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using System.Collections.Generic;
@@ -15,6 +16,21 @@ public class ClickHouseSqlNullabilityProcessor : SqlNullabilityProcessor
         RelationalParameterBasedSqlProcessorParameters parameters)
         : base(dependencies, parameters)
     {
+    }
+
+    protected override SqlExpression VisitSqlParameter(SqlParameterExpression sqlParameterExpression, bool allowOptimizedExpansion, out bool nullable)
+    {
+        var result = base.VisitSqlParameter(sqlParameterExpression, allowOptimizedExpansion, out nullable);
+        if (result is SqlParameterExpression { TypeMapping: ClickHouseVariantTypeMapping variant } parameter
+            && ParametersDecorator.GetAndDisableCaching()[parameter.Name] is string)
+        {
+            // A captured object can be a string on one execution and a number on the next.
+            var text = new SqlParameterExpression(
+                parameter.Name, typeof(string), Dependencies.TypeMappingSource.FindMapping(typeof(string)));
+            return Dependencies.SqlExpressionFactory.Convert(text, typeof(object), variant);
+        }
+
+        return result;
     }
 
     protected override SqlExpression VisitSqlBinary(SqlBinaryExpression sqlBinaryExpression, bool allowOptimizedExpansion, out bool nullable)

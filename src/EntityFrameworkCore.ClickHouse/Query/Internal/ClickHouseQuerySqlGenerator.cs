@@ -363,8 +363,51 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
         return base.VisitProjection(projectionExpression);
     }
 
+    protected override Expression VisitSqlBinary(SqlBinaryExpression sqlBinaryExpression)
+    {
+        if (sqlBinaryExpression.OperatorType is ExpressionType.Equal or ExpressionType.NotEqual
+            && sqlBinaryExpression.Left.TypeMapping is ClickHouseVariantTypeMapping
+            && sqlBinaryExpression.Right.TypeMapping is ClickHouseVariantTypeMapping)
+        {
+            // Compare the tagged values as array elements. Direct Variant equality on newer
+            // servers tries to compare unrelated alternatives (e.g. Int32 and String).
+            Sql.Append("[");
+           
+            Visit(sqlBinaryExpression.Left);
+            Sql.Append(sqlBinaryExpression.OperatorType == ExpressionType.Equal ? "] = [" : "] != [");
+            
+            Visit(sqlBinaryExpression.Right);
+            Sql.Append("]");
+            
+            return sqlBinaryExpression;
+        }
+
+        return base.VisitSqlBinary(sqlBinaryExpression);
+    }
+
     protected override Expression VisitSqlUnary(SqlUnaryExpression sqlUnaryExpression)
     {
+        if (sqlUnaryExpression.OperatorType == ExpressionType.Convert && sqlUnaryExpression.TypeMapping is ClickHouseVariantTypeMapping variant)
+        {
+            if (sqlUnaryExpression.Operand is SqlConstantExpression constant)
+            {
+                Sql.Append(variant.GenerateSqlLiteral(constant.Value));
+               
+                return sqlUnaryExpression;
+            }
+
+            if (sqlUnaryExpression.Operand.Type == typeof(string))
+            {
+                Sql.Append("CAST(CAST(");
+                
+                Visit(sqlUnaryExpression.Operand);
+                
+                Sql.Append(" AS Variant(String)) AS ").Append(variant.StoreType).Append(")");
+                
+                return sqlUnaryExpression;
+            }
+        }
+
         if (sqlUnaryExpression.OperatorType == ExpressionType.Convert
             && sqlUnaryExpression.Operand.Type == typeof(char)
             && sqlUnaryExpression.TypeMapping is { } mapping

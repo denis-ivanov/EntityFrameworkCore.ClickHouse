@@ -1,9 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Update;
 using System;
 using System.Text;
 
 using ClickHouse.EntityFrameworkCore.Extensions;
+using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 
 namespace ClickHouse.EntityFrameworkCore.Storage.Internal;
 
@@ -17,12 +18,29 @@ public class ClickHouseSqlGenerationHelper : RelationalSqlGenerationHelper
     }
 
     public void GenerateParameterNamePlaceholder(StringBuilder builder, IColumnModification column) =>
-        GenerateParameterNamePlaceholder(
-            builder,
-            column.ParameterName!,
-            (column.IsNullable.GetValueOrDefault()
-                ? column.ColumnType.GetNullableType()
-                : column.ColumnType)!);
+        GenerateParameterNamePlaceholder(builder, column, column.IsNullable.GetValueOrDefault());
+
+    public void GenerateParameterNamePlaceholder(StringBuilder builder, IColumnModification column, bool nullable)
+    {
+        if (column.TypeMapping is ClickHouseVariantTypeMapping)
+        {
+            // ClickHouse infers the alternative from HTTP parameter text. Preserve strings
+            // such as "42" and "NULL", and read the driver's \N as a database null.
+            switch (column.Value)
+            {
+                case string:
+                    GenerateParameterNamePlaceholder(builder, column.ParameterName!, "String");
+                    builder.Append("::Variant(String)");
+                    return;
+                case null or DBNull:
+                    GenerateParameterNamePlaceholder(builder, column.ParameterName!, "Nullable(Nothing)");
+                    return;
+            }
+        }
+
+        var type = nullable ? column.ColumnType.GetNullableType() : column.ColumnType;
+        GenerateParameterNamePlaceholder(builder, column.ParameterName!, type!);
+    }
 
     public void GenerateParameterNamePlaceholder(StringBuilder builder, string name, string type) =>
         builder.AppendFormat(ParameterFormat, name, type);
