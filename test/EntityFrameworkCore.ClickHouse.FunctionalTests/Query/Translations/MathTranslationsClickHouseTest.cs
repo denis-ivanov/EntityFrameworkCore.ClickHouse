@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore.Query.Translations;
-using Xunit.Abstractions;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query.Translations;
 
