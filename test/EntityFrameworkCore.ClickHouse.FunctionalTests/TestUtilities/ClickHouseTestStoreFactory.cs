@@ -15,6 +15,7 @@ public class ClickHouseTestStoreFactory : RelationalTestStoreFactory
 #if NET11_0_OR_GREATER
     public static readonly ClickHouseTestStoreFactory WithClientKeys = new QueryTestStoreFactory();
     public static readonly ClickHouseTestStoreFactory WithClientKeysAndMutations = new MutationTestStoreFactory();
+#endif
     public static readonly ClickHouseTestStoreFactory WithSynchronousMutations = new SynchronousMutationTestStoreFactory();
 
     private sealed class SynchronousMutationTestStoreFactory : ClickHouseTestStoreFactory
@@ -26,6 +27,7 @@ public class ClickHouseTestStoreFactory : RelationalTestStoreFactory
             => new ClickHouseTestStore(storeName, shared: true, synchronousMutations: true);
     }
 
+#if NET11_0_OR_GREATER
     private class QueryTestStoreFactory : ClickHouseTestStoreFactory
     {
         public override IServiceCollection AddProviderServices(IServiceCollection serviceCollection)
