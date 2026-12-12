@@ -1,5 +1,7 @@
-﻿using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
+using ClickHouse.Driver.Types.Grammar;
+using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Storage.Json;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -28,6 +30,8 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
     private static readonly RelationalTypeMapping Float32TypeMapping = new ClickHouseFloat32TypeMapping();
     private static readonly RelationalTypeMapping UuidTypeMapping = new ClickHouseUuidTypeMapping();
     private static readonly RelationalTypeMapping JsonTypeMapping = new ClickHouseJsonTypeMapping();
+    private static readonly RelationalTypeMapping StructuralJsonMapping = new ClickHouseJsonTypeMapping(typeof(JsonTypePlaceholder));
+    private static readonly RelationalTypeMapping s_structuralJsonTextMapping = new ClickHouseJsonTypeMapping(typeof(JsonTypePlaceholder), "String");
 
     private static readonly Dictionary<Type, RelationalTypeMapping> ClrTypeMappings = new()
     {
@@ -146,16 +150,55 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
         return FindMapping(new RelationalTypeMappingInfo(type)) ?? base.FindMapping(type);
     }
 
-    protected override RelationalTypeMapping? FindMapping(in RelationalTypeMappingInfo mappingInfo) =>
-        FindExistingMapping(mappingInfo) ??
-        FindFixedStringTypeMapping(mappingInfo) ??
-        FindArrayMapping(mappingInfo) ??
-        FindTupleMapping(mappingInfo) ??
-        FindDecimalMapping(mappingInfo) ??
-        base.FindMapping(in mappingInfo);
+    protected override RelationalTypeMapping? FindMapping(in RelationalTypeMappingInfo mappingInfo)
+    {
+        if (mappingInfo.ClrType == typeof(JsonTypePlaceholder))
+        {
+            if (string.Equals(mappingInfo.StoreTypeName, s_structuralJsonTextMapping.StoreType, StringComparison.OrdinalIgnoreCase))
+            {
+                return s_structuralJsonTextMapping;
+            }
+
+            return string.IsNullOrEmpty(mappingInfo.StoreTypeName)
+                || string.Equals(mappingInfo.StoreTypeName, StructuralJsonMapping.StoreType, StringComparison.OrdinalIgnoreCase)
+                    ? StructuralJsonMapping
+                    : null;
+        }
+
+        RelationalTypeMapping? mapping = FindExistingMapping(mappingInfo)
+            ?? FindFixedStringTypeMapping(mappingInfo)
+            ?? FindTupleArrayMapping(mappingInfo)
+            ?? FindArrayMapping(mappingInfo)
+            ?? FindTupleMapping(mappingInfo)
+            ?? FindDecimalMapping(mappingInfo)
+            ?? base.FindMapping(in mappingInfo);
+
+        return mapping == null ? null : WithJsonReaderWriter(mapping);
+    }
+
+    private RelationalTypeMapping WithJsonReaderWriter(RelationalTypeMapping mapping)
+    {
+        if (mapping.JsonValueReaderWriter == null
+            && Dependencies.JsonValueReaderWriterSource.FindReaderWriter(mapping.ClrType) is JsonValueReaderWriter readerWriter)
+        {
+            return (RelationalTypeMapping)mapping.WithComposedConverter(null, jsonValueReaderWriter: readerWriter);
+        }
+
+        return mapping;
+    }
 
     private RelationalTypeMapping? FindExistingMapping(in RelationalTypeMappingInfo mappingInfo)
     {
+        if (string.Equals(mappingInfo.StoreTypeNameBase, "DateTime64", StringComparison.OrdinalIgnoreCase))
+        {
+            return DateTimeTypeMapping.WithTypeMappingInfo(mappingInfo);
+        }
+
+        if (string.Equals(mappingInfo.StoreTypeNameBase, "Date32", StringComparison.OrdinalIgnoreCase))
+        {
+            return DateTypeMapping.WithTypeMappingInfo(mappingInfo);
+        }
+
         if (!string.IsNullOrWhiteSpace(mappingInfo.StoreTypeNameBase) &&
             AliasTypeMapping.TryGetValue(mappingInfo.StoreTypeNameBase, out var mapAsAlias1))
         {
@@ -193,25 +236,160 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
         return null;
     }
 
+    private RelationalTypeMapping? FindTupleArrayMapping(in RelationalTypeMappingInfo mappingInfo)
+    {
+        if (mappingInfo is not
+            {
+                StoreTypeNameBase: "Nested" or "Array",
+                StoreTypeName: { } storeType,
+                ClrType: { IsSZArray: true } arrayType
+            })
+        {
+            return null;
+        }
+
+        var tupleType = arrayType.GetElementType()!;
+
+        bool useInterfaceTuple = tupleType == typeof(ITuple);
+
+        if (!useInterfaceTuple
+            && (tupleType is not { IsGenericType: true, Namespace: "System" }
+                || !tupleType.Name.StartsWith("Tuple`", StringComparison.Ordinal)))
+        {
+            return null;
+        }
+
+        var tupleNode = Parser.Parse(storeType);
+
+        if (tupleNode is { Value: "Array", ChildNodes: [{ Value: "Tuple" } elementNode] })
+        {
+            tupleNode = elementNode;
+        }
+        else if (tupleNode?.Value != "Nested")
+        {
+            return null;
+        }
+
+        // Wide and empty tuples are exposed by the driver through ITuple.
+        int fieldCount = tupleNode.ChildNodes.Count;
+
+        if ((fieldCount == 0 && tupleNode.Value == "Nested") || (fieldCount > 7 && !useInterfaceTuple))
+        {
+            return null;
+        }
+
+        var elementMapping = useInterfaceTuple
+            ? FindInterfaceTupleMapping(tupleNode.ChildNodes)
+            : FindTupleMapping(tupleType, fieldCount);
+
+        return elementMapping == null ? null : CreateArrayMapping(mappingInfo, storeType, elementMapping, arrayType);
+    }
+
+    private RelationalTypeMapping? FindInterfaceTupleMapping(IList<SyntaxTreeNode> fields)
+    {
+        var mappings = new RelationalTypeMapping[fields.Count];
+
+        for (var i = 0; i < fields.Count; i++)
+        {
+            if (FindTupleFieldMapping(fields[i]) is not { } mapping)
+            {
+                return null;
+            }
+
+            mappings[i] = mapping;
+        }
+
+        return new ClickHouseTupleTypeMapping(typeof(ITuple), mappings);
+    }
+
+    private RelationalTypeMapping? FindTupleFieldMapping(SyntaxTreeNode field)
+    {
+        var definition = field.ToString();
+
+        int typeStart = field.Value.AsSpan().LastIndexOfAny(" \t\r\n") + 1;
+
+        if (typeStart > 0 && FindMapping(definition) is { } aliasMapping)
+        {
+            return aliasMapping;
+        }
+
+        var typeName = field.Value.AsSpan(typeStart);
+
+        if ((typeName.SequenceEqual("Nullable") || typeName.SequenceEqual("LowCardinality"))
+            && field.ChildNodes is [var underlyingType])
+        {
+            return FindTupleFieldMapping(underlyingType);
+        }
+
+        return FindMapping(definition[typeStart..]);
+    }
+
     private RelationalTypeMapping? FindArrayMapping(in RelationalTypeMappingInfo mappingInfo)
     {
-        if (mappingInfo.StoreTypeName != null &&
-            mappingInfo.StoreTypeName.StartsWith("Array(") &&
-            mappingInfo.StoreTypeName.EndsWith(')'))
+        if (mappingInfo.StoreTypeName is string storeType
+            && storeType.StartsWith("Array(", StringComparison.OrdinalIgnoreCase)
+            && storeType.EndsWith(')'))
         {
-            var elementTypeName = mappingInfo.StoreTypeName.Substring(6, mappingInfo.StoreTypeName.Length - 7).Trim();
-            var elementTypeMapping = AliasTypeMapping[elementTypeName];
-            return new ClickHouseArrayTypeMapping(mappingInfo.StoreTypeName, elementTypeMapping);
+            string elementStoreType = storeType[6..^1].Trim();
+            bool nullableElement = elementStoreType.StartsWith("Nullable(", StringComparison.OrdinalIgnoreCase)
+                && elementStoreType.EndsWith(')');
+
+            if (nullableElement)
+            {
+                elementStoreType = elementStoreType[9..^1].Trim();
+            }
+
+            if (!AliasTypeMapping.TryGetValue(elementStoreType, out RelationalTypeMapping? elementMapping))
+            {
+                return null;
+            }
+
+            Type elementClrType = elementMapping.ClrType;
+
+            if (nullableElement && elementClrType.IsValueType)
+            {
+                elementClrType = typeof(Nullable<>).MakeGenericType(elementClrType);
+            }
+
+            return CreateArrayMapping(mappingInfo, storeType, elementMapping, elementClrType.MakeArrayType());
         }
 
-        if (mappingInfo.ClrType is { IsArray: true })
+        if (mappingInfo.ClrType is not { IsArray: true } arrayType || arrayType.GetArrayRank() != 1)
         {
-            var elementType = mappingInfo.ClrType.GetElementType();
-            var elementTypeMapping = ClrTypeMappings[elementType!];
-            return new ClickHouseArrayTypeMapping($"Array({elementTypeMapping.StoreType})", elementTypeMapping);
+            return null;
         }
 
-        return null;
+        Type arrayElementType = arrayType.GetElementType()!;
+        Type? underlyingType = Nullable.GetUnderlyingType(arrayElementType);
+
+        if (!ClrTypeMappings.TryGetValue(underlyingType ?? arrayElementType, out RelationalTypeMapping? clrElementMapping))
+        {
+            return null;
+        }
+
+        string clrElementStoreType = underlyingType == null
+            ? clrElementMapping.StoreType
+            : $"Nullable({clrElementMapping.StoreType})";
+
+        return CreateArrayMapping(mappingInfo, $"Array({clrElementStoreType})", clrElementMapping, arrayType);
+    }
+
+    private RelationalTypeMapping CreateArrayMapping(
+        in RelationalTypeMappingInfo mappingInfo,
+        string storeType,
+        RelationalTypeMapping elementMapping,
+        Type arrayType)
+    {
+        elementMapping = WithJsonReaderWriter(elementMapping);
+        ClickHouseArrayTypeMapping mapping = new(storeType, elementMapping, arrayType);
+        CoreTypeMapping? jsonElementMapping = elementMapping;
+        if (!TryFindJsonCollectionMapping(mappingInfo.CoreTypeMappingInfo, arrayType, null,
+                ref jsonElementMapping, out _, out JsonValueReaderWriter? readerWriter))
+        {
+            return mapping;
+        }
+
+        return (RelationalTypeMapping)mapping.WithComposedConverter(null, jsonValueReaderWriter: readerWriter);
     }
 
     private RelationalTypeMapping? FindDecimalMapping(in RelationalTypeMappingInfo mappingInfo)
@@ -221,14 +399,37 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
             : null;
     }
 
-    private RelationalTypeMapping? FindTupleMapping(in RelationalTypeMappingInfo mappingInfo)
-    {
-        if (mappingInfo.ClrType is { IsGenericType: true } && mappingInfo.ClrType.IsAssignableTo(typeof(ITuple)))
-        {
-            var genericArguments = mappingInfo.ClrType.GetGenericArguments();
-            var elementsMappings = Array.ConvertAll(genericArguments, e => FindMapping(new RelationalTypeMappingInfo(e))!);
 
-            return new ClickHouseTupleTypeMapping(mappingInfo.ClrType, elementsMappings);
+
+    private RelationalTypeMapping? FindTupleMapping(RelationalTypeMappingInfo mappingInfo, int? expectedFieldCount = null)
+    {
+        return FindTupleMapping(mappingInfo.ClrType!, expectedFieldCount);
+    }
+
+    private RelationalTypeMapping? FindTupleMapping(Type clrType, int? expectedFieldCount = null)
+    {
+        if (clrType is { IsGenericType: true } && clrType.IsAssignableTo(typeof(ITuple)))
+        {
+            var genericArguments = clrType.GetGenericArguments();
+
+            if (expectedFieldCount is int count && genericArguments.Length != count)
+            {
+                return null;
+            }
+
+            var elementsMappings = new RelationalTypeMapping[genericArguments.Length];
+
+            for (var i = 0; i < genericArguments.Length; i++)
+            {
+                if (FindMapping(new RelationalTypeMappingInfo(genericArguments[i])) is not RelationalTypeMapping elementMapping)
+                {
+                    return null;
+                }
+
+                elementsMappings[i] = elementMapping;
+            }
+
+            return new ClickHouseTupleTypeMapping(clrType, elementsMappings);
         }
 
         return null;

@@ -12,25 +12,25 @@ public class MappingQueryClickHouseTest : MappingQueryTestBase<MappingQueryClick
     {
     }
 
-    [ConditionalFact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override void All_customers()
     {
         base.All_customers();
     }
 
-    [ConditionalFact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override void All_employees()
     {
         base.All_employees();
     }
 
-    [ConditionalFact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override void All_orders()
     {
         base.All_orders();
     }
 
-    [ConditionalFact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override void Project_nullable_enum()
     {
         base.Project_nullable_enum();
@@ -38,8 +38,11 @@ public class MappingQueryClickHouseTest : MappingQueryTestBase<MappingQueryClick
 
     public class MappingQueryClickHouseFixture : MappingQueryFixtureBase
     {
+        // This fixture maps a different set of columns from the shared Northwind model.
+        protected override string StoreName => "NorthwindMapping";
+
         protected override ITestStoreFactory TestStoreFactory
-            => ClickHouseNorthwindTestStoreFactory.Instance;
+            => ClickHouseTestStoreFactory.Instance;
 
         protected override string DatabaseSchema { get; } = null;
 

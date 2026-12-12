@@ -7,6 +7,17 @@
 [![Issues Open](https://img.shields.io/github/issues/denis-ivanov/EntityFrameworkCore.ClickHouse.svg?style=flat-square)](https://github.com/denis-ivanov/EntityFrameworkCore.ClickHouse/issues)
 [![Code Coverage](https://codecov.io/gh/denis-ivanov/EntityFrameworkCore.ClickHouse/graph/badge.svg)](https://app.codecov.io/gh/denis-ivanov/EntityFrameworkCore.ClickHouse)
 
+## Framework compatibility
+
+| Application target | Entity Framework Core |
+| --- | --- |
+| .NET 10 (net10.0) | 10.x |
+| .NET 11 (net11.0) | 11.x |
+
+Use the EF Core major version that matches your application's target framework.
+
+Building the solution requires the .NET 11 SDK. Running tests for both targets also requires the .NET 10 runtime.
+
 # Quick start
 
 1. Create console app
@@ -126,3 +137,19 @@ class Program
 │     101 │ Granules are the smallest chunks of data read      │ 04/30/2024 21:05:31 │ 3.14159 │
 └─────────┴────────────────────────────────────────────────────┴─────────────────────┴─────────┘
 ```
+
+## Querying dotted columns and tuple subcolumns
+
+For an existing ClickHouse table that exposes `ResourceAttributes.ServiceName` as a dotted column or a named `Tuple` subcolumn, configure the full name on the scalar member of the EF Core complex property.
+
+```csharp
+modelBuilder.Entity<OtelTrace>()
+    .HasNoKey()
+    .ToTable("otel_traces", table => table.ExcludeFromMigrations())
+    .ComplexProperty(trace => trace.ResourceAttributes, attributes =>
+        attributes.Property(value => value.ServiceName)
+            .HasColumnName("ResourceAttributes.ServiceName"));
+```
+
+You can then use `trace.ResourceAttributes.ServiceName` in LINQ projections and filters.
+`HasColumnName("ServiceName")` targets a column named `ServiceName` on the table.
