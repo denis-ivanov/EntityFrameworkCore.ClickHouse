@@ -2302,7 +2302,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Convert_string_column_to_a_json_column_containing_collection()
     {
         await Test(
@@ -2348,7 +2348,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         // AssertSql();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Convert_string_column_to_a_json_column_containing_reference()
     {
         await Test(
@@ -2394,7 +2394,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         // AssertSql();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Convert_string_column_to_a_json_column_containing_required_reference()
     {
         await Test(
