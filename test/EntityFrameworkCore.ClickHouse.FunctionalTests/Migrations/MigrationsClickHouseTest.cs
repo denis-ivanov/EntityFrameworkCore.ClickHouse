@@ -1030,7 +1030,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.False(column.IsNullable);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Alter_column_make_required_with_composite_index()
         => Test(
             builder =>
