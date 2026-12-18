@@ -1088,7 +1088,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 // Assert.Same(column, Assert.Single(index.Columns));
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Alter_column_make_required_with_null_data()
         => Test(
             builder =>
