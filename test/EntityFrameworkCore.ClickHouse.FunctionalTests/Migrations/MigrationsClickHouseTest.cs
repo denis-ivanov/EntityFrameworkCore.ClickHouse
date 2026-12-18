@@ -375,7 +375,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.False(birthdayColumn.IsNullable);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_column_with_defaultValue_string()
         => Test(
             builder =>
