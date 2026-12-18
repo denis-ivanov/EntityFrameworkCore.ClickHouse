@@ -162,15 +162,23 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
     [Fact]
     public override async Task Add_foreign_key()
     {
+#if NET11_0_OR_GREATER
+        await Assert.ThrowsAsync<InvalidOperationException>(() => base.Add_foreign_key());
+#else   
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_foreign_key());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportForeignKeys, exception.Message);
+#endif
     }
 
     [Fact]
     public override async Task Add_foreign_key_with_name()
     {
+#if NET11_0_OR_GREATER        
+        await Assert.ThrowsAsync<InvalidOperationException>(() => base.Add_foreign_key_with_name());
+#else   
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_foreign_key_with_name());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportForeignKeys, exception.Message);
+#endif
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
@@ -875,7 +883,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 // Assert.Collection(sumIndex.Columns, c => Assert.Equal("Sum", c.Name));
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Alter_column_change_computed_type()
         => Test(
             builder =>
