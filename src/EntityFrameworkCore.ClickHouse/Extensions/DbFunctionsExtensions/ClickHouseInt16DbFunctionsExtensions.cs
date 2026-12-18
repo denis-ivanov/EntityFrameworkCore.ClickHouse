@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -15,7 +16,7 @@ public static class ClickHouseInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint16</remarks>
     public static short ToInt16<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt16)));
     }
 
     /// <summary>
@@ -27,7 +28,7 @@ public static class ClickHouseInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint16</remarks>
     public static short ToInt16(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt16)));
     }
 
     /// <summary>
@@ -40,7 +41,7 @@ public static class ClickHouseInt16DbFunctionsExtensions
     /// <exception cref="InvalidOperationException"></exception>
     public static short ToInt16OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt16OrZero)));
     }
 
     /// <summary>
@@ -53,7 +54,7 @@ public static class ClickHouseInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint16ornull</remarks>
     public static short? ToInt16OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt16OrNull)));
     }
 
     /// <summary>
@@ -66,7 +67,7 @@ public static class ClickHouseInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint16ordefault</remarks>
     public static short ToInt16OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt16OrDefault)));
     }
 
     /// <summary>
@@ -80,6 +81,6 @@ public static class ClickHouseInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint16ordefault</remarks>
     public static short ToInt16OrDefault(this DbFunctions _, string? expr, short defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt16OrDefault)));
     }
 }

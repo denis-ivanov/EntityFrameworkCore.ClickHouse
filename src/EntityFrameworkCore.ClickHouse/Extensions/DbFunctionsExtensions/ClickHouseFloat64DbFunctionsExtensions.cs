@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -19,7 +20,7 @@ public static class ClickHouseFloat64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toFloat64</remarks>
     public static double ToFloat64<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat64)));
     }
 
     /// <summary>
@@ -34,7 +35,7 @@ public static class ClickHouseFloat64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toFloat64</remarks>
     public static double ToFloat64(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat64)));
     }
 
     /// <summary>
@@ -50,7 +51,7 @@ public static class ClickHouseFloat64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toFloat64OrZero</remarks>
     public static double ToFloat64OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat64OrZero)));
     }
 
     /// <summary>
@@ -66,7 +67,7 @@ public static class ClickHouseFloat64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toFloat64OrNull</remarks>
     public static double? ToFloat64OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat64OrNull)));
     }
 
     /// <summary>
@@ -83,7 +84,7 @@ public static class ClickHouseFloat64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toFloat64OrDefault</remarks>
     public static double ToFloat64OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat64OrDefault)));
     }
 
     /// <summary>
@@ -100,6 +101,6 @@ public static class ClickHouseFloat64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toFloat64OrDefault</remarks>
     public static double ToFloat64OrDefault(this DbFunctions _, string? expr, double defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat64OrDefault)));
     }
 }

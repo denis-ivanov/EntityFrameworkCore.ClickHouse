@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -17,7 +18,7 @@ public static class ClickHouseUInt64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt64</remarks>
     public static ulong ToUInt64<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt64)));
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ public static class ClickHouseUInt64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt64</remarks>
     public static ulong ToUInt64(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt64)));
     }
 
     /// <summary>
@@ -42,7 +43,7 @@ public static class ClickHouseUInt64DbFunctionsExtensions
     /// <returns></returns>
     public static ulong ToUInt64OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt64OrZero)));
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ public static class ClickHouseUInt64DbFunctionsExtensions
     /// <returns></returns>
     public static ulong? ToUInt64OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt64OrNull)));
     }
 
     /// <summary>
@@ -68,7 +69,7 @@ public static class ClickHouseUInt64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt64ordefault</remarks>
     public static ulong ToUInt64OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt64OrDefault)));
     }
 
     /// <summary>
@@ -83,6 +84,6 @@ public static class ClickHouseUInt64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt64ordefault</remarks>
     public static ulong ToUInt64OrDefault(this DbFunctions _, string? expr, ulong defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt64OrDefault)));
     }
 }

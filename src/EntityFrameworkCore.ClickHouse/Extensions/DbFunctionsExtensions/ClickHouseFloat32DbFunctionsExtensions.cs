@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -19,7 +20,7 @@ public static class ClickHouseFloat32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#tofloat32</remarks>
     public static float ToFloat32<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat32)));
     }
 
     /// <summary>
@@ -34,7 +35,7 @@ public static class ClickHouseFloat32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#tofloat32</remarks>
     public static float ToFloat32(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat32)));
     }
 
     /// <summary>
@@ -50,7 +51,7 @@ public static class ClickHouseFloat32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#tofloat32orzero</remarks>
     public static float ToFloat32OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat32OrZero)));
     }
 
     /// <summary>
@@ -66,7 +67,7 @@ public static class ClickHouseFloat32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#tofloat32ornull</remarks>
     public static float? ToFloat32OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat32OrNull)));
     }
 
     /// <summary>
@@ -83,7 +84,7 @@ public static class ClickHouseFloat32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#tofloat32ordefault</remarks>
     public static float ToFloat32OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat32OrDefault)));
     }
 
     /// <summary>
@@ -101,6 +102,6 @@ public static class ClickHouseFloat32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#tofloat32ordefault</remarks>
     public static float ToFloat32OrDefault(this DbFunctions _, string? expr, float defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToFloat32OrDefault)));
     }
 }

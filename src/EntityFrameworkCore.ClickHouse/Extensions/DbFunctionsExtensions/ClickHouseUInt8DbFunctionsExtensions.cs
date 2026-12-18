@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -17,7 +18,7 @@ public static class ClickHouseUInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#touint8</remarks>
     public static byte ToUInt8<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt8)));
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ public static class ClickHouseUInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#touint8</remarks>
     public static byte ToUInt8(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt8)));
     }
 
     /// <summary>
@@ -42,7 +43,7 @@ public static class ClickHouseUInt8DbFunctionsExtensions
     /// <returns></returns>
     public static byte ToUInt8OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt8OrZero)));
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ public static class ClickHouseUInt8DbFunctionsExtensions
     /// <returns></returns>
     public static byte? ToUInt8OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt8OrNull)));
     }
 
     /// <summary>
@@ -68,7 +69,7 @@ public static class ClickHouseUInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#touint8ordefault</remarks>
     public static byte ToUInt8OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt8OrDefault)));
     }
 
     /// <summary>
@@ -83,6 +84,6 @@ public static class ClickHouseUInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#touint8ordefault</remarks>
     public static byte ToUInt8OrDefault(this DbFunctions _, string? expr, byte defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt8OrDefault)));
     }
 }

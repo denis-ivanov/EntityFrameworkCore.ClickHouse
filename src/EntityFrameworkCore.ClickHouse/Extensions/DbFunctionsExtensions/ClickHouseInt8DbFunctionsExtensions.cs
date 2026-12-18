@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -16,7 +17,7 @@ public static class ClickHouseInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint8</remarks>
     public static sbyte ToInt8<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt8)));
     }
 
     /// <summary>
@@ -28,7 +29,7 @@ public static class ClickHouseInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint8</remarks>
     public static sbyte ToInt8(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt8)));
     }
 
     /// <summary>
@@ -40,7 +41,7 @@ public static class ClickHouseInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint8orzero</remarks>
     public static sbyte ToInt8OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt8OrZero)));
     }
 
     /// <summary>
@@ -53,7 +54,7 @@ public static class ClickHouseInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toInt8OrNull</remarks>
     public static sbyte? ToInt8OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt8OrNull)));
     }
 
     /// <summary>
@@ -67,7 +68,7 @@ public static class ClickHouseInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint8ordefault</remarks>
     public static sbyte ToInt8OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt8OrDefault)));
     }
 
     /// <summary>
@@ -82,6 +83,6 @@ public static class ClickHouseInt8DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint8ordefault</remarks>
     public static sbyte ToInt8OrDefault(this DbFunctions _, string? expr, sbyte defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt8OrDefault)));
     }
 }

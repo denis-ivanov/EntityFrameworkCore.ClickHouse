@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 
 // ReSharper disable once CheckNamespace
 namespace Microsoft.EntityFrameworkCore;
@@ -17,7 +18,7 @@ public static class ClickHouseUuidDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUUID</remarks>
     public static Guid ToUuid(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUuid)));
     }
 
     /// <summary>
@@ -33,7 +34,7 @@ public static class ClickHouseUuidDbFunctionsExtensions
     /// </exception>
     public static Guid ToUuidOrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUuidOrZero)));
     }
 
     /// <summary>
@@ -47,7 +48,7 @@ public static class ClickHouseUuidDbFunctionsExtensions
     /// </exception>
     public static Guid? ToUuidOrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUuidOrNull)));
     }
 
     /// <summary>
@@ -61,7 +62,7 @@ public static class ClickHouseUuidDbFunctionsExtensions
     /// </exception>
     public static Guid ToUuidOrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUuidOrDefault)));
     }
 
     /// <summary>
@@ -76,6 +77,6 @@ public static class ClickHouseUuidDbFunctionsExtensions
     /// </exception>
     public static Guid ToUuidOrDefault(this DbFunctions _, string? expr, Guid defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUuidOrDefault)));
     }
 }

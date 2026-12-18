@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -24,6 +25,6 @@ public static class ClickHouseArithmeticDbFunctionsExtensions
         where TDividend : INumber<TDividend>
         where TDivisor: INumber<TDivisor>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(Divide)));
     }
 }

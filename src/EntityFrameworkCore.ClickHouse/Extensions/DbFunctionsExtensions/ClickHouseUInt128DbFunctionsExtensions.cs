@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -17,7 +18,7 @@ public static class ClickHouseUInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt128</remarks>
     public static UInt128 ToUInt128<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt128)));
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ public static class ClickHouseUInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt128</remarks>
     public static UInt128 ToUInt128(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt128)));
     }
 
     /// <summary>
@@ -42,7 +43,7 @@ public static class ClickHouseUInt128DbFunctionsExtensions
     /// <returns></returns>
     public static UInt128 ToUInt128OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt128OrZero)));
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ public static class ClickHouseUInt128DbFunctionsExtensions
     /// <returns></returns>
     public static UInt128? ToUInt128OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt128OrNull)));
     }
 
     /// <summary>
@@ -68,7 +69,7 @@ public static class ClickHouseUInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt128ordefault</remarks>
     public static UInt128 ToUInt128OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt128OrDefault)));
     }
 
     /// <summary>
@@ -83,6 +84,6 @@ public static class ClickHouseUInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt128ordefault</remarks>
     public static UInt128 ToUInt128OrDefault(this DbFunctions _, string? expr, UInt128 defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt128OrDefault)));
     }
 }

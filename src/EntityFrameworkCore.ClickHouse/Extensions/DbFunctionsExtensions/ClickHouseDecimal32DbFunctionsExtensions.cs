@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.Numerics;
 
@@ -17,7 +18,7 @@ public static class ClickHouseDecimal32DbFunctionsExtensions
     /// <returns></returns>
     public static decimal ToDecimal32(this DbFunctions _, string number, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDecimal32)));
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ public static class ClickHouseDecimal32DbFunctionsExtensions
     /// <returns></returns>
     public static decimal ToDecimal32<TNumber>(this DbFunctions _, TNumber number, [Range(0, 9)] byte scale) where TNumber: INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDecimal32)));
     }
 
     /// <summary>
@@ -43,7 +44,7 @@ public static class ClickHouseDecimal32DbFunctionsExtensions
     /// <returns></returns>
     public static decimal ToDecimal32OrZero(this DbFunctions _, string? number, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDecimal32OrZero)));
     }
 
     /// <summary>
@@ -56,7 +57,7 @@ public static class ClickHouseDecimal32DbFunctionsExtensions
     /// <returns></returns>
     public static decimal? ToDecimal32OrNull(this DbFunctions _, string? number, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDecimal32OrNull)));
     }
 
     /// <summary>
@@ -70,7 +71,7 @@ public static class ClickHouseDecimal32DbFunctionsExtensions
     /// <exception cref="InvalidOperationException"></exception>
     public static decimal ToDecimal32OrDefault(this DbFunctions _, string? number, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDecimal32OrDefault)));
     }
 
     /// <summary>
@@ -84,6 +85,6 @@ public static class ClickHouseDecimal32DbFunctionsExtensions
     /// <returns></returns>
     public static decimal ToDecimal32OrDefault(this DbFunctions _, string? number, [Range(0, 9)] byte scale, decimal defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDecimal32OrDefault)));
     }
 }

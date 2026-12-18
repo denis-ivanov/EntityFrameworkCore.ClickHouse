@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -17,7 +18,7 @@ public static class ClickHouseUInt32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt32</remarks>
     public static uint ToUInt32<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt32)));
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ public static class ClickHouseUInt32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt32</remarks>
     public static uint ToUInt32(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt32)));
     }
 
     /// <summary>
@@ -42,7 +43,7 @@ public static class ClickHouseUInt32DbFunctionsExtensions
     /// <returns></returns>
     public static uint ToUInt32OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt32OrZero)));
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ public static class ClickHouseUInt32DbFunctionsExtensions
     /// <returns></returns>
     public static uint? ToUInt32OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt32OrNull)));
     }
 
     /// <summary>
@@ -68,7 +69,7 @@ public static class ClickHouseUInt32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt32ordefault</remarks>
     public static uint ToUInt32OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt32OrDefault)));
     }
 
     /// <summary>
@@ -83,6 +84,6 @@ public static class ClickHouseUInt32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt32ordefault</remarks>
     public static uint ToUInt32OrDefault(this DbFunctions _, string? expr, uint defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt32OrDefault)));
     }
 }

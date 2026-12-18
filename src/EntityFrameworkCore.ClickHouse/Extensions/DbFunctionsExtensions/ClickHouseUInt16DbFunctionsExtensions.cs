@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -17,7 +18,7 @@ public static class ClickHouseUInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt16</remarks>
     public static ushort ToUInt16<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt16)));
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ public static class ClickHouseUInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt16</remarks>
     public static ushort ToUInt16(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt16)));
     }
 
     /// <summary>
@@ -42,7 +43,7 @@ public static class ClickHouseUInt16DbFunctionsExtensions
     /// <returns></returns>
     public static ushort ToUInt16OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt16OrZero)));
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ public static class ClickHouseUInt16DbFunctionsExtensions
     /// <returns></returns>
     public static ushort? ToUInt16OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt16OrNull)));
     }
 
     /// <summary>
@@ -68,7 +69,7 @@ public static class ClickHouseUInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt16ordefault</remarks>
     public static ushort ToUInt16OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt16OrDefault)));
     }
 
     /// <summary>
@@ -83,6 +84,6 @@ public static class ClickHouseUInt16DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toUInt16ordefault</remarks>
     public static ushort ToUInt16OrDefault(this DbFunctions _, string? expr, ushort defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToUInt16OrDefault)));
     }
 }
