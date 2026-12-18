@@ -834,7 +834,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 }
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Alter_column_change_computed_recreates_indexes()
         => Test(
             builder =>
