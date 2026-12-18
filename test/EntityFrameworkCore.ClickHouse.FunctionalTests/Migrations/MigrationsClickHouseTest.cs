@@ -264,7 +264,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         Assert.Equal(ClickHouseExceptions.DoesNotSupportColumnCollations, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Add_column_with_collation()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_column_with_collation());
