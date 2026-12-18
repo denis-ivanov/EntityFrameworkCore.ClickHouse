@@ -1171,7 +1171,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         Assert.Equal(ClickHouseExceptions.DoesNotSupportUniqueIndexes, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Alter_sequence_all_settings()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Alter_sequence_all_settings());
