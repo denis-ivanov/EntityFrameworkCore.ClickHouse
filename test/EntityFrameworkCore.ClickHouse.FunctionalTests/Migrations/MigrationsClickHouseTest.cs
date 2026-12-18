@@ -940,7 +940,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal(TypeMappingSource.FindMapping(typeof(long))!.StoreType, column.StoreType);
             });
 
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     [InlineData(null)]
