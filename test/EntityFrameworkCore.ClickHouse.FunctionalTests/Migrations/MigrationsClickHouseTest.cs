@@ -625,7 +625,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                     Assert.Single(customersTable.PrimaryKey!.Columns));
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_required_primitve_collection_with_custom_converter_and_custom_default_value_to_existing_table()
         => Test(
             builder =>
