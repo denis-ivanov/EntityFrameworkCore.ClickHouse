@@ -3,7 +3,7 @@
   <PropertyGroup>
     <RootNamespace>ClickHouse.EntityFrameworkCore</RootNamespace>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <PackageVersion>3.0.3</PackageVersion>
+    <PackageVersion>4.0.0</PackageVersion>
     <Nullable>enable</Nullable>  
     <Authors>Denis Ivanov</Authors>
     <Description>ClickHouse provider for Entity Framework Core.</Description>
@@ -13,11 +13,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <NoWarn>$(NoWarn);EF1001;EF9100</NoWarn>
     <PackageReleaseNotes>
-## v3.0.3
-
-- Updated dependencies to Entity Framework Core 10.0.3
-
-Full release notes: https://github.com/denis-ivanov/EntityFrameworkCore.ClickHouse/releases/tag/v3.0.3
+Full release notes: https://github.com/denis-ivanov/EntityFrameworkCore.ClickHouse/releases/tag/v4.0.0
     </PackageReleaseNotes>  
   </PropertyGroup>
 
