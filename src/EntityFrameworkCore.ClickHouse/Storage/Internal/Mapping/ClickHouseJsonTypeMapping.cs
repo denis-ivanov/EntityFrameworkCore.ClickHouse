@@ -88,7 +88,19 @@ public class ClickHouseJsonTypeMapping : JsonTypeMappingBase
     {
         return isNullable == true ? $"Nullable({StoreType})" : StoreType;
     }
-    
+
+    public override string GenerateSqlLiteral(object? value)
+    {
+        if (value is string jsonText)
+        {
+            return jsonText.StartsWith("{", StringComparison.Ordinal) || jsonText.StartsWith("[", StringComparison.Ordinal)
+                ? $"'{jsonText.Replace("'", "''", StringComparison.Ordinal)}'"
+                : $"'{jsonText}'";
+        }
+
+        return base.GenerateSqlLiteral(value);
+    }
+
     protected virtual string GetStoreType(object? parameterValue)
     {
         return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);
