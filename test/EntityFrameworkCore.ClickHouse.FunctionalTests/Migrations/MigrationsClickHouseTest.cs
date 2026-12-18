@@ -2111,7 +2111,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Add_required_primitive_collection_with_custom_default_value_to_existing_table();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Convert_json_entities_to_regular_owned()
     {
         await Test(
