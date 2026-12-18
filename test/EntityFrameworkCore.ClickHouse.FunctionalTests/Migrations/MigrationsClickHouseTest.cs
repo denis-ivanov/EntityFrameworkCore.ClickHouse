@@ -1826,7 +1826,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal(["id"], sampleBy);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public Task AggregatingMergeTree_with_all_args() =>
         Test(
             builder =>
