@@ -707,7 +707,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                     Assert.Single(customersTable.PrimaryKey!.Columns));
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Add_unique_constraint()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_unique_constraint());
