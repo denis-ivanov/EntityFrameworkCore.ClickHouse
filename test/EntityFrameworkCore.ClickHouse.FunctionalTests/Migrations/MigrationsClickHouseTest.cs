@@ -257,7 +257,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 // TODO: no scaffolding support for check constraints, https://github.com/aspnet/EntityFrameworkCore/issues/15408
             });
 
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
+    [Theory]
     public override async Task Add_column_computed_with_collation(bool stored)
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_column_computed_with_collation(stored));
