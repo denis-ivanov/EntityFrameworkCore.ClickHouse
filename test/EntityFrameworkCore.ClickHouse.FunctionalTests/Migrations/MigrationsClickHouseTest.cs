@@ -157,14 +157,14 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
 #endif
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_schema()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Create_schema());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSchemas, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_sequence()
     {
         var exception = await Assert.ThrowsAnyAsync<NotSupportedException>(() => base.Create_sequence());
@@ -1205,28 +1205,28 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Create_index_with_filter();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_sequence_all_settings()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Create_sequence_all_settings());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSchemas, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_sequence_short()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Create_sequence_short());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSequences, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_sequence_long()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Create_sequence_long());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSequences, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Create_table()
         => Test(
             builder => { },
@@ -1259,7 +1259,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Create_table_all_settings();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Create_table_with_optional_primitive_collection()
         => Test(
             builder => { },
@@ -1288,7 +1288,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                     Assert.Single(customersTable.PrimaryKey!.Columns));
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Create_table_with_required_primitive_collection()
         => Test(
             builder => { },
@@ -1318,14 +1318,14 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                     Assert.Single(customersTable.PrimaryKey!.Columns));
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_unique_index_with_filter()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Create_unique_index_with_filter());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportUniqueIndexes, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task DeleteDataOperation_composite_key()
         => Test(
             builder =>
@@ -1375,7 +1375,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             _ => { },
             _ => { });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Drop_check_constraint()
         => Test(
             builder =>
@@ -1397,7 +1397,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 // TODO: no scaffolding support for check constraints, https://github.com/aspnet/EntityFrameworkCore/issues/15408
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Drop_column()
         => Test(
             builder =>
@@ -1417,7 +1417,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal("Id", Assert.Single(table.Columns).Name);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Drop_column_computed_and_non_computed_with_dependency()
         => Test(
             builder =>
@@ -1449,28 +1449,28 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Drop_column_primary_key();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Drop_foreign_key()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Drop_foreign_key());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportForeignKeys, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Move_sequence()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Move_sequence());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSequences, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Move_table()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Move_table());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSchemas, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Rename_column()
         => Test(
             builder =>
@@ -1491,14 +1491,14 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Single(table.Columns, c => c.Name == "SomeOtherColumn");
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Rename_sequence()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Rename_sequence());
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSequences, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Rename_table()
         => Test(
             builder =>
@@ -1560,7 +1560,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.SqlOperation();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task UpdateDataOperation_composite_key()
         => Test(
             builder =>
@@ -1598,7 +1598,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 }),
             model => { });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task UpdateDataOperation_multiple_columns()
         => Test(
             builder =>
@@ -1636,7 +1636,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 }),
             model => { });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task UpdateDataOperation_simple_key()
         => Test(
             builder =>
@@ -1704,7 +1704,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal(["id"], sampleBy);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public Task ReplacingMergeTree_with_all_args() =>
         Test(
             builder =>
@@ -1759,7 +1759,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal(["id"], sampleBy);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public Task SummingMergeTree_with_all_args() =>
         Test(
             builder =>
@@ -1896,7 +1896,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal(["id"], sampleBy);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public Task VersionedCollapsingMergeTree_with_all_args() =>
         Test(
             builder =>
@@ -1940,7 +1940,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal(["id"], sampleBy);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public Task TinyLog_no_args() =>
         Test(
             _ =>
@@ -1961,7 +1961,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal(ClickHouseAnnotationNames.TinyLogEngine, engine);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public Task StripeLog_no_args() =>
         Test(
             _ =>
@@ -2440,7 +2440,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_table_with_json_column()
     {
         await Test(
@@ -2525,7 +2525,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_table_with_json_column_explicit_json_column_names()
     {
         await Test(
@@ -2647,7 +2647,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Rename_json_column()
     {
         await Test(
@@ -2742,7 +2742,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Rename_table_with_json_column()
     {
         await Test(
