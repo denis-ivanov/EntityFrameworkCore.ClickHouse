@@ -205,7 +205,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSequences, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_check_constraint_with_name()
         => Test(
             builder =>
