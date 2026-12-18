@@ -587,7 +587,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Add_primary_key_with_name();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_required_primitve_collection_to_existing_table()
         => Test(
             builder =>
@@ -2109,25 +2109,25 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Add_required_primitive_collection_to_existing_table()
     {
         return base.Add_required_primitive_collection_to_existing_table();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Add_required_primitive_collection_with_custom_converter_and_custom_default_value_to_existing_table()
     {
         return base.Add_required_primitive_collection_with_custom_converter_and_custom_default_value_to_existing_table();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Add_required_primitive_collection_with_custom_default_value_to_existing_table()
     {
         return base.Add_required_primitive_collection_with_custom_default_value_to_existing_table();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Convert_json_entities_to_regular_owned()
     {
         await Test(
@@ -2225,7 +2225,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Convert_regular_owned_entities_to_json()
     {
         await Test(
@@ -2318,7 +2318,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Convert_string_column_to_a_json_column_containing_collection()
     {
         await Test(
@@ -2364,7 +2364,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         // AssertSql();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Convert_string_column_to_a_json_column_containing_reference()
     {
         await Test(
@@ -2410,7 +2410,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         // AssertSql();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Convert_string_column_to_a_json_column_containing_required_reference()
     {
         await Test(
@@ -2456,7 +2456,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Create_table_with_json_column()
     {
         await Test(
@@ -2541,7 +2541,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Create_table_with_json_column_explicit_json_column_names()
     {
         await Test(
@@ -2592,7 +2592,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Drop_json_columns_from_existing_table()
     {
         await Test(
@@ -2663,7 +2663,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Rename_json_column()
     {
         await Test(
@@ -2758,7 +2758,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Rename_table_with_json_column()
     {
         await Test(
@@ -2855,25 +2855,25 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Create_table_with_complex_properties_mapped_to_json()
     {
         return base.Create_table_with_complex_properties_mapped_to_json();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Create_table_with_complex_properties_with_nested_collection_mapped_to_json()
     {
         return base.Create_table_with_complex_properties_with_nested_collection_mapped_to_json();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Create_table_with_complex_type_with_required_properties_on_derived_entity_in_TPH()
     {
         return base.Create_table_with_complex_type_with_required_properties_on_derived_entity_in_TPH();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Create_table_with_optional_complex_type_with_required_properties()
     {
         return base.Create_table_with_optional_complex_type_with_required_properties();
