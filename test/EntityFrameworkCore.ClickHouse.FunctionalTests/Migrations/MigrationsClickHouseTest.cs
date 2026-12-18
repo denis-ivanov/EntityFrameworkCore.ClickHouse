@@ -394,7 +394,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Contains("John Doe", nameColumn.DefaultValueSql);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_column_with_defaultValueSql()
         => Test(
             builder =>
