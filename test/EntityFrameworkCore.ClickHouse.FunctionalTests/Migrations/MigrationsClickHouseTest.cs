@@ -1164,7 +1164,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Alter_index_change_sort_order();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Alter_index_make_unique()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Alter_index_make_unique());
