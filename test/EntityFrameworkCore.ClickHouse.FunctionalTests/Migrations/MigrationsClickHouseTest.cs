@@ -142,7 +142,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         await base.Multiop_rename_table_and_drop();
     }
     
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Add_required_primitve_collection_with_custom_default_value_sql_to_existing_table()
     {
         await base.Add_required_primitve_collection_with_custom_default_value_sql_to_existing_table_core("'[3, 2, 1]'");
@@ -669,7 +669,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                     Assert.Single(customersTable.PrimaryKey!.Columns));
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_required_primitve_collection_with_custom_default_value_to_existing_table()
         => Test(
             builder =>
