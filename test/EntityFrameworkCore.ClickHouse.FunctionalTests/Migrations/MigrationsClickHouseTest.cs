@@ -524,7 +524,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return Task.CompletedTask;
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_optional_primitive_collection_to_existing_table()
         => Test(
             builder =>
