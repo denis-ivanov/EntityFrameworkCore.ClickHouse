@@ -159,7 +159,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Rename_index();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Add_foreign_key()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_foreign_key());
