@@ -714,7 +714,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         Assert.Equal(ClickHouseExceptions.DoesNotSupportUniqueConstraints, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Add_unique_constraint_composite_with_name()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_unique_constraint_composite_with_name());
