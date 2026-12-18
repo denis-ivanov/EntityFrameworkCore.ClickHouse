@@ -1060,7 +1060,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 // Assert.Contains(table.Columns.Single(c => c.Name == "LastName"), index.Columns);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Alter_column_make_required_with_index()
         => Test(
             builder =>
