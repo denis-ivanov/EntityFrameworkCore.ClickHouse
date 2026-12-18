@@ -210,7 +210,8 @@ public class ClickHouseDatabaseModelFactory : DatabaseModelFactory
 
             foreach (var columnName in primaryKey.Value)
             {
-                var column = table.Columns.Single(e => e.Name == columnName);
+                var normalizedColumnName = columnName.TrimStart('(').TrimEnd(')');
+                var column = table.Columns.Single(e => e.Name == normalizedColumnName);
                 table.PrimaryKey.Columns.Add(column);
             }
         }
