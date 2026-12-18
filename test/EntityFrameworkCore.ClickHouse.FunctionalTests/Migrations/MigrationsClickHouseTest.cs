@@ -493,7 +493,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.False(column.IsNullable);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_column_with_unbounded_max_length()
         => Test(
             builder =>
