@@ -338,7 +338,24 @@ public class ClickHouseDatabaseModelFactory : DatabaseModelFactory
 
     private static string[]? ParseColumns(string columnsSql)
     {
-        return string.IsNullOrWhiteSpace(columnsSql) ? null : Array.ConvertAll(columnsSql.Split(','), e => e.Trim());
+        if (string.IsNullOrWhiteSpace(columnsSql))
+        {
+            return null;
+        }
+
+        var columns = Array.ConvertAll(columnsSql.Split(','), e => e.Trim());
+
+        for (var i = 0; i < columns.Length; i++)
+        {
+            var column = columns[i];
+            
+            if (column.StartsWith('(') && column.EndsWith(')'))
+            {
+                columns[i] = column.Substring(1, column.Length - 2);
+            }
+        }
+
+        return columns;
     }
 
     private static string[]? ParseEngineArgs(string engineFull)
