@@ -1132,7 +1132,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Null(column.Comment);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Alter_computed_column_add_comment()
         => Test(
             builder =>
