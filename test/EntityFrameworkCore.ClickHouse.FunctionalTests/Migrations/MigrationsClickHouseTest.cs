@@ -71,12 +71,6 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Alter_table_remove_comment()
-    {
-        await base.Alter_table_remove_comment();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Create_table_with_comments()
     {
         await base.Create_table_with_comments();
