@@ -414,7 +414,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Contains("2", sumColumn.DefaultValueSql);
             });
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_column_with_fixed_length()
         => Test(
             builder =>
