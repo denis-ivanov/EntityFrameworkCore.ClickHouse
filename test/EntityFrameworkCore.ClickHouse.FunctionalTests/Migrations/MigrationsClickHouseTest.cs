@@ -58,24 +58,6 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
 #endif
 
-    [Fact]
-    public override async Task Add_column_with_max_length_on_derived()
-    {
-        await base.Add_column_with_max_length_on_derived();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Alter_table_add_comment()
-    {
-        await base.Alter_table_add_comment();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Alter_table_change_comment()
-    {
-        await base.Alter_table_change_comment();
-    }
-
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Drop_table()
     {
