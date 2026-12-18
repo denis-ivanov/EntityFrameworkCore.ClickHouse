@@ -1192,7 +1192,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Create_index_descending_mixed();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Create_index_unique()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Create_index_unique());
