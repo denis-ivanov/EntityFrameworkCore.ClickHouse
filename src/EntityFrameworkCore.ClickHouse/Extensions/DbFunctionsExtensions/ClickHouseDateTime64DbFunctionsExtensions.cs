@@ -1,4 +1,5 @@
-﻿using System;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 // ReSharper disable once CheckNamespace
@@ -19,7 +20,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64(this DbFunctions _, string expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64)));
     }
 
     /// <summary>
@@ -36,7 +37,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64(this DbFunctions _, string expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64)));
     }
 
     /// <summary>
@@ -52,7 +53,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64(this DbFunctions _, uint expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64)));
     }
 
     /// <summary>
@@ -69,7 +70,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64(this DbFunctions _, uint expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64)));
     }
 
     /// <summary>
@@ -85,7 +86,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64(this DbFunctions _, DateOnly expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64)));
     }
 
     /// <summary>
@@ -102,7 +103,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64(this DbFunctions _, DateOnly expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64)));
     }
 
     /// <summary>
@@ -118,7 +119,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64(this DbFunctions _, float expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64)));
     }
 
     /// <summary>
@@ -135,7 +136,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64(this DbFunctions _, float expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64)));
     }
 
     /// <summary>
@@ -151,7 +152,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64OrZero(this DbFunctions _, string expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrZero)));
     }
 
     /// <summary>
@@ -168,7 +169,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64OrZero(this DbFunctions _, string expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrZero)));
     }
 
     /// <summary>
@@ -184,7 +185,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64OrZero(this DbFunctions _, uint expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrZero)));
     }
 
     /// <summary>
@@ -201,7 +202,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64OrZero(this DbFunctions _, uint expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrZero)));
     }
 
     /// <summary>
@@ -217,7 +218,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64OrZero(this DbFunctions _, DateTime expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrZero)));
     }
 
     /// <summary>
@@ -234,7 +235,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64OrZero(this DbFunctions _, DateTime expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrZero)));
     }
 
     /// <summary>
@@ -250,7 +251,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64OrZero(this DbFunctions _, float expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrZero)));
     }
 
     /// <summary>
@@ -267,7 +268,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime ToDateTime64OrZero(this DbFunctions _, float expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrZero)));
     }
 
     /// <summary>
@@ -282,7 +283,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <see cref="ToDateTime64OrNull(DbFunctions, string, byte)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.</exception>
     public static DateTime? ToDateTime64OrNull(this DbFunctions _, string expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrNull)));
     }
 
     /// <summary>
@@ -298,7 +299,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <see cref="ToDateTime64OrNull(DbFunctions, string, byte, string)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.</exception>
     public static DateTime? ToDateTime64OrNull(this DbFunctions _, string expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrNull)));
     }
 
     /// <summary>
@@ -313,7 +314,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <see cref="ToDateTime64OrNull(DbFunctions, uint, byte)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.</exception>
     public static DateTime? ToDateTime64OrNull(this DbFunctions _, uint expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrNull)));
     }
 
     /// <summary>
@@ -329,7 +330,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <see cref="ToDateTime64OrNull(DbFunctions, uint, byte, string)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.</exception>
     public static DateTime? ToDateTime64OrNull(this DbFunctions _, uint expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrNull)));
     }
 
     /// <summary>
@@ -344,7 +345,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <see cref="ToDateTime64OrNull(DbFunctions, DateTime, byte, string)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.</exception>
     public static DateTime? ToDateTime64OrNull(this DbFunctions _, DateTime expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrNull)));
     }
 
     /// <summary>
@@ -360,7 +361,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <see cref="ToDateTime64OrNull(DbFunctions, DateTime, byte, string)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.</exception>
     public static DateTime? ToDateTime64OrNull(this DbFunctions _, DateTime expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrNull)));
     }
     
     /// <summary>
@@ -375,7 +376,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <see cref="ToDateTime64OrNull(DbFunctions, float, byte)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.</exception>
     public static DateTime? ToDateTime64OrNull(this DbFunctions _, float expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrNull)));
     }
 
     /// <summary>
@@ -392,7 +393,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// </exception>
     public static DateTime? ToDateTime64OrNull(this DbFunctions _, float expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrNull)));
     }
 
     /// <summary>
@@ -410,7 +411,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime? ToDateTime64OrDefault(this DbFunctions _, string expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -429,7 +430,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, string expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -447,7 +448,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, uint expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -466,7 +467,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, uint expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -484,7 +485,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, DateTime expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -503,7 +504,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, DateTime expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
     
     /// <summary>
@@ -521,7 +522,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, float expr, [Range(0, 9)] byte scale)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -540,7 +541,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, float expr, [Range(0, 9)] byte scale, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -559,7 +560,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime? ToDateTime64OrDefault(this DbFunctions _, string expr, [Range(0, 9)] byte scale, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -579,7 +580,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, string expr, [Range(0, 9)] byte scale, string timeZone, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -598,7 +599,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, uint expr, [Range(0, 9)] byte scale, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -618,7 +619,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, uint expr, [Range(0, 9)] byte scale, string timeZone, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -637,7 +638,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, DateTime expr, [Range(0, 9)] byte scale, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -657,7 +658,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, DateTime expr, [Range(0, 9)] byte scale, string timeZone, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -676,7 +677,7 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, float expr, [Range(0, 9)] byte scale, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 
     /// <summary>
@@ -696,6 +697,6 @@ public static class ClickHouseDateTime64DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todatetime64ordefault</remarks>
     public static DateTime ToDateTime64OrDefault(this DbFunctions _, float expr, [Range(0, 9)] byte scale, string timeZone, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime64OrDefault)));
     }
 }

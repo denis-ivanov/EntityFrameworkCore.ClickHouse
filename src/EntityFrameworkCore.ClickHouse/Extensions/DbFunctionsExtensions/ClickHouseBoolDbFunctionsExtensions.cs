@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -15,7 +16,7 @@ public static class ClickHouseBoolDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#tobool</remarks>
     public static bool ToBool(this DbFunctions _, string expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToBool)));
     }
 
     /// <summary>
@@ -27,6 +28,6 @@ public static class ClickHouseBoolDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#tobool</remarks>
     public static bool ToBool<TNumber>(this DbFunctions _, TNumber expr) where TNumber: INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToBool)));
     }
 }

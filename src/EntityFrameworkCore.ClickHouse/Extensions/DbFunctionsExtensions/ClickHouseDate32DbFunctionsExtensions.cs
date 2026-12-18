@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 
 // ReSharper disable once CheckNamespace
 namespace Microsoft.EntityFrameworkCore;
@@ -18,7 +19,7 @@ public static class ClickHouseDate32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDate32</remarks>
     public static DateOnly ToDate32(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDate32)));
     }
 
     /// <summary>
@@ -34,7 +35,7 @@ public static class ClickHouseDate32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDate32</remarks>
     public static DateOnly ToDate32(this DbFunctions _, uint expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDate32)));
     }
 
     /// <summary>
@@ -49,7 +50,7 @@ public static class ClickHouseDate32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todate32orzero</remarks>
     public static DateOnly ToDate32OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDate32OrZero)));
     }
 
     /// <summary>
@@ -64,9 +65,9 @@ public static class ClickHouseDate32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todate32ornull</remarks>
     public static DateOnly? ToDate32OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDate32OrNull)));
     }
-    
+
     /// <summary>
     /// Converts the argument to the Date32 data type.
     /// If the value is outside the range, toDate32OrDefault returns the lower border value supported by Date32.
@@ -82,7 +83,7 @@ public static class ClickHouseDate32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todate32ordefault</remarks>
     public static DateOnly ToDate32OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDate32OrDefault)));
     }
 
     /// <summary>
@@ -101,6 +102,6 @@ public static class ClickHouseDate32DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#todate32ordefault</remarks>
     public static DateOnly ToDate32OrDefault(this DbFunctions _, string? expr, DateOnly defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDate32OrDefault)));
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -19,7 +20,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTime</remarks>
     public static DateTime ToDateTime<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime)));
     }
 
     /// <summary>
@@ -34,7 +35,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTime</remarks>
     public static DateTime ToDateTime(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime)));
     }
 
     /// <summary>
@@ -49,7 +50,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTime</remarks>
     public static DateTime ToDateTime(this DbFunctions _, DateOnly expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime)));
     }
 
     /// <summary>
@@ -65,7 +66,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTime</remarks>
     public static DateTime ToDateTime<TNumber>(this DbFunctions _, TNumber expr, string timeZone) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime)));
     }
 
     /// <summary>
@@ -81,7 +82,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTime</remarks>
     public static DateTime ToDateTime(this DbFunctions _, string? expr, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime)));
     }
 
     /// <summary>
@@ -97,7 +98,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTime</remarks>
     public static DateTime ToDateTime(this DbFunctions _, DateOnly expr, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTime)));
     }
 
     /// <summary>
@@ -114,7 +115,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTimeOrZero</remarks>
     public static DateTime ToDateTimeOrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTimeOrZero)));
     }
 
     /// <summary>
@@ -130,7 +131,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTimeOrNull</remarks>
     public static DateTime? ToDateTimeOrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTimeOrNull)));
     }
 
     /// <summary>
@@ -146,7 +147,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTimeOrDefault</remarks>
     public static DateTime ToDateTimeOrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTimeOrDefault)));
     }
 
     /// <summary>
@@ -163,7 +164,7 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTimeOrDefault</remarks>
     public static DateTime ToDateTimeOrDefault(this DbFunctions _, string? expr, string timeZone)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTimeOrDefault)));
     }
 
     /// <summary>
@@ -181,6 +182,6 @@ public static class ClickHouseDateTimeDbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDateTimeOrDefault</remarks>
     public static DateTime ToDateTimeOrDefault(this DbFunctions _, string? expr, string timeZone, DateTime defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDateTimeOrDefault)));
     }
 }

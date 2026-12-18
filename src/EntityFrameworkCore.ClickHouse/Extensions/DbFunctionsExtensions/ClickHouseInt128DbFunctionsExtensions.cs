@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
 using System.Numerics;
 
 // ReSharper disable once CheckNamespace
@@ -16,7 +17,7 @@ public static class ClickHouseInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint128</remarks>
     public static Int128 ToInt128<TNumber>(this DbFunctions _, TNumber expr) where TNumber : INumber<TNumber>
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt128)));
     }
 
     /// <summary>
@@ -29,7 +30,7 @@ public static class ClickHouseInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint128</remarks>
     public static Int128 ToInt128(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt128)));
     }
 
     /// <summary>
@@ -42,7 +43,7 @@ public static class ClickHouseInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint128orzero</remarks>
     public static Int128 ToInt128OrZero(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt128OrZero)));
     }
 
     /// <summary>
@@ -55,7 +56,7 @@ public static class ClickHouseInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint128ornull</remarks>
     public static Int128? ToInt128OrNull(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt128OrNull)));
     }
 
     /// <summary>
@@ -68,7 +69,7 @@ public static class ClickHouseInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint128ordefault</remarks>
     public static Int128 ToInt128OrDefault(this DbFunctions _, string? expr)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt128OrDefault)));
     }
 
     /// <summary>
@@ -82,6 +83,6 @@ public static class ClickHouseInt128DbFunctionsExtensions
     /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toint128ordefault</remarks>
     public static Int128 ToInt128OrDefault(this DbFunctions _, string? expr, Int128 defaultValue)
     {
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToInt128OrDefault)));
     }
 }
