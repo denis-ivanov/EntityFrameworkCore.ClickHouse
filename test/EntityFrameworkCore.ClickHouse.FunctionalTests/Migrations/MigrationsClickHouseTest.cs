@@ -166,7 +166,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         Assert.Equal(ClickHouseExceptions.DoesNotSupportForeignKeys, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Add_foreign_key_with_name()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_foreign_key_with_name());
@@ -2019,7 +2019,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 Assert.Equal(ClickHouseAnnotationNames.LogEngine, engine);
             });
 
-    [Fact(Skip = "TBD")]
+    [Fact]
     public override async Task Add_json_columns_to_existing_table()
     {
         await Test(
