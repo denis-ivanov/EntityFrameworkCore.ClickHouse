@@ -1178,7 +1178,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         Assert.Equal(ClickHouseExceptions.DoesNotSupportSequences, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Alter_sequence_increment_by()
     {
         var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Alter_sequence_increment_by());
