@@ -58,7 +58,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
             });
 #endif
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Add_column_with_max_length_on_derived()
     {
         await base.Add_column_with_max_length_on_derived();
