@@ -319,7 +319,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
                 }
             });
 
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
+    [Theory]
     public override async Task Add_column_with_computedSql(bool? stored)
     {
         await Test(
