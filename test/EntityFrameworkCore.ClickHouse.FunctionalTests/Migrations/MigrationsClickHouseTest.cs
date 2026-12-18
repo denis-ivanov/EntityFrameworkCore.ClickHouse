@@ -77,12 +77,6 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Add_column_with_defaultValueSql_unspecified()
-    {
-        await base.Add_column_with_defaultValueSql_unspecified();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Drop_table()
     {
         await base.Drop_table();
