@@ -285,7 +285,7 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         Assert.Equal(ClickHouseExceptions.DoesNotSupportColumnCollations, exception.Message);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override Task Add_column_with_comment()
         => Test(
             builder =>
