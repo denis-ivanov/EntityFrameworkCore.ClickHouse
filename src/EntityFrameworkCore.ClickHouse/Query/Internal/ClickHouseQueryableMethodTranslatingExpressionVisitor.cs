@@ -112,6 +112,26 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return base.TranslateCount(source, predicate);
     }
 
+    protected override ShapedQueryExpression TranslateDistinct(ShapedQueryExpression source)
+    {
+        if (TryGetUnnestArray(source, out var array)
+            && source.QueryExpression is SelectExpression
+            {
+                Tables: [ClickHouseUnnestExpression unnest],
+                Orderings: [{ IsAscending: true, Expression: ColumnExpression ordinal }]
+            } select
+            && ordinal.TableAlias == unnest.Alias
+            && ordinal.Name == ClickHouseUnnestExpression.OrdinalityColumnName)
+        {
+            var distinctArray = RelationalDependencies.SqlExpressionFactory.Function(
+                "arrayDistinct", [array], nullable: true, [true], array.Type, array.TypeMapping);
+            select.SetTables([unnest.Update(distinctArray)]);
+            return source;
+        }
+
+        return base.TranslateDistinct(source);
+    }
+
     protected override ShapedQueryExpression? TranslateContains(ShapedQueryExpression source, Expression item)
     {
         if (TryGetUnnestArray(source, out var array)
