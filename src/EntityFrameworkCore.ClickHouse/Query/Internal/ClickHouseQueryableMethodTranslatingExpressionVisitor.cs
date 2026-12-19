@@ -115,13 +115,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     protected override ShapedQueryExpression TranslateDistinct(ShapedQueryExpression source)
     {
         if (TryGetUnnestArray(source, out var array)
-            && source.QueryExpression is SelectExpression
-            {
-                Tables: [ClickHouseUnnestExpression unnest],
-                Orderings: [{ IsAscending: true, Expression: ColumnExpression ordinal }]
-            } select
-            && ordinal.TableAlias == unnest.Alias
-            && ordinal.Name == ClickHouseUnnestExpression.OrdinalityColumnName)
+            && IsUnnestInNaturalOrder(source, out var select, out var unnest))
         {
             var distinctArray = RelationalDependencies.SqlExpressionFactory.Function(
                 "arrayDistinct", [array], nullable: true, [true], array.Type, array.TypeMapping);
@@ -150,6 +144,57 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         }
 
         return base.TranslateContains(source, item);
+    }
+
+    protected override ShapedQueryExpression? TranslateElementAtOrDefault(
+        ShapedQueryExpression source, Expression index, bool returnDefault)
+    {
+        if (!returnDefault
+            && TryGetUnnestArray(source, out var array)
+            && IsUnnestInNaturalOrder(source, out _, out _)
+            && TranslateExpression(index) is { } translatedIndex)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var elementType = array.Type.GetElementType()!;
+            var resultType = Nullable.GetUnderlyingType(elementType) ?? elementType;
+            var elementMapping = (RelationalTypeMapping?)array.TypeMapping?.ElementTypeMapping;
+            var element = sql.Function(
+                "arrayElement", [array, sql.Add(translatedIndex, sql.Constant(1))],
+                nullable: true, [false, false], resultType, elementMapping);
+            var select = new SelectExpression(element, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+            var nullableType = resultType.IsValueType ? typeof(Nullable<>).MakeGenericType(resultType) : resultType;
+            Expression shaper = new ProjectionBindingExpression(select, new ProjectionMember(), nullableType);
+            if (nullableType != elementType)
+            {
+                shaper = Expression.Convert(shaper, elementType);
+            }
+
+            return source.Update(select, shaper);
+        }
+
+        return base.TranslateElementAtOrDefault(source, index, returnDefault);
+    }
+
+    private static bool IsUnnestInNaturalOrder(
+        ShapedQueryExpression source, [NotNullWhen(true)] out SelectExpression? select,
+        [NotNullWhen(true)] out ClickHouseUnnestExpression? unnest)
+    {
+        if (source.QueryExpression is SelectExpression
+            {
+                Tables: [ClickHouseUnnestExpression table],
+                Orderings: [{ IsAscending: true, Expression: ColumnExpression ordinal }]
+            } collectionSelect
+            && ordinal.TableAlias == table.Alias
+            && ordinal.Name == ClickHouseUnnestExpression.OrdinalityColumnName)
+        {
+            select = collectionSelect;
+            unnest = table;
+            return true;
+        }
+
+        select = null;
+        unnest = null;
+        return false;
     }
 
     private static bool TryGetUnnestArray(ShapedQueryExpression source, [NotNullWhen(true)] out SqlExpression? array)
