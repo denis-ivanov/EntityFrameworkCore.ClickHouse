@@ -502,8 +502,27 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(count);
 
-        var selectExpression = (SelectExpression)source.QueryExpression;
         var translation = _sqlTranslator.Translate(count);
+        if (TryGetUnnestArray(source, out var array)
+            && IsUnnestInNaturalOrder(source, out var select, out var unnest)
+            && array is SqlFunctionExpression
+            {
+                IsBuiltIn: true,
+                Name: "arraySlice",
+                Arguments: [var sourceArray, var offset]
+            }
+            && translation is not null)
+        {
+            var length = TranslateNonNegativeCount(translation);
+            var slicedArray = RelationalDependencies.SqlExpressionFactory.Function(
+                "arraySlice", [sourceArray, offset, length], nullable: true, [true, false, false],
+                array.Type, array.TypeMapping);
+
+            select.SetTables([unnest.Update(slicedArray)]);
+            return source;
+        }
+
+        var selectExpression = (SelectExpression)source.QueryExpression;
 
         if (translation != null)
         {
@@ -529,11 +548,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             }
             else
             {
-                var zero = sql.ApplyTypeMapping(sql.Constant(0), translatedCount.TypeMapping);
-                var nonNegativeCount = sql.Function(
-                    "greatest", [translatedCount, zero], nullable: false, [false, false],
-                    translatedCount.Type, translatedCount.TypeMapping);
-                offset = sql.Add(nonNegativeCount, sql.Constant(1));
+                offset = sql.Add(TranslateNonNegativeCount(translatedCount), sql.Constant(1));
             }
 
             var slicedArray = sql.Function(
@@ -544,6 +559,19 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         }
 
         return base.TranslateSkip(source, count);
+    }
+
+    private SqlExpression TranslateNonNegativeCount(SqlExpression count)
+    {
+        var sql = RelationalDependencies.SqlExpressionFactory;
+        if (count is SqlConstantExpression { Value: int countValue })
+        {
+            return sql.Constant(Math.Max(countValue, 0), count.TypeMapping);
+        }
+
+        var zero = sql.ApplyTypeMapping(sql.Constant(0), count.TypeMapping);
+        return sql.Function(
+            "greatest", [count, zero], nullable: false, [false, false], count.Type, count.TypeMapping);
     }
 
     protected override ShapedQueryExpression? TranslateOrderBy(ShapedQueryExpression source, LambdaExpression keySelector, bool ascending)
