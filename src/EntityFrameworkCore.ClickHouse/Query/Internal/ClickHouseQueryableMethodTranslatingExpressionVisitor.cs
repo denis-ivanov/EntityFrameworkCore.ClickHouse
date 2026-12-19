@@ -515,6 +515,37 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return null;
     }
 
+    protected override ShapedQueryExpression? TranslateSkip(ShapedQueryExpression source, Expression count)
+    {
+        if (TryGetUnnestArray(source, out var array)
+            && IsUnnestInNaturalOrder(source, out var select, out var unnest)
+            && TranslateExpression(count) is { } translatedCount)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            SqlExpression offset;
+            if (translatedCount is SqlConstantExpression { Value: int countValue })
+            {
+                offset = sql.Constant((long)Math.Max(countValue, 0) + 1L);
+            }
+            else
+            {
+                var zero = sql.ApplyTypeMapping(sql.Constant(0), translatedCount.TypeMapping);
+                var nonNegativeCount = sql.Function(
+                    "greatest", [translatedCount, zero], nullable: false, [false, false],
+                    translatedCount.Type, translatedCount.TypeMapping);
+                offset = sql.Add(nonNegativeCount, sql.Constant(1));
+            }
+
+            var slicedArray = sql.Function(
+                "arraySlice", [array, offset], nullable: true, [true, false], array.Type, array.TypeMapping);
+
+            select.SetTables([unnest.Update(slicedArray)]);
+            return source;
+        }
+
+        return base.TranslateSkip(source, count);
+    }
+
     protected override ShapedQueryExpression? TranslateOrderBy(ShapedQueryExpression source, LambdaExpression keySelector, bool ascending)
         => ProjectSubqueryOrdering(base.TranslateOrderBy(source, keySelector, ascending));
 
