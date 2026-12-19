@@ -112,6 +112,55 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return base.TranslateCount(source, predicate);
     }
 
+    protected override ShapedQueryExpression TranslateConcat(ShapedQueryExpression source1, ShapedQueryExpression source2)
+    {
+        if (TryGetConcatArray(source1, out var first)
+            && TryGetConcatArray(source2, out var second)
+            && first.Type == second.Type
+            && (first.TypeMapping ?? second.TypeMapping) is ClickHouseArrayTypeMapping mapping)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var array = sql.Function(
+                "arrayConcat", [sql.ApplyTypeMapping(first, mapping), sql.ApplyTypeMapping(second, mapping)],
+                nullable: true, [true, true], first.Type, mapping);
+            var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+            return TranslatePrimitiveCollection(array, null, aliasManager.GenerateTableAlias("array"))!;
+        }
+
+        return base.TranslateConcat(source1, source2);
+    }
+
+    private static bool TryGetConcatArray(ShapedQueryExpression source, [NotNullWhen(true)] out SqlExpression? array)
+    {
+        if (TryGetUnnestArray(source, out array) && IsUnnestInNaturalOrder(source, out _, out _))
+        {
+            return true;
+        }
+
+        if (source.QueryExpression is SelectExpression
+            {
+                Tables: [ValuesExpression { ValuesParameter: { Type.IsArray: true } parameter } values],
+                Predicate: null,
+                GroupBy: [],
+                Having: null,
+                IsDistinct: false,
+                Limit: null,
+                Offset: null,
+                Orderings: [{ IsAscending: true, Expression: ColumnExpression ordinal }]
+            } select
+            && values.ColumnNames.Count == 2
+            && ordinal.TableAlias == values.Alias
+            && ordinal.Name == values.ColumnNames[0]
+            && IsCollectionProjection(source.ShaperExpression, select, values.Alias, values.ColumnNames[1]))
+        {
+            array = parameter;
+            return true;
+        }
+
+        array = null;
+        return false;
+    }
+
     protected override ShapedQueryExpression TranslateDistinct(ShapedQueryExpression source)
     {
         if (TryGetUnnestArray(source, out var array)
@@ -220,6 +269,9 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     }
 
     private static bool IsUnnestProjection(Expression shaper, SelectExpression select, ClickHouseUnnestExpression unnest)
+        => IsCollectionProjection(shaper, select, unnest.Alias, unnest.ColumnName);
+
+    private static bool IsCollectionProjection(Expression shaper, SelectExpression select, string alias, string columnName)
     {
         if (shaper is UnaryExpression { NodeType: ExpressionType.Convert } convert
             && Nullable.GetUnderlyingType(convert.Operand.Type) == convert.Type)
@@ -229,8 +281,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
         return shaper is ProjectionBindingExpression binding
             && select.GetProjection(binding) is ColumnExpression column
-            && column.TableAlias == unnest.Alias
-            && column.Name == unnest.ColumnName;
+            && column.TableAlias == alias
+            && column.Name == columnName;
     }
 
 #if NET11_0_OR_GREATER
