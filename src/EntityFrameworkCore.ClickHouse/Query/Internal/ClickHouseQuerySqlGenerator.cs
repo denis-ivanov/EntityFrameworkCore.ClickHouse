@@ -50,9 +50,88 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
         {
             ClickHouseTrimExpression e => VisitTrim(e),
             ClickHouseRowValueExpression e => VisitRowValue(e),
+            ClickHouseUnnestExpression e => VisitUnnest(e),
 
             _ => base.VisitExtension(extensionExpression)
         };
+    }
+
+    private Expression VisitUnnest(ClickHouseUnnestExpression unnest)
+    {
+        if (unnest.WithOrdinality
+            && (_selectScopes.Count == 0 || OrdinalityReferenceFinder.Contains(_selectScopes.Peek(), unnest.Alias)))
+        {
+            Sql.Append("(SELECT tupleElement(__array_entry, 1) AS ")
+                .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(unnest.ColumnName))
+                .Append(", toInt32(tupleElement(__array_entry, 2)) AS ")
+                .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(ClickHouseUnnestExpression.OrdinalityColumnName))
+                .Append(" FROM (SELECT arrayJoin(arrayZip(");
+            Visit(unnest.Array);
+            Sql.Append(", arrayEnumerate(");
+            Visit(unnest.Array);
+            Sql.Append("))) AS __array_entry))");
+        }
+        else
+        {
+            Sql.Append("(SELECT arrayJoin(");
+            Visit(unnest.Array);
+            Sql.Append(") AS ")
+                .Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(unnest.ColumnName))
+                .Append(")");
+        }
+
+        Sql.Append(AliasSeparator).Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(unnest.Alias));
+        return unnest;
+    }
+
+    private sealed class OrdinalityReferenceFinder(string alias) : ExpressionVisitor
+    {
+        private bool _found;
+
+        public static bool Contains(SelectExpression select, string alias)
+        {
+            var finder = new OrdinalityReferenceFinder(alias);
+            foreach (var projection in select.Projection)
+            {
+                finder.Visit(projection.Expression);
+            }
+
+            finder.Visit(select.Predicate);
+            foreach (var group in select.GroupBy)
+            {
+                finder.Visit(group);
+            }
+
+            finder.Visit(select.Having);
+            foreach (var ordering in select.Orderings)
+            {
+                finder.Visit(ordering.Expression);
+            }
+
+            finder.Visit(select.Limit);
+            finder.Visit(select.Offset);
+            foreach (var table in select.Tables)
+            {
+                if (table is not ClickHouseUnnestExpression { Alias: var tableAlias } || tableAlias != alias)
+                {
+                    finder.Visit(table);
+                }
+            }
+
+            return finder._found;
+        }
+
+        protected override Expression VisitExtension(Expression node)
+        {
+            if (node is ColumnExpression column
+                && column.TableAlias == alias
+                && column.Name == ClickHouseUnnestExpression.OrdinalityColumnName)
+            {
+                _found = true;
+            }
+
+            return _found ? node : base.VisitExtension(node);
+        }
     }
 
     protected override Expression VisitJsonScalar(JsonScalarExpression jsonScalarExpression)

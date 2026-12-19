@@ -1,8 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore.Query;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
-#if NET11_0_OR_GREATER
+﻿using ClickHouse.EntityFrameworkCore.Query.Expressions.Internal;
+using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.EntityFrameworkCore.Storage;
+#if NET11_0_OR_GREATER
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -41,6 +43,83 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
     protected override QueryableMethodTranslatingExpressionVisitor CreateSubqueryVisitor()
         => new ClickHouseQueryableMethodTranslatingExpressionVisitor(this);
+
+    protected override ShapedQueryExpression? TranslatePrimitiveCollection(
+        SqlExpression sqlExpression, IProperty? property, string tableAlias)
+    {
+        if (sqlExpression.TypeMapping is not ClickHouseArrayTypeMapping arrayMapping
+            || sqlExpression.Type.GetElementType() is not { } elementType)
+        {
+            return base.TranslatePrimitiveCollection(sqlExpression, property, tableAlias);
+        }
+
+        var elementMapping = (RelationalTypeMapping?)arrayMapping.ElementTypeMapping;
+        var isNullable = property?.GetElementType()?.IsNullable
+            ?? (!elementType.IsValueType || Nullable.GetUnderlyingType(elementType) != null);
+        var ordinalMapping = RelationalDependencies.TypeMappingSource.FindMapping(typeof(int))!;
+        var ordinal = new ColumnExpression(
+            ClickHouseUnnestExpression.OrdinalityColumnName, tableAlias, typeof(int), ordinalMapping, nullable: false);
+        var element = new ColumnExpression(
+            "item", tableAlias, Nullable.GetUnderlyingType(elementType) ?? elementType, elementMapping, isNullable);
+        var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+        var select = new SelectExpression(
+            [new ClickHouseUnnestExpression(tableAlias, sqlExpression, "item", withOrdinality: true)],
+            element,
+            [(ordinal, ordinalMapping.Comparer)],
+            aliasManager);
+        select.AppendOrdering(new OrderingExpression(ordinal, ascending: true));
+
+        var nullableElementType = elementType.IsValueType && Nullable.GetUnderlyingType(elementType) is null
+            ? typeof(Nullable<>).MakeGenericType(elementType)
+            : elementType;
+        Expression shaper = new ProjectionBindingExpression(select, new ProjectionMember(), nullableElementType);
+        if (elementType != nullableElementType)
+        {
+            shaper = Expression.Convert(shaper, elementType);
+        }
+
+        return new ShapedQueryExpression(select, shaper);
+    }
+
+    protected override ShapedQueryExpression? TranslateCount(ShapedQueryExpression source, LambdaExpression? predicate)
+    {
+        if (predicate is null
+            && source.QueryExpression is SelectExpression
+            {
+                Tables: [ClickHouseUnnestExpression unnest],
+                Predicate: null,
+                GroupBy: [],
+                Having: null,
+                IsDistinct: false,
+                Limit: null,
+                Offset: null
+            } collectionSelect
+            && IsUnnestProjection(source.ShaperExpression, collectionSelect, unnest))
+        {
+            var length = RelationalDependencies.SqlExpressionFactory.Function(
+                "length", [unnest.Array], nullable: true, [true], typeof(int));
+            var select = new SelectExpression(length, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+            return source.Update(
+                select,
+                Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(int?)), typeof(int)));
+        }
+
+        return base.TranslateCount(source, predicate);
+    }
+
+    private static bool IsUnnestProjection(Expression shaper, SelectExpression select, ClickHouseUnnestExpression unnest)
+    {
+        if (shaper is UnaryExpression { NodeType: ExpressionType.Convert } convert
+            && Nullable.GetUnderlyingType(convert.Operand.Type) == convert.Type)
+        {
+            shaper = convert.Operand;
+        }
+
+        return shaper is ProjectionBindingExpression binding
+            && select.GetProjection(binding) is ColumnExpression column
+            && column.TableAlias == unnest.Alias
+            && column.Name == unnest.ColumnName;
+    }
 
 #if NET11_0_OR_GREATER
     protected override ShapedQueryExpression? TransformJsonQueryToTable(JsonQueryExpression jsonQueryExpression)

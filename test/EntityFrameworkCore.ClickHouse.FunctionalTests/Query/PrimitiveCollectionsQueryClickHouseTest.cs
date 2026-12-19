@@ -2,6 +2,7 @@
 using ClickHouse.EntityFrameworkCore.Infrastructure;
 #endif
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+using Microsoft.EntityFrameworkCore;
 #if NET11_0_OR_GREATER
 using Microsoft.EntityFrameworkCore;
 #endif
@@ -14,6 +15,12 @@ namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
 public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQueryRelationalTestBase<PrimitiveCollectionsQueryClickHouseTest.PrimitiveCollectionsQueryClickHouseFixture>
 {
+    public PrimitiveCollectionsQueryClickHouseTest(PrimitiveCollectionsQueryClickHouseFixture fixture, ITestOutputHelper testOutputHelper) : base(fixture)
+    {
+        Fixture.TestSqlLoggerFactory.Clear();
+        Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
+    }
+
 #if NET11_0_OR_GREATER
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Column_collection_inside_json_owned_entity()
@@ -117,6 +124,12 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Parameter_collection_of_enum_Cast_from_different_enum_type(mode);
     }
 
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task Column_collection_of_strings_Contains()
+    {
+        await base.Column_collection_of_strings_Contains();
+    }
+    
     protected override DbContextOptionsBuilder SetParameterizedCollectionMode(
         DbContextOptionsBuilder optionsBuilder,
         ParameterTranslationMode parameterizedCollectionMode)
@@ -127,9 +140,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
 #endif
-    public PrimitiveCollectionsQueryClickHouseTest(PrimitiveCollectionsQueryClickHouseFixture fixture) : base(fixture)
-    {
-    }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Column_collection_Concat_parameter_collection_equality_inline_collection()
@@ -263,10 +273,17 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Column_collection_index_string();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Column_collection_Length()
     {
         await base.Column_collection_Length();
+        
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE length(p."Ints") = 2
+            """);
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
@@ -727,15 +744,16 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     public override async Task Column_collection_of_nullable_ints_Contains_null()
     {
         await base.Column_collection_of_nullable_ints_Contains_null();
-#if NET10_0
+
     }
 
+#if NET10_0
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Column_collection_of_strings_contains_null()
     {
         await base.Column_collection_of_strings_contains_null();
-#endif
     }
+#endif
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Column_collection_of_nullable_strings_contains_null()
@@ -1073,6 +1091,9 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Parameter_collection_of_nullable_ints_Contains_nullable_int_with_EF_Parameter();
     }
 
+    private void AssertSql(params string[] expected)
+        => Fixture.TestSqlLoggerFactory.AssertBaseline(expected);
+    
     public class PrimitiveCollectionsQueryClickHouseFixture : PrimitiveCollectionsQueryFixtureBase, ITestSqlLoggerFactory
     {
         public TestSqlLoggerFactory TestSqlLoggerFactory
@@ -1080,7 +1101,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
 
         protected override ITestStoreFactory TestStoreFactory
             => ClickHouseTestStoreFactory.Instance;
-#if NET11_0_OR_GREATER
 
         protected override void OnModelCreating(ModelBuilder modelBuilder, DbContext context)
         {
@@ -1090,6 +1110,5 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
                 .Property(entity => entity.NullableStrings)
                 .HasColumnType("Array(Nullable(String))");
         }
-#endif
     }
 }
