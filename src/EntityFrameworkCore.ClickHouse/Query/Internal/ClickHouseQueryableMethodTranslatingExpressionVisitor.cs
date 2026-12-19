@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.EntityFrameworkCore.Storage;
 #if NET11_0_OR_GREATER
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 #endif
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
@@ -148,6 +148,93 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         }
 
         return base.TranslateConcat(source1, source2);
+    }
+
+    protected override ShapedQueryExpression TranslateIntersect(ShapedQueryExpression source1, ShapedQueryExpression source2)
+    {
+        TryGetConcatArray(source1, out var firstArray);
+        TryGetConcatArray(source2, out var secondArray);
+        if ((firstArray?.TypeMapping ?? secondArray?.TypeMapping) is ClickHouseArrayTypeMapping mapping
+            && TryGetIntersectArray(source1, mapping, out var first)
+            && TryGetIntersectArray(source2, mapping, out var second)
+            && first.Type == second.Type
+            && (first.TypeMapping is null || first.TypeMapping.StoreType == mapping.StoreType)
+            && (second.TypeMapping is null || second.TypeMapping.StoreType == mapping.StoreType))
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var arguments = new List<SqlExpression>();
+            if (first is SqlFunctionExpression
+                {
+                    IsBuiltIn: true,
+                    Name: "arrayIntersect",
+                    Arguments: { Count: >= 2 } previousArguments
+                })
+            {
+                arguments.AddRange(previousArguments);
+            }
+            else
+            {
+                arguments.Add(sql.ApplyTypeMapping(first, mapping));
+            }
+
+            arguments.Add(sql.ApplyTypeMapping(second, mapping));
+            var argumentsPropagateNullability = new bool[arguments.Count];
+            Array.Fill(argumentsPropagateNullability, true);
+            var intersection = sql.Function(
+                "arrayIntersect", arguments, nullable: true, argumentsPropagateNullability, first.Type, mapping);
+            var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+            return TranslatePrimitiveCollection(intersection, null, aliasManager.GenerateTableAlias("array"))!;
+        }
+
+        return base.TranslateIntersect(source1, source2);
+    }
+
+    private bool TryGetIntersectArray(
+        ShapedQueryExpression source, ClickHouseArrayTypeMapping mapping, [NotNullWhen(true)] out SqlExpression? array)
+    {
+        if (TryGetConcatArray(source, out array))
+        {
+            return true;
+        }
+
+        if (source.QueryExpression is SelectExpression
+            {
+                Tables: [ValuesExpression { RowValues: { Count: > 0 } rows } values],
+                Predicate: null,
+                GroupBy: [],
+                Having: null,
+                IsDistinct: false,
+                Limit: null,
+                Offset: null,
+                Orderings: [{ IsAscending: true, Expression: ColumnExpression ordinal }]
+            } select
+            && values.ColumnNames.Count == 2
+            && ordinal.TableAlias == values.Alias
+            && ordinal.Name == values.ColumnNames[0]
+            && IsCollectionProjection(source.ShaperExpression, select, values.Alias, values.ColumnNames[1]))
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var elementMapping = (RelationalTypeMapping?)mapping.ElementTypeMapping;
+            var elements = new List<SqlExpression>(rows.Count);
+            foreach (var row in rows)
+            {
+                var element = row.Values[1];
+                if (element.Type != mapping.ClrType.GetElementType()
+                    || (element.TypeMapping is not null && element.TypeMapping.StoreType != elementMapping?.StoreType))
+                {
+                    array = null;
+                    return false;
+                }
+
+                elements.Add(sql.ApplyTypeMapping(element, elementMapping));
+            }
+
+            array = sql.Function("array", elements, nullable: false, new bool[elements.Count], mapping.ClrType, mapping);
+            return true;
+        }
+
+        array = null;
+        return false;
     }
 
     private static bool TryGetConcatArray(ShapedQueryExpression source, [NotNullWhen(true)] out SqlExpression? array)
