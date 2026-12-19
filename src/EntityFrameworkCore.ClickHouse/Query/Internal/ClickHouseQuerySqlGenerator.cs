@@ -433,6 +433,34 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             return columnExpression;
         }
 
+        foreach (var scope in _selectScopes)
+        {
+            if (scope.Tables.Any(table => (table is JoinExpressionBase join ? join.Table : table).Alias == columnExpression.TableAlias))
+            {
+                if (GetArrayJoin(scope) is { } unnest && unnest.Alias == columnExpression.TableAlias)
+                {
+                    bool withOrdinality = unnest.WithOrdinality && OrdinalityReferenceFinder.Contains(scope, unnest.Alias);
+                    if (withOrdinality)
+                    {
+                        Sql.Append(columnExpression.Name == ClickHouseUnnestExpression.OrdinalityColumnName
+                            ? "toInt32(tupleElement("
+                            : "tupleElement(");
+                    }
+
+                    Sql.Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("__array_join_" + unnest.Alias));
+
+                    if (withOrdinality)
+                    {
+                        Sql.Append(columnExpression.Name == ClickHouseUnnestExpression.OrdinalityColumnName ? ", 2))" : ", 1)");
+                    }
+
+                    return columnExpression;
+                }
+
+                break;
+            }
+        }
+
         return base.VisitColumn(columnExpression);
     }
 
@@ -562,6 +590,29 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
 
     protected override Expression VisitCrossApply(CrossApplyExpression crossApplyExpression)
     {
+        if (_selectScopes.TryPeek(out var scope)
+            && GetArrayJoin(scope) is { } unnest
+            && ReferenceEquals(crossApplyExpression.Table, unnest))
+        {
+            bool withOrdinality = unnest.WithOrdinality && OrdinalityReferenceFinder.Contains(scope, unnest.Alias);
+            Sql.Append("ARRAY JOIN ");
+            if (withOrdinality)
+            {
+                Sql.Append("arrayZip(");
+            }
+
+            Visit(unnest.Array);
+            if (withOrdinality)
+            {
+                Sql.Append(", arrayEnumerate(");
+                Visit(unnest.Array);
+                Sql.Append("))");
+            }
+
+            Sql.Append(AliasSeparator).Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("__array_join_" + unnest.Alias));
+            return crossApplyExpression;
+        }
+
         if (TableReferenceVisitor.IsCorrelated(crossApplyExpression.Table))
         {
             return base.VisitCrossApply(crossApplyExpression);
@@ -572,6 +623,12 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
 
         return crossApplyExpression;
     }
+
+    private static ClickHouseUnnestExpression? GetArrayJoin(SelectExpression select)
+        => select.Tables is [_, CrossApplyExpression { Table: ClickHouseUnnestExpression unnest }]
+            && TableReferenceVisitor.IsCorrelated(unnest)
+                ? unnest
+                : null;
 
 #if NET11_0_OR_GREATER
     protected override Expression VisitTableValuedFunction(TableValuedFunctionExpression tableValuedFunctionExpression)
