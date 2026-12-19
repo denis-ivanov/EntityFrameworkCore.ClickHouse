@@ -505,16 +505,24 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         var translation = _sqlTranslator.Translate(count);
         if (TryGetUnnestArray(source, out var array)
             && IsUnnestInNaturalOrder(source, out var select, out var unnest)
-            && array is SqlFunctionExpression
+            && translation is not null)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var sourceArray = array;
+            SqlExpression offset = sql.Constant(1);
+            if (array is SqlFunctionExpression
             {
                 IsBuiltIn: true,
                 Name: "arraySlice",
-                Arguments: [var sourceArray, var offset]
+                Arguments: [var slicedSource, var slicedOffset]
+            })
+            {
+                sourceArray = slicedSource;
+                offset = slicedOffset;
             }
-            && translation is not null)
-        {
+
             var length = TranslateNonNegativeCount(translation);
-            var slicedArray = RelationalDependencies.SqlExpressionFactory.Function(
+            var slicedArray = sql.Function(
                 "arraySlice", [sourceArray, offset, length], nullable: true, [true, false, false],
                 array.Type, array.TypeMapping);
 
