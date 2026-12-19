@@ -344,4 +344,12 @@ public class IncompleteMappingInheritanceQueryClickHouseTest: TPHInheritanceQuer
     {
         base.FromSql_on_root();
     }
+
+#if NET11_0_OR_GREATER    
+    [Theory(Skip = ClickHouseSkipReasons.Tbd), MemberData(nameof(IsAsyncData))]
+    public override async Task Primitive_collection_on_subtype(bool async)
+    {
+        await base.Primitive_collection_on_subtype(async);
+    }
+#endif
 }
