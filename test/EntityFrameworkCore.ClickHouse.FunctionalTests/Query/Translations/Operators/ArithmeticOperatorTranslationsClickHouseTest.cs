@@ -1,7 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore.Query.Translations.Operators;
-using Microsoft.EntityFrameworkCore.TestUtilities;
-using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
-using Xunit;
 using System.Threading.Tasks;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query.Translations.Operators;
@@ -15,6 +12,7 @@ public class ArithmeticOperatorTranslationsClickHouseTest : ArithmeticOperatorTr
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
     }
 
+#if NET10_0    
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Add() => base.Add();
 
@@ -29,4 +27,5 @@ public class ArithmeticOperatorTranslationsClickHouseTest : ArithmeticOperatorTr
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Modulo() => base.Modulo();
+#endif
 }
