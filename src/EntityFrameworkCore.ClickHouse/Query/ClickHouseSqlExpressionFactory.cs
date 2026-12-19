@@ -1257,7 +1257,7 @@ public class ClickHouseSqlExpressionFactory : SqlExpressionFactory
             returnType: typeof(DateOnly),
             typeMapping: Dependencies.TypeMappingSource.FindMapping(typeof(DateOnly)));
     }
-    
+
     #endregion
 
     #region DateTime

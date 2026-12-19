@@ -10,6 +10,11 @@ namespace ClickHouse.EntityFrameworkCore.Query.Internal;
 
 public class ClickHouseDateOnlyMethodTranslator : IMethodCallTranslator
 {
+    private static readonly MethodInfo AddDays = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.AddDays), [typeof(int)])!;
+    private static readonly MethodInfo AddMonths = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.AddMonths), [typeof(int)])!;
+    private static readonly MethodInfo AddYears = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.AddYears), [typeof(int)])!;
+    private static readonly MethodInfo FromDateTime = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.FromDateTime), [typeof(DateTime)])!;
+
     private static readonly Type DateFunctions = typeof(ClickHouseDateDbFunctionsExtensions);
 
     private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
@@ -25,6 +30,46 @@ public class ClickHouseDateOnlyMethodTranslator : IMethodCallTranslator
         IReadOnlyList<SqlExpression> arguments,
         IDiagnosticsLogger<DbLoggerCategory.Query> logger)
     {
+        if (method == AddDays)
+        {
+            return _sqlExpressionFactory.Function(
+                "addDays",
+                [instance!, arguments[0]],
+                nullable: true,
+                argumentsPropagateNullability: [true, true],
+                method.ReturnType);
+        }
+
+        if (method == AddMonths)
+        {
+            return _sqlExpressionFactory.Function(
+                "addMonths",
+                [instance!, arguments[0]],
+                nullable: true,
+                argumentsPropagateNullability: [true, true],
+                method.ReturnType);
+        }
+        
+        if (method == AddYears)
+        {
+            return _sqlExpressionFactory.Function(
+                "addYears",
+                [instance!, arguments[0]],
+                nullable: true,
+                argumentsPropagateNullability: [true, true],
+                method.ReturnType);
+        }
+
+        if (method == FromDateTime)
+        {
+            return _sqlExpressionFactory.Function(
+                "toDate",
+                [arguments[0]],
+                nullable: true,
+                argumentsPropagateNullability: [true],
+                method.ReturnType);
+        }
+
         return method.Name switch
         {
             nameof(DateOnly.FromDateTime) when method.DeclaringType == typeof(DateOnly) => _sqlExpressionFactory.ToDate(arguments[0]),
