@@ -101,16 +101,9 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     {
         if (predicate is not null
             && TryGetUnnestArray(source, out var predicateArray)
-            && source.QueryExpression is SelectExpression collection
-            && TranslateLambdaExpression(source, predicate) is { } predicateBody
-            && collection.GetProjection(new ProjectionBindingExpression(collection, new ProjectionMember(), predicate.Parameters[0].Type))
-                is ColumnExpression column)
+            && TryTranslateArrayPredicate(source, predicate, out var lambda))
         {
             var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
-            var argument = new ClickHouseLambdaParameterExpression(
-                aliasManager.GenerateTableAlias("x"), column.Type, column.TypeMapping, column.IsNullable);
-            var body = (SqlExpression)ReplacingExpressionVisitor.Replace(column, argument, predicateBody);
-            var lambda = new ClickHouseLambdaExpression([argument], body);
             var count = RelationalDependencies.SqlExpressionFactory.Function(
                 "arrayCount", [lambda, predicateArray], nullable: true, [false, true], typeof(int));
             var select = new SelectExpression(count, aliasManager);
@@ -130,6 +123,41 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         }
 
         return base.TranslateCount(source, predicate);
+    }
+
+    protected override ShapedQueryExpression? TranslateWhere(ShapedQueryExpression source, LambdaExpression predicate)
+    {
+        if (TryGetUnnestArray(source, out var array)
+            && IsUnnestInNaturalOrder(source, out var select, out var unnest)
+            && TryTranslateArrayPredicate(source, predicate, out var lambda))
+        {
+            var filteredArray = RelationalDependencies.SqlExpressionFactory.Function(
+                "arrayFilter", [lambda, array], nullable: true, [false, true], array.Type, array.TypeMapping);
+            select.SetTables([unnest.Update(filteredArray)]);
+            return source;
+        }
+
+        return base.TranslateWhere(source, predicate);
+    }
+
+    private bool TryTranslateArrayPredicate(
+        ShapedQueryExpression source, LambdaExpression predicate, [NotNullWhen(true)] out ClickHouseLambdaExpression? lambda)
+    {
+        if (source.QueryExpression is SelectExpression collection
+            && TranslateLambdaExpression(source, predicate) is { } predicateBody
+            && collection.GetProjection(new ProjectionBindingExpression(collection, new ProjectionMember(), predicate.Parameters[0].Type))
+                is ColumnExpression column)
+        {
+            var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+            var argument = new ClickHouseLambdaParameterExpression(
+                aliasManager.GenerateTableAlias("x"), column.Type, column.TypeMapping, column.IsNullable);
+            var body = (SqlExpression)ReplacingExpressionVisitor.Replace(column, argument, predicateBody);
+            lambda = new ClickHouseLambdaExpression([argument], body);
+            return true;
+        }
+
+        lambda = null;
+        return false;
     }
 
     protected override ShapedQueryExpression TranslateConcat(ShapedQueryExpression source1, ShapedQueryExpression source2)
