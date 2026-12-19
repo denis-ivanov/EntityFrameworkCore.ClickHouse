@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestModels.Northwind;
 using Microsoft.EntityFrameworkCore.TestUtilities;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -20,7 +19,7 @@ public class NorthwindChangeTrackingQueryClickHouseTest : NorthwindChangeTrackin
             new DbContextOptionsBuilder(Fixture.CreateOptions())
                 .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking).Options);
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override void Multiple_entities_can_revert()
     {
         base.Multiple_entities_can_revert();

@@ -154,7 +154,7 @@ public class ClickHouseMigrationsSqlGeneratorTest : MigrationsSqlGeneratorTestBa
         base.SqlOperation();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override void InsertDataOperation_all_args_spatial()
     {
         base.InsertDataOperation_all_args_spatial();
@@ -190,7 +190,7 @@ public class ClickHouseMigrationsSqlGeneratorTest : MigrationsSqlGeneratorTestBa
         base.InsertDataOperation_required_args_multiple_rows();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override void InsertDataOperation_throws_for_unsupported_column_types()
     {
         base.InsertDataOperation_throws_for_unsupported_column_types();

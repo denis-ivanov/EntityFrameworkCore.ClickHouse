@@ -9,7 +9,7 @@ public class WarningsClickHouseTest : WarningsTestBase<QueryNoClientEvalClickHou
     {
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override void FirstOrDefault_without_orderby_and_filter_issues_warning_subquery()
     {
         base.FirstOrDefault_without_orderby_and_filter_issues_warning_subquery();
