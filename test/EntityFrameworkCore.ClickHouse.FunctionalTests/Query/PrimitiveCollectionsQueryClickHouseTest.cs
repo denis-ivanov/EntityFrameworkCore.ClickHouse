@@ -225,6 +225,19 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact]
+    public override async Task Column_collection_SelectMany_with_filter()
+    {
+        await base.Column_collection_SelectMany_with_filter();
+
+        AssertSql(
+            """
+            SELECT __array_join_i
+            FROM "PrimitiveCollectionsEntity" AS p
+            ARRAY JOIN arrayFilter((x) -> x > 1, p."Ints") AS __array_join_i
+            """);
+    }
+
+    [Fact]
     public override async Task Column_collection_Count_with_predicate()
     {
         await base.Column_collection_Count_with_predicate();
@@ -908,12 +921,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     public override async Task Column_collection_Where_ElementAt()
     {
         await base.Column_collection_Where_ElementAt();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_SelectMany_with_filter()
-    {
-        await base.Column_collection_SelectMany_with_filter();
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
