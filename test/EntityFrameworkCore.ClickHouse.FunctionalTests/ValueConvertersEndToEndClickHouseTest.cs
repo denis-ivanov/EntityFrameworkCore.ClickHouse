@@ -18,7 +18,7 @@ public class ValueConvertersEndToEndClickHouseTest
     {
     }
 
-    [Theory(Skip = "TBD")]
+    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Can_insert_and_read_back_with_conversions(int[] valueOrder)
     {
         return base.Can_insert_and_read_back_with_conversions(valueOrder);

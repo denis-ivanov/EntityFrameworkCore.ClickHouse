@@ -515,19 +515,19 @@ public partial class BuiltInDataTypesClickHouseTest : BuiltInDataTypesTestBase<B
     }
 
 #if NET10_0
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Can_query_using_any_data_type()
     {
         return base.Can_query_using_any_data_type();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Can_query_using_any_data_type_nullable_shadow()
     {
         return base.Can_query_using_any_data_type_nullable_shadow();
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Can_query_using_any_nullable_data_type()
     {
         return base.Can_query_using_any_nullable_data_type();
@@ -585,7 +585,7 @@ public partial class BuiltInDataTypesClickHouseTest : BuiltInDataTypesTestBase<B
         return Task.CompletedTask;
     }
 
-    [Fact(Skip = "TBD")]
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Can_read_back_mapped_enum_from_collection_first_or_default()
     {
         return base.Can_read_back_mapped_enum_from_collection_first_or_default();
