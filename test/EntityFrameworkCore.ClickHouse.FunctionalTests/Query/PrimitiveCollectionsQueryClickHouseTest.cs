@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 #endif
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
+using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -141,10 +142,24 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
 
 #endif
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Column_collection_Concat_parameter_collection_equality_inline_collection()
     {
-        await base.Column_collection_Concat_parameter_collection_equality_inline_collection();
+        var ints = new[] { 1, 10 };
+
+        await AssertQuery(
+            ss => ss.Set<PrimitiveCollectionsEntity>().Where(c => c.Ints.Concat(ints) == new[] { 1, 11, 111, 1, 10 }),
+            ss => ss.Set<PrimitiveCollectionsEntity>().Where(c => c.Ints.Concat(ints).SequenceEqual(new[] { 1, 11, 111, 1, 10 })));
+
+        AssertSql(
+            """
+            ints={ '1'
+            '10' } (DbType = AnsiString)
+
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE arrayConcat(p."Ints", {ints:Array(Int32)}) = [1,11,111,1,10]
+            """);
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]

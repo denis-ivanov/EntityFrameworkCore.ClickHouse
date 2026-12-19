@@ -64,6 +64,14 @@ public class ClickHouseSqlTranslatingExpressionVisitor : RelationalSqlTranslatin
 
     protected override Expression VisitBinary(BinaryExpression binaryExpression)
     {
+        if (binaryExpression.NodeType is ExpressionType.Equal or ExpressionType.NotEqual
+            && (IsArrayConcat(binaryExpression.Left) || IsArrayConcat(binaryExpression.Right))
+            && TryTranslateArray(binaryExpression.Left) is { } left
+            && TryTranslateArray(binaryExpression.Right) is { } right)
+        {
+            return Dependencies.SqlExpressionFactory.MakeBinary(binaryExpression.NodeType, left, right, typeMapping: null)!;
+        }
+
         if (binaryExpression.NodeType == ExpressionType.Add &&
             binaryExpression.Type == typeof(string))
         {
@@ -77,6 +85,39 @@ public class ClickHouseSqlTranslatingExpressionVisitor : RelationalSqlTranslatin
         }
 
         return base.VisitBinary(binaryExpression);
+    }
+
+    private static bool IsArrayConcat(Expression expression)
+        => expression is MethodCallExpression { Method: { IsGenericMethod: true } method }
+            && method.Name == nameof(Queryable.Concat)
+            && (method.DeclaringType == typeof(Queryable) || method.DeclaringType == typeof(Enumerable));
+
+    private SqlExpression? TryTranslateArray(Expression expression)
+    {
+        if (IsArrayConcat(expression) && expression is MethodCallExpression concat
+            && TryTranslateArray(concat.Arguments[0]) is { } left
+            && TryTranslateArray(concat.Arguments[1]) is { } right
+            && left.Type == right.Type)
+        {
+            var mapping = left.TypeMapping ?? right.TypeMapping;
+            var sql = Dependencies.SqlExpressionFactory;
+            return sql.Function(
+                "arrayConcat", [sql.ApplyTypeMapping(left, mapping), sql.ApplyTypeMapping(right, mapping)],
+                nullable: true, [true, true], left.Type, mapping);
+        }
+
+        if (expression is MethodCallExpression { Method: { IsGenericMethod: true } method } call
+            && method.DeclaringType == typeof(Queryable) && method.Name == nameof(Queryable.AsQueryable))
+        {
+            return TryTranslateArray(call.Arguments[0]);
+        }
+
+        if (expression is ParameterQueryRootExpression parameter)
+        {
+            expression = parameter.QueryParameterExpression;
+        }
+
+        return expression.Type.IsArray ? Visit(expression) as SqlExpression : null;
     }
 
     protected override Expression VisitNew(NewExpression newExpression)
