@@ -51,9 +51,35 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             ClickHouseTrimExpression e => VisitTrim(e),
             ClickHouseRowValueExpression e => VisitRowValue(e),
             ClickHouseUnnestExpression e => VisitUnnest(e),
+            ClickHouseLambdaExpression e => VisitLambda(e),
+            ClickHouseLambdaParameterExpression e => VisitLambdaParameter(e),
 
             _ => base.VisitExtension(extensionExpression)
         };
+    }
+
+    private Expression VisitLambda(ClickHouseLambdaExpression lambda)
+    {
+        Sql.Append("(");
+        for (var i = 0; i < lambda.Args.Length; i++)
+        {
+            if (i > 0)
+            {
+                Sql.Append(", ");
+            }
+
+            Visit(lambda.Args[i]);
+        }
+
+        Sql.Append(") -> ");
+        Visit(lambda.Body);
+        return lambda;
+    }
+
+    private Expression VisitLambdaParameter(ClickHouseLambdaParameterExpression parameter)
+    {
+        Sql.Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(parameter.Name));
+        return parameter;
     }
 
     private Expression VisitUnnest(ClickHouseUnnestExpression unnest)

@@ -230,10 +230,17 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Column_collection_Count_with_predicate()
     {
         await base.Column_collection_Count_with_predicate();
+
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE arrayCount((x) -> x > 1, p."Ints") = 2
+            """);
     }
 
     [Fact]

@@ -176,9 +176,24 @@ public class ClickHouseSqlNullabilityProcessor : SqlNullabilityProcessor
         {
             ClickHouseTrimExpression e => VisitTrim(e, allowOptimizedExpansion, out nullable),
             ClickHouseRowValueExpression e => VisitRowValueExpression(e, allowOptimizedExpansion, out nullable),
+            ClickHouseLambdaExpression e => VisitLambda(e, out nullable),
+            ClickHouseLambdaParameterExpression e => VisitLambdaParameter(e, out nullable),
 
             _ => base.VisitCustomSqlExpression(sqlExpression, allowOptimizedExpansion, out nullable)
         };
+
+    private SqlExpression VisitLambda(ClickHouseLambdaExpression lambda, out bool nullable)
+    {
+        var body = Visit(lambda.Body, allowOptimizedExpansion: false, out _);
+        nullable = false;
+        return lambda.Update(lambda.Args, body);
+    }
+
+    private static SqlExpression VisitLambdaParameter(ClickHouseLambdaParameterExpression parameter, out bool nullable)
+    {
+        nullable = parameter.IsNullable;
+        return parameter;
+    }
 
     protected virtual SqlExpression VisitTrim(
         ClickHouseTrimExpression trimExpression,
