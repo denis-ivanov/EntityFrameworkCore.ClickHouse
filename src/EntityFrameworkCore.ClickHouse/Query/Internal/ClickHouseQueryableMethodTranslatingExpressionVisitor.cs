@@ -112,6 +112,26 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return base.TranslateCount(source, predicate);
     }
 
+    protected override ShapedQueryExpression? TranslateContains(ShapedQueryExpression source, Expression item)
+    {
+        if (TryGetUnnestArray(source, out var array)
+            && TranslateExpression(item, applyDefaultTypeMapping: false) is { } translatedItem)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var elementMapping = (RelationalTypeMapping?)array.TypeMapping?.ElementTypeMapping;
+            var has = sql.Function(
+                "has", [array, sql.ApplyTypeMapping(translatedItem, elementMapping)],
+                nullable: true, [true, false], typeof(byte));
+            var contains = sql.Equal(has, sql.Constant((byte)1));
+            var select = new SelectExpression(contains, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+            return source.Update(
+                select,
+                Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(bool?)), typeof(bool)));
+        }
+
+        return base.TranslateContains(source, item);
+    }
+
     private static bool TryGetUnnestArray(ShapedQueryExpression source, [NotNullWhen(true)] out SqlExpression? array)
     {
         if (source.QueryExpression is SelectExpression
