@@ -17,6 +17,7 @@ public sealed class ClickHouseMemberTranslatorProvider : RelationalMemberTransla
             new ClickHouseDateTimeOffsetTranslator(dependencies.SqlExpressionFactory, typeMappingSource),
             new ClickHouseDateOnlyMemberTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseTimeOnlyMemberTranslator((ClickHouseSqlExpressionFactory)dependencies.SqlExpressionFactory),
+            new ClickHouseTimeSpanMemberTranslator((ClickHouseSqlExpressionFactory)dependencies.SqlExpressionFactory)
         ]);
     }
 }
