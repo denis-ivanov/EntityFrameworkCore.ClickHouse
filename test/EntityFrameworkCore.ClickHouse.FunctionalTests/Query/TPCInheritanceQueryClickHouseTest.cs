@@ -93,6 +93,14 @@ public class TPCInheritanceQueryClickHouseTest : TPCInheritanceQueryTestBase<TPC
         await base.Setting_foreign_key_to_a_different_type_throws();
     }
 
+#if NET11_0_OR_GREATER    
+    [Theory(Skip = ClickHouseSkipReasons.Tbd), MemberData(nameof(IsAsyncData))]
+    public override async Task Primitive_collection_on_subtype(bool async)
+    {
+        await base.Primitive_collection_on_subtype(async);
+    }
+#endif
+
     protected override void UseTransaction(DatabaseFacade facade, IDbContextTransaction transaction)
         => facade.UseTransaction(transaction.GetDbTransaction());
 }

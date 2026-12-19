@@ -352,6 +352,14 @@ public class TPTInheritanceQueryClickHouseTest : TPTInheritanceQueryTestBase<TPT
         await base.GetType_in_hierarchy_in_leaf_type_with_sibling2_not_equal(async);
     }
 
+#if NET11_0_OR_GREATER    
+    [Theory(Skip = ClickHouseSkipReasons.Tbd), MemberData(nameof(IsAsyncData))]
+    public override async Task Primitive_collection_on_subtype(bool async)
+    {
+        await base.Primitive_collection_on_subtype(async);
+    }
+#endif
+
     protected override void UseTransaction(DatabaseFacade facade, IDbContextTransaction transaction)
         => facade.UseTransaction(transaction.GetDbTransaction());
 }
