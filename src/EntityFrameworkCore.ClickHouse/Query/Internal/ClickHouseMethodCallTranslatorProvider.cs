@@ -39,7 +39,8 @@ public sealed class ClickHouseMethodCallTranslatorProvider : RelationalMethodCal
             new ClickHouseUInt64MethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseUInt128MethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseFloat32MethodTranslator(dependencies.SqlExpressionFactory),
-            new ClickHouseFloat64MethodTranslator(dependencies.SqlExpressionFactory)
+            new ClickHouseFloat64MethodTranslator(dependencies.SqlExpressionFactory),
+            new ClickHouseTimeOnlyMethodTranslator(dependencies.SqlExpressionFactory)
         ]);
     }
 }
