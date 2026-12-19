@@ -10,6 +10,7 @@ using System.Linq;
 using System.Reflection;
 #endif
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace ClickHouse.EntityFrameworkCore.Query.Internal;
@@ -81,10 +82,39 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return new ShapedQueryExpression(select, shaper);
     }
 
+    protected override ShapedQueryExpression? TranslateAny(ShapedQueryExpression source, LambdaExpression? predicate)
+    {
+        if (predicate is null && TryGetUnnestArray(source, out var array))
+        {
+            var notEmpty = RelationalDependencies.SqlExpressionFactory.Function(
+                "notEmpty", [array], nullable: true, [true], typeof(bool));
+            var select = new SelectExpression(notEmpty, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+            return source.Update(
+                select,
+                Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(bool?)), typeof(bool)));
+        }
+
+        return base.TranslateAny(source, predicate);
+    }
+
     protected override ShapedQueryExpression? TranslateCount(ShapedQueryExpression source, LambdaExpression? predicate)
     {
-        if (predicate is null
-            && source.QueryExpression is SelectExpression
+        if (predicate is null && TryGetUnnestArray(source, out var array))
+        {
+            var length = RelationalDependencies.SqlExpressionFactory.Function(
+                "length", [array], nullable: true, [true], typeof(int));
+            var select = new SelectExpression(length, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+            return source.Update(
+                select,
+                Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(int?)), typeof(int)));
+        }
+
+        return base.TranslateCount(source, predicate);
+    }
+
+    private static bool TryGetUnnestArray(ShapedQueryExpression source, [NotNullWhen(true)] out SqlExpression? array)
+    {
+        if (source.QueryExpression is SelectExpression
             {
                 Tables: [ClickHouseUnnestExpression unnest],
                 Predicate: null,
@@ -96,15 +126,12 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             } collectionSelect
             && IsUnnestProjection(source.ShaperExpression, collectionSelect, unnest))
         {
-            var length = RelationalDependencies.SqlExpressionFactory.Function(
-                "length", [unnest.Array], nullable: true, [true], typeof(int));
-            var select = new SelectExpression(length, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
-            return source.Update(
-                select,
-                Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(int?)), typeof(int)));
+            array = unnest.Array;
+            return true;
         }
 
-        return base.TranslateCount(source, predicate);
+        array = null;
+        return false;
     }
 
     private static bool IsUnnestProjection(Expression shaper, SelectExpression select, ClickHouseUnnestExpression unnest)
