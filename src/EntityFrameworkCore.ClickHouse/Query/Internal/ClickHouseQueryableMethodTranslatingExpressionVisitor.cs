@@ -99,6 +99,26 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
     protected override ShapedQueryExpression? TranslateCount(ShapedQueryExpression source, LambdaExpression? predicate)
     {
+        if (predicate is not null
+            && TryGetUnnestArray(source, out var predicateArray)
+            && source.QueryExpression is SelectExpression collection
+            && TranslateLambdaExpression(source, predicate) is { } predicateBody
+            && collection.GetProjection(new ProjectionBindingExpression(collection, new ProjectionMember(), predicate.Parameters[0].Type))
+                is ColumnExpression column)
+        {
+            var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+            var argument = new ClickHouseLambdaParameterExpression(
+                aliasManager.GenerateTableAlias("x"), column.Type, column.TypeMapping, column.IsNullable);
+            var body = (SqlExpression)ReplacingExpressionVisitor.Replace(column, argument, predicateBody);
+            var lambda = new ClickHouseLambdaExpression([argument], body);
+            var count = RelationalDependencies.SqlExpressionFactory.Function(
+                "arrayCount", [lambda, predicateArray], nullable: true, [false, true], typeof(int));
+            var select = new SelectExpression(count, aliasManager);
+            return source.Update(
+                select,
+                Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(int?)), typeof(int)));
+        }
+
         if (predicate is null && TryGetUnnestArray(source, out var array))
         {
             var length = RelationalDependencies.SqlExpressionFactory.Function(
