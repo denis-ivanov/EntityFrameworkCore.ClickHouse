@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore.TestUtilities;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -33,8 +32,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toBool("t"."Int8AsFloat") AS "ToBool"
-            FROM "TypeConversions" AS "t"
+            SELECT toBool(t."Int8AsFloat") AS "ToBool"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -52,8 +51,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toBool("t"."BoolAsString") AS "ToBool"
-            FROM "TypeConversions" AS "t"
+            SELECT toBool(t."BoolAsString") AS "ToBool"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -71,8 +70,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt8("t"."Int8AsFloat") AS "ToInt8"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt8(t."Int8AsFloat") AS "ToInt8"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -90,8 +89,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt8("t"."Int8AsStringValid") AS "ToInt8"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt8(t."Int8AsStringValid") AS "ToInt8"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -109,8 +108,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt8OrZero("t"."Int8AsStringValid") AS "ToInt8OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt8OrZero(t."Int8AsStringValid") AS "ToInt8OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -128,8 +127,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt8OrNull("t"."Int8AsStringValid") AS "ToInt8OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt8OrNull(t."Int8AsStringValid") AS "ToInt8OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -147,8 +146,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt8OrDefault("t"."Int8AsStringValid") AS "ToInt8OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt8OrDefault(t."Int8AsStringValid") AS "ToInt8OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -166,8 +165,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt8OrDefault("t"."Int8AsStringValid", toInt8("t"."Int8AsFloat")) AS "ToInt8OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt8OrDefault(t."Int8AsStringValid", toInt8(t."Int8AsFloat")) AS "ToInt8OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -185,8 +184,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt16("t"."Int16AsFloat") AS "ToInt16"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt16(t."Int16AsFloat") AS "ToInt16"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -204,8 +203,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt16("t"."Int16AsStringValid") AS "ToInt16"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt16(t."Int16AsStringValid") AS "ToInt16"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -223,8 +222,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt16OrZero("t"."Int16AsStringValid") AS "ToInt16OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt16OrZero(t."Int16AsStringValid") AS "ToInt16OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -242,8 +241,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt16OrNull("t"."Int16AsStringValid") AS "ToInt16OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt16OrNull(t."Int16AsStringValid") AS "ToInt16OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -261,8 +260,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt16OrDefault("t"."Int16AsStringValid") AS "ToInt16OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt16OrDefault(t."Int16AsStringValid") AS "ToInt16OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -280,8 +279,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt16OrDefault("t"."Int16AsStringValid", toInt16("t"."Int16AsFloat")) AS "ToInt16OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt16OrDefault(t."Int16AsStringValid", toInt16(t."Int16AsFloat")) AS "ToInt16OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -299,8 +298,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt32("t"."Int32AsFloat") AS "ToInt32"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt32(t."Int32AsFloat") AS "ToInt32"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -318,8 +317,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt32("t"."Int32AsStringValid") AS "ToInt32"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt32(t."Int32AsStringValid") AS "ToInt32"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -337,8 +336,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt32OrZero("t"."Int32AsStringValid") AS "ToInt32OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt32OrZero(t."Int32AsStringValid") AS "ToInt32OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -356,8 +355,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt32OrNull("t"."Int32AsStringValid") AS "ToInt32OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt32OrNull(t."Int32AsStringValid") AS "ToInt32OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -375,8 +374,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt32OrDefault("t"."Int32AsStringValid") AS "ToInt32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt32OrDefault(t."Int32AsStringValid") AS "ToInt32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -394,8 +393,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt32OrDefault("t"."Int32AsStringValid", toInt32("t"."Int32AsFloat")) AS "ToInt32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt32OrDefault(t."Int32AsStringValid", toInt32(t."Int32AsFloat")) AS "ToInt32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -413,8 +412,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt64("t"."Int64AsFloat") AS "ToInt64"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt64(t."Int64AsFloat") AS "ToInt64"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -432,8 +431,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt64("t"."Int64AsStringValid") AS "ToInt64"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt64(t."Int64AsStringValid") AS "ToInt64"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -451,8 +450,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt64OrZero("t"."Int64AsStringValid") AS "ToInt64OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt64OrZero(t."Int64AsStringValid") AS "ToInt64OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -470,8 +469,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt64OrNull("t"."Int64AsStringValid") AS "ToInt64OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt64OrNull(t."Int64AsStringValid") AS "ToInt64OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -489,8 +488,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt64OrDefault("t"."Int64AsStringValid") AS "ToInt64OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt64OrDefault(t."Int64AsStringValid") AS "ToInt64OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -508,8 +507,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt64OrDefault("t"."Int64AsStringValid", toInt64("t"."Int64AsFloat")) AS "ToInt64OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt64OrDefault(t."Int64AsStringValid", toInt64(t."Int64AsFloat")) AS "ToInt64OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -527,8 +526,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt128("t"."Int128AsFloat") AS "ToInt128"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt128(t."Int128AsFloat") AS "ToInt128"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -546,8 +545,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt128("t"."Int128AsStringValid") AS "ToInt128"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt128(t."Int128AsStringValid") AS "ToInt128"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -565,8 +564,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt128OrZero("t"."Int128AsStringValid") AS "ToInt128OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt128OrZero(t."Int128AsStringValid") AS "ToInt128OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -584,8 +583,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt128OrNull("t"."Int128AsStringValid") AS "ToInt128OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt128OrNull(t."Int128AsStringValid") AS "ToInt128OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -603,8 +602,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt128OrDefault("t"."Int128AsStringValid") AS "ToInt128OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt128OrDefault(t."Int128AsStringValid") AS "ToInt128OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -622,8 +621,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toInt128OrDefault("t"."Int128AsStringValid", toInt128("t"."Int128AsFloat")) AS "ToInt128OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toInt128OrDefault(t."Int128AsStringValid", toInt128(t."Int128AsFloat")) AS "ToInt128OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -641,8 +640,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt8("t"."UInt8AsFloat") AS "ToUInt8"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt8(t."UInt8AsFloat") AS "ToUInt8"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -660,8 +659,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt8("t"."UInt8AsStringValid") AS "ToUInt8"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt8(t."UInt8AsStringValid") AS "ToUInt8"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -679,8 +678,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt8OrZero("t"."UInt8AsStringValid") AS "ToUInt8OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt8OrZero(t."UInt8AsStringValid") AS "ToUInt8OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -698,8 +697,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt8OrNull("t"."UInt8AsStringValid") AS "ToUInt8OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt8OrNull(t."UInt8AsStringValid") AS "ToUInt8OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -717,8 +716,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt8OrDefault("t"."UInt8AsStringValid") AS "ToUInt8OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt8OrDefault(t."UInt8AsStringValid") AS "ToUInt8OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -736,8 +735,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt8OrDefault("t"."UInt8AsStringValid", toUInt8("t"."UInt8AsFloat")) AS "ToUInt8OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt8OrDefault(t."UInt8AsStringValid", toUInt8(t."UInt8AsFloat")) AS "ToUInt8OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -755,8 +754,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt16("t"."UInt16AsFloat") AS "ToUInt16"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt16(t."UInt16AsFloat") AS "ToUInt16"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -774,8 +773,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt16("t"."UInt16AsStringValid") AS "ToUInt16"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt16(t."UInt16AsStringValid") AS "ToUInt16"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -793,8 +792,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt16OrZero("t"."UInt16AsStringValid") AS "ToUInt16OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt16OrZero(t."UInt16AsStringValid") AS "ToUInt16OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -812,8 +811,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt16OrNull("t"."UInt16AsStringValid") AS "ToUInt16OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt16OrNull(t."UInt16AsStringValid") AS "ToUInt16OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -831,8 +830,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt16OrDefault("t"."UInt16AsStringValid") AS "ToUInt16OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt16OrDefault(t."UInt16AsStringValid") AS "ToUInt16OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -850,8 +849,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt16OrDefault("t"."UInt16AsStringValid", toUInt16("t"."UInt16AsFloat")) AS "ToUInt16OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt16OrDefault(t."UInt16AsStringValid", toUInt16(t."UInt16AsFloat")) AS "ToUInt16OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -869,8 +868,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt32("t"."UInt32AsFloat") AS "ToUInt32"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt32(t."UInt32AsFloat") AS "ToUInt32"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -888,8 +887,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt32("t"."UInt32AsStringValid") AS "ToUInt32"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt32(t."UInt32AsStringValid") AS "ToUInt32"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -907,8 +906,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt32OrZero("t"."UInt32AsStringValid") AS "ToUInt32OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt32OrZero(t."UInt32AsStringValid") AS "ToUInt32OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -926,8 +925,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt32OrNull("t"."UInt32AsStringValid") AS "ToUInt32OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt32OrNull(t."UInt32AsStringValid") AS "ToUInt32OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -945,8 +944,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt32OrDefault("t"."UInt32AsStringValid") AS "ToUInt32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt32OrDefault(t."UInt32AsStringValid") AS "ToUInt32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -964,8 +963,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt32OrDefault("t"."UInt32AsStringValid", toUInt32("t"."UInt32AsFloat")) AS "ToUInt32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt32OrDefault(t."UInt32AsStringValid", toUInt32(t."UInt32AsFloat")) AS "ToUInt32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -983,8 +982,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt64("t"."UInt64AsFloat") AS "ToUInt64"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt64(t."UInt64AsFloat") AS "ToUInt64"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1002,8 +1001,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt64("t"."UInt64AsStringValid") AS "ToUInt64"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt64(t."UInt64AsStringValid") AS "ToUInt64"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1021,8 +1020,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt64OrZero("t"."UInt64AsStringValid") AS "ToUInt64OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt64OrZero(t."UInt64AsStringValid") AS "ToUInt64OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1040,8 +1039,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt64OrNull("t"."UInt64AsStringValid") AS "ToUInt64OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt64OrNull(t."UInt64AsStringValid") AS "ToUInt64OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1059,8 +1058,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt64OrDefault("t"."UInt64AsStringValid") AS "ToUInt64OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt64OrDefault(t."UInt64AsStringValid") AS "ToUInt64OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1078,8 +1077,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt64OrDefault("t"."UInt64AsStringValid", toUInt64("t"."UInt64AsFloat")) AS "ToUInt64OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt64OrDefault(t."UInt64AsStringValid", toUInt64(t."UInt64AsFloat")) AS "ToUInt64OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1097,8 +1096,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt128("t"."UInt128AsFloat") AS "ToUInt128"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt128(t."UInt128AsFloat") AS "ToUInt128"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1116,8 +1115,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt128("t"."UInt128AsStringValid") AS "ToUInt128"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt128(t."UInt128AsStringValid") AS "ToUInt128"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1135,8 +1134,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt128OrZero("t"."UInt128AsStringValid") AS "ToUInt128OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt128OrZero(t."UInt128AsStringValid") AS "ToUInt128OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1154,8 +1153,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt128OrNull("t"."UInt128AsStringValid") AS "ToUInt128OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt128OrNull(t."UInt128AsStringValid") AS "ToUInt128OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1173,8 +1172,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt128OrDefault("t"."UInt128AsStringValid") AS "ToUInt128OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt128OrDefault(t."UInt128AsStringValid") AS "ToUInt128OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1192,8 +1191,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUInt128OrDefault("t"."UInt128AsStringValid", toUInt128("t"."UInt128AsFloat")) AS "ToUInt128OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUInt128OrDefault(t."UInt128AsStringValid", toUInt128(t."UInt128AsFloat")) AS "ToUInt128OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1211,8 +1210,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUUID("t"."GuidAsStringValid") AS "ToUuid"
-            FROM "TypeConversions" AS "t"
+            SELECT toUUID(t."GuidAsStringValid") AS "ToUuid"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1230,8 +1229,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUUIDOrZero("t"."GuidAsStringValid") AS "ToUuidOrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toUUIDOrZero(t."GuidAsStringValid") AS "ToUuidOrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1249,8 +1248,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUUIDOrNull("t"."GuidAsStringValid") AS "ToUuidOrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toUUIDOrNull(t."GuidAsStringValid") AS "ToUuidOrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1268,8 +1267,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUUIDOrDefault("t"."GuidAsStringValid") AS "ToUuidOrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUUIDOrDefault(t."GuidAsStringValid") AS "ToUuidOrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1287,8 +1286,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toUUIDOrDefault("t"."GuidAsStringValid", toUUID('00000000-0000-0000-0000-000000000000')) AS "ToUuidOrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toUUIDOrDefault(t."GuidAsStringValid", toUUID('00000000-0000-0000-0000-000000000000')) AS "ToUuidOrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1306,8 +1305,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal32("t"."Int8AsFloat", 2) AS "ToDecimal32Num"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal32(t."Int8AsFloat", 2) AS "ToDecimal32Num"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1325,8 +1324,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal32OrZero("t"."Int8AsStringValid", 2) AS "ToDecimal32OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal32OrZero(t."Int8AsStringValid", 2) AS "ToDecimal32OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1344,8 +1343,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal32OrNull("t"."Int8AsStringValid", 2) AS "ToDecimal32OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal32OrNull(t."Int8AsStringValid", 2) AS "ToDecimal32OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1363,8 +1362,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal32OrDefault("t"."Int8AsStringValid", 2) AS "ToDecimal32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal32OrDefault(t."Int8AsStringValid", 2) AS "ToDecimal32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1382,8 +1381,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal32OrDefault("t"."Int8AsStringValid", 2, toDecimal32(42, 2)) AS "ToDecimal32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal32OrDefault(t."Int8AsStringValid", 2, toDecimal32(42, 2)) AS "ToDecimal32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1401,8 +1400,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal64("t"."Int16AsFloat", 2) AS "ToDecimal64Num"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal64(t."Int16AsFloat", 2) AS "ToDecimal64Num"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1420,8 +1419,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal64OrZero("t"."Int16AsStringValid", 2) AS "ToDecimal64OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal64OrZero(t."Int16AsStringValid", 2) AS "ToDecimal64OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1439,8 +1438,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal64OrNull("t"."Int16AsStringValid", 2) AS "ToDecimal64OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal64OrNull(t."Int16AsStringValid", 2) AS "ToDecimal64OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1458,8 +1457,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal64OrDefault("t"."Int16AsStringValid", 2) AS "ToDecimal64OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal64OrDefault(t."Int16AsStringValid", 2) AS "ToDecimal64OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1477,8 +1476,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal64OrDefault("t"."Int16AsStringValid", 2, toDecimal64(42, 2)) AS "ToDecimal64OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal64OrDefault(t."Int16AsStringValid", 2, toDecimal64(42, 2)) AS "ToDecimal64OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1496,8 +1495,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal128("t"."Int32AsFloat", 2) AS "ToDecimal128Num"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal128(t."Int32AsFloat", 2) AS "ToDecimal128Num"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1515,8 +1514,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal128OrZero("t"."Int32AsStringValid", 2) AS "ToDecimal128OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal128OrZero(t."Int32AsStringValid", 2) AS "ToDecimal128OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1534,8 +1533,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal128OrNull("t"."Int32AsStringValid", 2) AS "ToDecimal128OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal128OrNull(t."Int32AsStringValid", 2) AS "ToDecimal128OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1553,8 +1552,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal128OrDefault("t"."Int32AsStringValid", 2) AS "ToDecimal128OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal128OrDefault(t."Int32AsStringValid", 2) AS "ToDecimal128OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1572,8 +1571,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal128OrDefault("t"."Int32AsStringValid", 2, toDecimal128(42, 2)) AS "ToDecimal128OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal128OrDefault(t."Int32AsStringValid", 2, toDecimal128(42, 2)) AS "ToDecimal128OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1591,8 +1590,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal256("t"."Int64AsFloat", 2) AS "ToDecimal256Num"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal256(t."Int64AsFloat", 2) AS "ToDecimal256Num"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1610,8 +1609,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal256OrZero("t"."Int64AsStringValid", 2) AS "ToDecimal256OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal256OrZero(t."Int64AsStringValid", 2) AS "ToDecimal256OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1629,8 +1628,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal256OrNull("t"."Int64AsStringValid", 2) AS "ToDecimal256OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal256OrNull(t."Int64AsStringValid", 2) AS "ToDecimal256OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1648,8 +1647,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal256OrDefault("t"."Int64AsStringValid", 2) AS "ToDecimal256OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal256OrDefault(t."Int64AsStringValid", 2) AS "ToDecimal256OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1667,8 +1666,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDecimal256OrDefault("t"."Int64AsStringValid", 2, toDecimal256(42, 2)) AS "ToDecimal256OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDecimal256OrDefault(t."Int64AsStringValid", 2, toDecimal256(42, 2)) AS "ToDecimal256OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1683,8 +1682,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate("t"."DateAsFloat32") AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate(t."DateAsFloat32") AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1699,8 +1698,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate("t"."DateAsStringValid") AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate(t."DateAsStringValid") AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1715,8 +1714,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate("t"."DateAsDateTime") AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate(t."DateAsDateTime") AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1731,8 +1730,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate("t"."DateAsFloat32", 'Asia/Nicosia') AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate(t."DateAsFloat32", 'Asia/Nicosia') AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1747,8 +1746,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate("t"."DateAsStringValid", 'Asia/Nicosia') AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate(t."DateAsStringValid", 'Asia/Nicosia') AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1763,8 +1762,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate("t"."DateAsDateTime", 'Asia/Nicosia') AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate(t."DateAsDateTime", 'Asia/Nicosia') AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1779,8 +1778,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateOrZero("t"."DateAsStringValid") AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateOrZero(t."DateAsStringValid") AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1795,8 +1794,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateOrNull("t"."DateAsStringValid") AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateOrNull(t."DateAsStringValid") AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1811,8 +1810,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateOrDefault("t"."DateAsStringValid") AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateOrDefault(t."DateAsStringValid") AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1827,8 +1826,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateOrDefault("t"."DateAsStringValid", toDate(now())) AS "ToDate"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateOrDefault(t."DateAsStringValid", toDate(now())) AS "ToDate"
+            FROM "TypeConversions" AS t
             """);
 
     }
@@ -1844,8 +1843,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toDateTime("t"."DateTimeAsFloat32") AS "ToDateTime"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTime(t."DateTimeAsFloat32") AS "ToDateTime"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1860,8 +1859,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateTime("t"."DateTimeAsStringValid") AS "ToDateTime"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTime(t."DateTimeAsStringValid") AS "ToDateTime"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1876,8 +1875,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateTime("t"."DateTimeAsDateOnly") AS "ToDateTime"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTime(t."DateTimeAsDateOnly") AS "ToDateTime"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1892,8 +1891,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toDateTime("t"."DateTimeAsFloat32", 'Asia/Nicosia') AS "ToDateTime"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTime(t."DateTimeAsFloat32", 'Asia/Nicosia') AS "ToDateTime"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1908,8 +1907,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateTime("t"."DateTimeAsStringValid", 'Asia/Nicosia') AS "ToDateTime"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTime(t."DateTimeAsStringValid", 'Asia/Nicosia') AS "ToDateTime"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1924,8 +1923,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateTime("t"."DateTimeAsDateOnly", 'Asia/Nicosia') AS "ToDateTime"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTime(t."DateTimeAsDateOnly", 'Asia/Nicosia') AS "ToDateTime"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1940,8 +1939,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateTimeOrZero("t"."DateTimeAsStringValid") AS "ToDateTimeOrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTimeOrZero(t."DateTimeAsStringValid") AS "ToDateTimeOrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1956,8 +1955,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toDateTimeOrNull("t"."DateTimeAsStringValid") AS "ToDateTimeOrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTimeOrNull(t."DateTimeAsStringValid") AS "ToDateTimeOrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1972,8 +1971,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toDateTimeOrDefault("t"."DateTimeAsStringValid") AS "ToDateTimeOrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTimeOrDefault(t."DateTimeAsStringValid") AS "ToDateTimeOrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -1988,8 +1987,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDateTimeOrDefault("t"."DateTimeAsStringValid", 'Asia/Nicosia') AS "ToDateTimeOrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTimeOrDefault(t."DateTimeAsStringValid", 'Asia/Nicosia') AS "ToDateTimeOrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2007,8 +2006,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
             """
             defaultValue='2025-01-01T00:00:00.0000000' (DbType = DateTime)
 
-            SELECT toDateTimeOrDefault("t"."DateTimeAsStringValid", 'Asia/Nicosia', {defaultValue:DateTime}) AS "ToDateTimeOrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDateTimeOrDefault(t."DateTimeAsStringValid", 'Asia/Nicosia', {defaultValue:DateTime}) AS "ToDateTimeOrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2023,8 +2022,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toFloat32("t"."Float32AsInt32") AS "ToFloat32"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat32(t."Float32AsInt32") AS "ToFloat32"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2039,8 +2038,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toFloat32("t"."Float32AsStringValid") AS "ToFloat32"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat32(t."Float32AsStringValid") AS "ToFloat32"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2081,8 +2080,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toFloat32OrZero("t"."Float32AsStringValid") AS "ToFloat32OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat32OrZero(t."Float32AsStringValid") AS "ToFloat32OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2097,8 +2096,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toFloat32OrNull("t"."NaN") AS "ToFloat32OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat32OrNull(t."NaN") AS "ToFloat32OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2113,8 +2112,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toFloat32OrDefault("t"."NaN") AS "ToFloat32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat32OrDefault(t."NaN") AS "ToFloat32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2129,8 +2128,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toFloat32OrDefault("t"."NaN", 42::Float32) AS "ToFloat32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat32OrDefault(t."NaN", 42::Float32) AS "ToFloat32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2145,8 +2144,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toFloat64("t"."Float64AsInt32") AS "ToFloat64"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat64(t."Float64AsInt32") AS "ToFloat64"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2161,8 +2160,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toFloat64("t"."Float64AsStringValid") AS "ToFloat64"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat64(t."Float64AsStringValid") AS "ToFloat64"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2203,8 +2202,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toFloat64OrZero("t"."Float64AsStringValid") AS "ToFloat64OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat64OrZero(t."Float64AsStringValid") AS "ToFloat64OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2219,8 +2218,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toFloat64OrNull("t"."NaN") AS "ToFloat64OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat64OrNull(t."NaN") AS "ToFloat64OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2235,8 +2234,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toFloat64OrDefault("t"."NaN") AS "ToFloat64OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat64OrDefault(t."NaN") AS "ToFloat64OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2251,8 +2250,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toFloat64OrDefault("t"."NaN", 42.0::Float64) AS "ToFloat64OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toFloat64OrDefault(t."NaN", 42.0::Float64) AS "ToFloat64OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2267,8 +2266,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate32("t"."Date32AsStringValid") AS "ToDate32"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate32(t."Date32AsStringValid") AS "ToDate32"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2283,8 +2282,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate32("t"."Date32AsUInt32") AS "ToDate32"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate32(t."Date32AsUInt32") AS "ToDate32"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2299,8 +2298,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toDate32OrZero("t"."Date32AsStringValid") AS "ToDate32OrZero"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate32OrZero(t."Date32AsStringValid") AS "ToDate32OrZero"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2315,8 +2314,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
 
         AssertSql(
             """
-            SELECT toDate32OrNull("t"."Date32AsStringValid") AS "ToDate32OrNull"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate32OrNull(t."Date32AsStringValid") AS "ToDate32OrNull"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2331,8 +2330,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toDate32OrDefault("t"."Date32AsStringValid") AS "ToDate32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate32OrDefault(t."Date32AsStringValid") AS "ToDate32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 
@@ -2351,8 +2350,8 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         
         AssertSql(
             """
-            SELECT toDate32OrDefault("t"."Date32AsStringValid", toDate32("t"."Date32AsUInt32")) AS "ToDate32OrDefault"
-            FROM "TypeConversions" AS "t"
+            SELECT toDate32OrDefault(t."Date32AsStringValid", toDate32(t."Date32AsUInt32")) AS "ToDate32OrDefault"
+            FROM "TypeConversions" AS t
             """);
     }
 

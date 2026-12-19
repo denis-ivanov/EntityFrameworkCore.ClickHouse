@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore.TestModels.Northwind;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Linq;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -24,13 +23,13 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
         AssertSql(
 #if NET10_0
             """
-            SELECT CAST(toYear("o"."OrderDate") AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toYear(o."OrderDate") AS Int32)
+            FROM "Orders" AS o
             """);
 #else
             """
-            SELECT toYear("o"."OrderDate")
-            FROM "Orders" AS "o"
+            SELECT toYear(o."OrderDate")
+            FROM "Orders" AS o
             """);
 #endif
     }
@@ -99,13 +98,13 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
         AssertSql(
 #if NET10_0
             """
-            SELECT CAST(toYear(addYears("o"."OrderDate", 1)) AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toYear(addYears(o."OrderDate", 1)) AS Int32)
+            FROM "Orders" AS o
             """);
 #else
             """
-            SELECT toYear(addYears("o"."OrderDate", 1))
-            FROM "Orders" AS "o"
+            SELECT toYear(addYears(o."OrderDate", 1))
+            FROM "Orders" AS o
             """);
 #endif
     }
@@ -117,13 +116,13 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
         AssertSql(
 #if NET10_0
             """
-            SELECT CAST(toMonth("o"."OrderDate") AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toMonth(o."OrderDate") AS Int32)
+            FROM "Orders" AS o
             """);
 #else
             """
-            SELECT toMonth("o"."OrderDate")
-            FROM "Orders" AS "o"
+            SELECT toMonth(o."OrderDate")
+            FROM "Orders" AS o
             """);
 #endif
     }
@@ -135,13 +134,13 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
         AssertSql(
 #if NET10_0
             """
-            SELECT CAST(toDayOfYear("o"."OrderDate") AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toDayOfYear(o."OrderDate") AS Int32)
+            FROM "Orders" AS o
             """);
 #else
             """
-            SELECT toDayOfYear("o"."OrderDate")
-            FROM "Orders" AS "o"
+            SELECT toDayOfYear(o."OrderDate")
+            FROM "Orders" AS o
             """);
 #endif
     }
@@ -153,13 +152,13 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
         AssertSql(
 #if NET10_0
             """
-            SELECT CAST(toDayOfMonth("o"."OrderDate") AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toDayOfMonth(o."OrderDate") AS Int32)
+            FROM "Orders" AS o
             """);
 #else
             """
-            SELECT toDayOfMonth("o"."OrderDate")
-            FROM "Orders" AS "o"
+            SELECT toDayOfMonth(o."OrderDate")
+            FROM "Orders" AS o
             """);
 #endif
     }
@@ -171,13 +170,13 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
         AssertSql(
 #if NET10_0
             """
-            SELECT CAST(toHour("o"."OrderDate") AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toHour(o."OrderDate") AS Int32)
+            FROM "Orders" AS o
             """);
 #else
             """
-            SELECT toHour("o"."OrderDate")
-            FROM "Orders" AS "o"
+            SELECT toHour(o."OrderDate")
+            FROM "Orders" AS o
             """);
 #endif
     }
@@ -189,13 +188,13 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
         AssertSql(
 #if NET10_0
             """
-            SELECT CAST(toMinute("o"."OrderDate") AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toMinute(o."OrderDate") AS Int32)
+            FROM "Orders" AS o
             """);
 #else
             """
-            SELECT toMinute("o"."OrderDate")
-            FROM "Orders" AS "o"
+            SELECT toMinute(o."OrderDate")
+            FROM "Orders" AS o
             """);
 #endif
     }
@@ -207,13 +206,13 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
         AssertSql(
 #if NET10_0
             """
-            SELECT CAST(toSecond("o"."OrderDate") AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toSecond(o."OrderDate") AS Int32)
+            FROM "Orders" AS o
             """);
 #else
             """
-            SELECT toSecond("o"."OrderDate")
-            FROM "Orders" AS "o"
+            SELECT toSecond(o."OrderDate")
+            FROM "Orders" AS o
             """);
 #endif
     }
@@ -237,8 +236,8 @@ public class NorthwindSelectQueryClickHouseTest : NorthwindSelectQueryRelational
 
         AssertSql(
             """
-            SELECT CAST(toDayOfWeek("o"."OrderDate") AS Int32)
-            FROM "Orders" AS "o"
+            SELECT CAST(toDayOfWeek(o."OrderDate") AS Int32)
+            FROM "Orders" AS o
             """);
     }
 
