@@ -763,13 +763,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_of_nullable_ints_Contains_null()
-    {
-        await base.Column_collection_of_nullable_ints_Contains_null();
-
-    }
-
 #if NET10_0
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Column_collection_of_strings_contains_null()
@@ -777,12 +770,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Column_collection_of_strings_contains_null();
     }
 #endif
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_of_nullable_strings_contains_null()
-    {
-        await base.Column_collection_of_nullable_strings_contains_null();
-    }
 
     [Fact]
     public override async Task Column_collection_of_bools_Contains()
@@ -918,21 +905,9 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_OrderByDescending_ElementAt()
-    {
-        await base.Column_collection_OrderByDescending_ElementAt();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Column_collection_Where_ElementAt()
     {
         await base.Column_collection_Where_ElementAt();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_SelectMany()
-    {
-        await base.Column_collection_SelectMany();
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
@@ -945,12 +920,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     public override async Task Column_collection_SelectMany_with_Select_to_anonymous_type()
     {
         await base.Column_collection_SelectMany_with_Select_to_anonymous_type();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_projection_from_top_level()
-    {
-        await base.Column_collection_projection_from_top_level();
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
@@ -1137,7 +1106,7 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             base.OnModelCreating(modelBuilder, context);
 
             modelBuilder.Entity<PrimitiveCollectionsEntity>()
-                .Property(entity => entity.NullableStrings)
+                .PrimitiveCollection(entity => entity.NullableStrings)
                 .HasColumnType("Array(Nullable(String))");
         }
     }
