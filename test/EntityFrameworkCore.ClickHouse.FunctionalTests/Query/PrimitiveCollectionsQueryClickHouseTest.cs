@@ -163,12 +163,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_equality_inline_collection_with_parameters()
-    {
-        await base.Column_collection_equality_inline_collection_with_parameters();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Column_collection_Where_equality_inline_collection()
     {
         await base.Column_collection_Where_equality_inline_collection();
@@ -269,31 +263,7 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_equality_inline_collection()
-    {
-        await base.Column_collection_equality_inline_collection();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_First()
-    {
-        await base.Column_collection_First();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_FirstOrDefault()
-    {
-        await base.Column_collection_FirstOrDefault();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_index_beyond_end()
-    {
-        await base.Column_collection_index_beyond_end();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Column_collection_equality_parameter_collection()
     {
         await base.Column_collection_equality_parameter_collection();
@@ -303,24 +273,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     public override async Task Column_collection_in_subquery_Union_parameter_collection()
     {
         await base.Column_collection_in_subquery_Union_parameter_collection();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_index_datetime()
-    {
-        await base.Column_collection_index_datetime();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_index_int()
-    {
-        await base.Column_collection_index_int();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_index_string()
-    {
-        await base.Column_collection_index_string();
     }
 
     [Fact]
@@ -336,10 +288,17 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Column_collection_Intersect_inline_collection()
     {
         await base.Column_collection_Intersect_inline_collection();
+
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE length(arrayIntersect(p."Ints", array(11, 111))) = 2
+            """);
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
