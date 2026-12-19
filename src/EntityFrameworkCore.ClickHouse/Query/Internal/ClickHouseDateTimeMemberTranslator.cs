@@ -22,7 +22,8 @@ public class ClickHouseDateTimeMemberTranslator : IMemberTranslator
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Second))!, Tuple.Create("toSecond", true) },
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Millisecond))!, Tuple.Create("toMillisecond", true) },
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.DayOfWeek))!, Tuple.Create("toDayOfWeek", false) },
-        { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Date))!, Tuple.Create("toDate", false) }
+        { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Date))!, Tuple.Create("toDate", false) },
+        { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.TimeOfDay))!, Tuple.Create("toTime", false) }
     };
 
     private static readonly Dictionary<PropertyInfo, string> ClassMembers = new()
@@ -36,7 +37,7 @@ public class ClickHouseDateTimeMemberTranslator : IMemberTranslator
 
     private readonly ISqlExpressionFactory _sqlExpressionFactory;
 
-    public ClickHouseDateTimeMemberTranslator([NotNull] ISqlExpressionFactory sqlExpressionFactory)
+    public ClickHouseDateTimeMemberTranslator(ISqlExpressionFactory sqlExpressionFactory)
     {
         _sqlExpressionFactory = sqlExpressionFactory;
     }
