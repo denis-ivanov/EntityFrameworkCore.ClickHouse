@@ -266,6 +266,57 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return base.TranslateConcat(source1, source2);
     }
 
+    protected override ShapedQueryExpression TranslateExcept(ShapedQueryExpression source1, ShapedQueryExpression source2)
+    {
+        TryGetConcatArray(source1, out var firstArray);
+        TryGetConcatArray(source2, out var secondArray);
+        if ((firstArray?.TypeMapping ?? secondArray?.TypeMapping) is ClickHouseArrayTypeMapping mapping
+            && TryGetCollectionArray(source1, mapping, out var first)
+            && TryGetCollectionArray(source2, mapping, out var second)
+            && first.Type == second.Type
+            && (first.TypeMapping is null || first.TypeMapping.StoreType == mapping.StoreType)
+            && (second.TypeMapping is null || second.TypeMapping.StoreType == mapping.StoreType))
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var castFirst = sql.Function(
+                "CAST", [sql.ApplyTypeMapping(first, mapping), sql.Constant(mapping.StoreType)],
+                nullable: true, [true, false], first.Type, mapping);
+            var castSecond = sql.Function(
+                "CAST", [sql.ApplyTypeMapping(second, mapping), sql.Constant(mapping.StoreType)],
+                nullable: true, [true, false], second.Type, mapping);
+            var except = sql.Function(
+                "arrayExcept", [castFirst, castSecond], nullable: true, [true, true], first.Type, mapping);
+            var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+            SqlExpression distinct;
+            if (mapping.StoreType.StartsWith("Array(Nullable(", StringComparison.OrdinalIgnoreCase))
+            {
+                // arrayDistinct removes nulls; retain the first occurrence of every value instead.
+                var elementType = first.Type.GetElementType()!;
+                var element = new ClickHouseLambdaParameterExpression(
+                    aliasManager.GenerateTableAlias("x"), Nullable.GetUnderlyingType(elementType) ?? elementType,
+                    (RelationalTypeMapping?)mapping.ElementTypeMapping, nullable: true);
+                var occurrence = new ClickHouseLambdaParameterExpression(
+                    aliasManager.GenerateTableAlias("n"), typeof(uint),
+                    RelationalDependencies.TypeMappingSource.FindMapping(typeof(uint)), nullable: false);
+                var lambda = new ClickHouseLambdaExpression([element, occurrence], sql.Equal(occurrence, sql.Constant(1u)));
+                var occurrences = sql.Function(
+                    "arrayEnumerateUniq", [except], nullable: true, [true], typeof(uint[]),
+                    RelationalDependencies.TypeMappingSource.FindMapping(typeof(uint[])));
+                distinct = sql.Function(
+                    "arrayFilter", [lambda, except, occurrences], nullable: true, [false, true, true], first.Type, mapping);
+            }
+            else
+            {
+                distinct = sql.Function(
+                    "arrayDistinct", [except], nullable: true, [true], first.Type, mapping);
+            }
+
+            return TranslatePrimitiveCollection(distinct, null, aliasManager.GenerateTableAlias("array"))!;
+        }
+
+        return base.TranslateExcept(source1, source2);
+    }
+
     protected override ShapedQueryExpression TranslateIntersect(ShapedQueryExpression source1, ShapedQueryExpression source2)
     {
         TryGetConcatArray(source1, out var firstArray);
