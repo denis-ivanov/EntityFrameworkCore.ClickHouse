@@ -250,7 +250,9 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
         _orderingJoins = FindCorrelatedOrderingJoins(selectExpression);
         try
         {
-            return base.VisitSelect(selectExpression);
+            return TryGenerateCorrelatedArrayJoinCount(selectExpression)
+                ? selectExpression
+                : base.VisitSelect(selectExpression);
         }
         finally
         {
@@ -258,6 +260,76 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             _aliasJoinedProjection = parentAliases;
             _orderingJoins = parentOrderingJoins;
         }
+    }
+
+    private bool TryGenerateCorrelatedArrayJoinCount(SelectExpression select)
+    {
+        if (GetCorrelatedArrayJoinCount(select) is not { } join)
+        {
+            return false;
+        }
+
+        // arrayJoin preserves duplicate matches without a correlated JOIN on the array subquery.
+        Sql.Append("SELECT ");
+        Visit(join.Projection);
+        Sql.AppendLine().Append("FROM ");
+        Visit(join.Values);
+        Sql.AppendLine().Append("WHERE ");
+        Visit(join.Value);
+        Sql.Append(" = arrayJoin(");
+        Visit(join.Unnest.Array);
+        Sql.Append(")");
+        return true;
+    }
+
+    private static (ProjectionExpression Projection, ValuesExpression Values, ClickHouseUnnestExpression Unnest, ColumnExpression Value)?
+        GetCorrelatedArrayJoinCount(SelectExpression select)
+    {
+        if (select is not
+            {
+                Alias: null,
+                IsDistinct: false,
+                Predicate: null,
+                GroupBy: [],
+                Having: null,
+                Orderings: [],
+                Limit: null,
+                Offset: null,
+                Projection:
+                [
+                    { Expression: SqlFunctionExpression { Name: "COUNT", Arguments: [SqlFragmentExpression { Sql: "*" }] } } countProjection
+                ],
+                Tables:
+                [
+                    ValuesExpression valueTable,
+                    InnerJoinExpression
+                    {
+                        Table: ClickHouseUnnestExpression arrayTable,
+                        JoinPredicate: SqlBinaryExpression
+                        {
+                            OperatorType: ExpressionType.Equal,
+                            Left: ColumnExpression left,
+                            Right: ColumnExpression right
+                        }
+                    }
+                ]
+            }
+            || !TableReferenceVisitor.IsCorrelated(arrayTable))
+        {
+            return null;
+        }
+
+        var key = left.TableAlias == valueTable.Alias && right.TableAlias == arrayTable.Alias && right.Name == arrayTable.ColumnName
+            ? left
+            : right.TableAlias == valueTable.Alias && left.TableAlias == arrayTable.Alias && left.Name == arrayTable.ColumnName
+                ? right
+                : null;
+        if (key is null)
+        {
+            return null;
+        }
+
+        return (countProjection, valueTable, arrayTable, key);
     }
 
     protected override Expression VisitScalarSubquery(ScalarSubqueryExpression scalarSubqueryExpression)
@@ -272,6 +344,14 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
         }
 
         SelectExpression subquery = scalarSubqueryExpression.Subquery;
+        if (GetCorrelatedArrayJoinCount(subquery) is not null)
+        {
+            Sql.Append("coalesce(");
+            base.VisitScalarSubquery(scalarSubqueryExpression);
+            Sql.Append(", 0)");
+            return scalarSubqueryExpression;
+        }
+
         if (subquery.Projection is
             [{
                 Expression: SqlFunctionExpression
@@ -437,21 +517,50 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
         {
             if (scope.Tables.Any(table => (table is JoinExpressionBase join ? join.Table : table).Alias == columnExpression.TableAlias))
             {
+                if (GetSingletonUnionArrayJoin(scope) is { } unionJoin
+                    && unionJoin.Union.Alias == columnExpression.TableAlias
+                    && unionJoin.Union.Source1.Projection[0].Alias == columnExpression.Name)
+                {
+                    Sql.Append("tupleElement(");
+                    DelimitIdentifier("__array_join_" + unionJoin.Union.Alias);
+                    Sql.Append(", 1)");
+                    return columnExpression;
+                }
+
                 if (GetArrayJoin(scope) is { } unnest && unnest.Alias == columnExpression.TableAlias)
                 {
-                    bool withOrdinality = unnest.WithOrdinality && OrdinalityReferenceFinder.Contains(scope, unnest.Alias);
-                    if (withOrdinality)
+                    bool isOuter = scope.Tables[1] is OuterApplyExpression;
+                    bool withOrdinality = isOuter || unnest.WithOrdinality && OrdinalityReferenceFinder.Contains(scope, unnest.Alias);
+                    bool isOrdinal = columnExpression.Name == ClickHouseUnnestExpression.OrdinalityColumnName;
+                    var alias = Dependencies.SqlGenerationHelper.DelimitIdentifier("__array_join_" + unnest.Alias);
+                    if (isOuter)
                     {
-                        Sql.Append(columnExpression.Name == ClickHouseUnnestExpression.OrdinalityColumnName
-                            ? "toInt32(tupleElement("
-                            : "tupleElement(");
+                        // LEFT ARRAY JOIN uses ordinal zero for its synthetic empty-array row.
+                        if (isOrdinal)
+                        {
+                            Sql.Append("nullIf(");
+                        }
+                        else
+                        {
+                            Sql.Append("if(tupleElement(").Append(alias).Append(", 2) = 0, NULL, ");
+                        }
                     }
 
-                    Sql.Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("__array_join_" + unnest.Alias));
+                    if (withOrdinality)
+                    {
+                        Sql.Append(isOrdinal ? "toInt32(tupleElement(" : "tupleElement(");
+                    }
+
+                    Sql.Append(alias);
 
                     if (withOrdinality)
                     {
-                        Sql.Append(columnExpression.Name == ClickHouseUnnestExpression.OrdinalityColumnName ? ", 2))" : ", 1)");
+                        Sql.Append(isOrdinal ? ", 2))" : ", 1)");
+                    }
+
+                    if (isOuter)
+                    {
+                        Sql.Append(isOrdinal ? ", 0)" : ")");
                     }
 
                     return columnExpression;
@@ -594,22 +703,7 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             && GetArrayJoin(scope) is { } unnest
             && ReferenceEquals(crossApplyExpression.Table, unnest))
         {
-            bool withOrdinality = unnest.WithOrdinality && OrdinalityReferenceFinder.Contains(scope, unnest.Alias);
-            Sql.Append("ARRAY JOIN ");
-            if (withOrdinality)
-            {
-                Sql.Append("arrayZip(");
-            }
-
-            Visit(unnest.Array);
-            if (withOrdinality)
-            {
-                Sql.Append(", arrayEnumerate(");
-                Visit(unnest.Array);
-                Sql.Append("))");
-            }
-
-            Sql.Append(AliasSeparator).Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("__array_join_" + unnest.Alias));
+            GenerateArrayJoin(unnest, unnest.WithOrdinality && OrdinalityReferenceFinder.Contains(scope, unnest.Alias), isOuter: false);
             return crossApplyExpression;
         }
 
@@ -625,10 +719,73 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
     }
 
     private static ClickHouseUnnestExpression? GetArrayJoin(SelectExpression select)
-        => select.Tables is [_, CrossApplyExpression { Table: ClickHouseUnnestExpression unnest }]
+        => select.Tables is [_, JoinExpressionBase join]
+            && join is CrossApplyExpression or OuterApplyExpression
+            && join.Table is ClickHouseUnnestExpression unnest
             && TableReferenceVisitor.IsCorrelated(unnest)
                 ? unnest
                 : null;
+
+    private static (UnionExpression Union, ColumnExpression Singleton)? GetSingletonUnionArrayJoin(SelectExpression select)
+    {
+        if (select.Tables is not
+            [
+                TableExpressionBase outer,
+                OuterApplyExpression
+                {
+                    Table: UnionExpression
+                    {
+                        IsDistinct: true,
+                        Source1:
+                        {
+                            Tables: [ValuesExpression { ColumnNames: [var valueName], RowValues: [{ Values: [ColumnExpression singleton] }] } values],
+                            Projection: [{ Expression: ColumnExpression projected } leftProjection],
+                            Predicate: null,
+                            GroupBy: [],
+                            Having: null,
+                            IsDistinct: false,
+                            Orderings: [],
+                            Limit: null,
+                            Offset: null
+                        },
+                        Source2: { Alias: null, Projection: [var rightProjection] } right
+                    } union
+                }
+            ]
+            || outer.Alias != singleton.TableAlias
+            || outer.Alias == "__array_join_" + union.Alias
+            || projected.TableAlias != values.Alias
+            || projected.Name != valueName
+            || string.IsNullOrEmpty(leftProjection.Alias)
+            || string.IsNullOrEmpty(rightProjection.Alias)
+            || singleton.Type != rightProjection.Expression.Type
+            || singleton.TypeMapping?.StoreType != rightProjection.Expression.TypeMapping?.StoreType
+            || TableReferenceVisitor.IsCorrelated(right))
+        {
+            return null;
+        }
+
+        return (union, singleton);
+    }
+
+    private void GenerateArrayJoin(ClickHouseUnnestExpression unnest, bool withOrdinality, bool isOuter)
+    {
+        Sql.Append(isOuter ? "LEFT ARRAY JOIN " : "ARRAY JOIN ");
+        if (withOrdinality)
+        {
+            Sql.Append("arrayZip(");
+        }
+
+        Visit(unnest.Array);
+        if (withOrdinality)
+        {
+            Sql.Append(", arrayEnumerate(");
+            Visit(unnest.Array);
+            Sql.Append("))");
+        }
+
+        Sql.Append(AliasSeparator).Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("__array_join_" + unnest.Alias));
+    }
 
 #if NET11_0_OR_GREATER
     protected override Expression VisitTableValuedFunction(TableValuedFunctionExpression tableValuedFunctionExpression)
@@ -656,6 +813,34 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
 
     protected override Expression VisitOuterApply(OuterApplyExpression outerApplyExpression)
     {
+        if (_selectScopes.TryPeek(out var unionScope)
+            && GetSingletonUnionArrayJoin(unionScope) is { } unionJoin
+            && ReferenceEquals(outerApplyExpression.Table, unionJoin.Union))
+        {
+            // Wrapping values in tuples keeps NULLs through groupArray and arrayDistinct.
+            Sql.Append("ARRAY JOIN arrayDistinct(arrayConcat([tuple(");
+            Visit(unionJoin.Singleton);
+            Sql.Append(")], (SELECT groupArray(tuple(");
+            DelimitIdentifier("__union_value");
+            Sql.Append(".");
+            DelimitIdentifier(unionJoin.Union.Source2.Projection[0].Alias);
+            Sql.Append(")) FROM (");
+            Visit(unionJoin.Union.Source2);
+            Sql.Append(") AS ");
+            DelimitIdentifier("__union_value");
+            Sql.Append("))) AS ");
+            DelimitIdentifier("__array_join_" + unionJoin.Union.Alias);
+            return outerApplyExpression;
+        }
+
+        if (_selectScopes.TryPeek(out var scope)
+            && GetArrayJoin(scope) is { } unnest
+            && ReferenceEquals(outerApplyExpression.Table, unnest))
+        {
+            GenerateArrayJoin(unnest, withOrdinality: true, isOuter: true);
+            return outerApplyExpression;
+        }
+
         if (TableReferenceVisitor.IsCorrelated(outerApplyExpression.Table))
         {
             return base.VisitOuterApply(outerApplyExpression);

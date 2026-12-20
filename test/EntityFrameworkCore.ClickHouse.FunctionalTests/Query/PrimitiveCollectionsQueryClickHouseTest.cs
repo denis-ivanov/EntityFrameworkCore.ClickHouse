@@ -100,18 +100,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Inline_collection_in_query_filter();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_from_entity_type_with_owned()
-    {
-        await base.Project_collection_from_entity_type_with_owned();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Subquery_over_primitive_collection_on_inheritance_derived_type()
-    {
-        await base.Subquery_over_primitive_collection_on_inheritance_derived_type();
-    }
-
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Parameter_collection_of_enum_Cast_from_different_enum_type(ParameterTranslationMode mode)
     {
@@ -147,12 +135,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             FROM "PrimitiveCollectionsEntity" AS p
             WHERE arrayConcat(p."Ints", {ints:Array(Int32)}) = [1,11,111,1,10]
             """);
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_inline_collection_with_Concat()
-    {
-        await base.Project_inline_collection_with_Concat();
     }
 
     [Fact]
@@ -428,48 +410,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Nullable_reference_column_collection_index_equals_nullable_column()
-    {
-        await base.Nullable_reference_column_collection_index_equals_nullable_column();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Non_nullable_reference_column_collection_index_equals_nullable_column()
-    {
-        await base.Non_nullable_reference_column_collection_index_equals_nullable_column();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_index_Column_with_EF_Constant()
-    {
-        await base.Inline_collection_index_Column_with_EF_Constant();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_value_index_Column()
-    {
-        await base.Inline_collection_value_index_Column();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_List_value_index_Column()
-    {
-        await base.Inline_collection_List_value_index_Column();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_index_Column_equal_Column()
-    {
-        await base.Parameter_collection_index_Column_equal_Column();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_index_Column_equal_constant()
-    {
-        await base.Parameter_collection_index_Column_equal_constant();
-    }
-
     [Fact]
     public override async Task Column_collection_Skip()
     {
@@ -509,22 +449,20 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Inline_collection_Join_ordered_column_collection()
     {
         await base.Inline_collection_Join_ordered_column_collection();
-    }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_Concat_column_collection()
-    {
-        await base.Parameter_collection_Concat_column_collection();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_with_type_inference_for_JsonScalarExpression()
-    {
-        await base.Parameter_collection_with_type_inference_for_JsonScalarExpression();
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE coalesce((
+                SELECT COUNT(*)
+                FROM (SELECT CAST(11 AS Int32) AS "Value" UNION ALL SELECT 111) AS v
+                WHERE v."Value" = arrayJoin(p."Ints")), 0) = 2
+            """);
     }
 
     [Fact]
@@ -541,84 +479,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_in_subquery_Count_as_compiled_query()
-    {
-        await base.Parameter_collection_in_subquery_Count_as_compiled_query();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_in_subquery_Union_column_collection_as_compiled_query()
-    {
-        await base.Parameter_collection_in_subquery_Union_column_collection_as_compiled_query();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_in_subquery_Union_column_collection()
-    {
-        await base.Parameter_collection_in_subquery_Union_column_collection();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_in_subquery_Union_column_collection_nested()
-    {
-        await base.Parameter_collection_in_subquery_Union_column_collection_nested();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_ints_simple()
-    {
-        await base.Project_collection_of_ints_simple();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_ints_ordered()
-    {
-        await base.Project_collection_of_ints_ordered();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_datetimes_filtered()
-    {
-        await base.Project_collection_of_datetimes_filtered();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_nullable_ints_with_paging()
-    {
-        await base.Project_collection_of_nullable_ints_with_paging();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_nullable_ints_with_paging2()
-    {
-        await base.Project_collection_of_nullable_ints_with_paging2();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_nullable_ints_with_paging3()
-    {
-        await base.Project_collection_of_nullable_ints_with_paging3();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_ints_with_distinct()
-    {
-        await base.Project_collection_of_ints_with_distinct();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_nullable_ints_with_distinct()
-    {
-        await base.Project_collection_of_nullable_ints_with_distinct();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_collection_of_ints_with_ToList_and_FirstOrDefault()
-    {
-        await base.Project_collection_of_ints_with_ToList_and_FirstOrDefault();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Project_empty_collection_of_nullables_and_collection_only_containing_nulls()
     {
         await base.Project_empty_collection_of_nullables_and_collection_only_containing_nulls();
@@ -631,45 +491,21 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_primitive_collections_element()
-    {
-        await base.Project_primitive_collections_element();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Project_inline_collection()
     {
         await base.Project_inline_collection();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Project_inline_collection_with_Union()
+    public override async Task Parameter_collection_in_subquery_Union_another_parameter_collection_as_compiled_query()
     {
-        await base.Project_inline_collection_with_Union();
-    }
+        var compiledQuery = EF.CompileQuery((PrimitiveCollectionsContext context, int[] ints1, int[] ints2)
+            => context.Set<PrimitiveCollectionsEntity>().Where(p => ints1.Skip(1).Union(ints2).Count() == 3));
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Nested_contains_with_Lists_and_no_inferred_type_mapping()
-    {
-        await base.Nested_contains_with_Lists_and_no_inferred_type_mapping();
-    }
+        await using var context = Fixture.CreateContext();
+        var ints1 = new[] { 10, 111 };
+        var ints2 = new[] { 7, 42 };
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Nested_contains_with_arrays_and_no_inferred_type_mapping()
-    {
-        await base.Nested_contains_with_arrays_and_no_inferred_type_mapping();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Values_of_enum_casted_to_underlying_value()
-    {
-        await base.Values_of_enum_casted_to_underlying_value();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_of_nullable_ints_Contains_nullable_int_with_EF_Parameter()
-    {
-        await base.Parameter_collection_of_nullable_ints_Contains_nullable_int_with_EF_Parameter();
+        _ = compiledQuery(context, ints1, ints2).ToList();
     }
 
     private void AssertSql(params string[] expected)
