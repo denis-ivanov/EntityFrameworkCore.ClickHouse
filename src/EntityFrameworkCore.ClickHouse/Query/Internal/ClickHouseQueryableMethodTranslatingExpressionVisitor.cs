@@ -1,13 +1,12 @@
 ﻿using ClickHouse.EntityFrameworkCore.Query.Expressions.Internal;
 using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.EntityFrameworkCore.Storage;
-#if NET11_0_OR_GREATER
 using System.Linq;
 using System.Reflection;
-#endif
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -18,11 +17,8 @@ namespace ClickHouse.EntityFrameworkCore.Query.Internal;
 public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     : RelationalQueryableMethodTranslatingExpressionVisitor
 {
-#if NET11_0_OR_GREATER
-    internal const string JsonArrayRows = "__ClickHouseJsonArrayRows";
     internal const string JsonArrayOrdinal = "_ordinal";
     internal const string JsonArrayValue = "_json";
-#endif
     private readonly RelationalSqlTranslatingExpressionVisitor _sqlTranslator;
 
     public ClickHouseQueryableMethodTranslatingExpressionVisitor(
@@ -534,6 +530,17 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
     protected override ShapedQueryExpression TranslateDistinct(ShapedQueryExpression source)
     {
+        if (source.QueryExpression is SelectExpression querySelect
+            && source.ShaperExpression is RelationalStructuralTypeShaperExpression { StructuralType: IComplexType }
+            && TryGetJsonArrayUnnest(querySelect, out var jsonSelect, out var jsonUnnest))
+        {
+            var distinctArray = RelationalDependencies.SqlExpressionFactory.Function(
+                "arrayDistinct", [jsonUnnest.Array], nullable: true, [true], jsonUnnest.Array.Type, jsonUnnest.Array.TypeMapping);
+            jsonSelect.SetTables([jsonUnnest.Update(distinctArray)]);
+            querySelect.ClearOrdering();
+            return source;
+        }
+
         if (TryGetUnnestArray(source, out var array)
             && IsUnnestInNaturalOrder(source, out var select, out var unnest))
         {
@@ -544,6 +551,54 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         }
 
         return base.TranslateDistinct(source);
+    }
+
+    private static bool TryGetJsonArrayUnnest(
+        SelectExpression select,
+        [NotNullWhen(true)] out SelectExpression? jsonSelect,
+        [NotNullWhen(true)] out ClickHouseUnnestExpression? jsonUnnest)
+    {
+        if (select.Limit is not null
+            || select.Offset is not null
+            || select.IsDistinct
+            || select.GroupBy.Count != 0
+            || select.Having is not null)
+        {
+            jsonSelect = null;
+            jsonUnnest = null;
+            return false;
+        }
+
+        if (select is
+            {
+                Predicate: null,
+                GroupBy: [],
+                Having: null,
+                IsDistinct: false,
+                Limit: null,
+                Offset: null
+            }
+            && select.Tables is [ClickHouseUnnestExpression
+            {
+                Array: SqlFunctionExpression { Name: "JSONExtractArrayRaw" }
+            } unnest])
+        {
+            jsonSelect = select;
+            jsonUnnest = unnest;
+            return true;
+        }
+
+        foreach (var subquery in select.Tables.OfType<SelectExpression>())
+        {
+            if (TryGetJsonArrayUnnest(subquery, out jsonSelect, out jsonUnnest))
+            {
+                return true;
+            }
+        }
+
+        jsonSelect = null;
+        jsonUnnest = null;
+        return false;
     }
 
     protected override ShapedQueryExpression? TranslateContains(ShapedQueryExpression source, Expression item)
@@ -693,10 +748,10 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             && column.Name == columnName;
     }
 
-#if NET11_0_OR_GREATER
     protected override ShapedQueryExpression? TransformJsonQueryToTable(JsonQueryExpression jsonQueryExpression)
     {
-        if (jsonQueryExpression.StructuralType is not IComplexType complex || complex.GetComplexProperties().Any())
+        if (jsonQueryExpression.StructuralType is not IComplexType complex
+            || complex.GetComplexProperties().Any() && !jsonQueryExpression.IsCollection)
         {
             return base.TransformJsonQueryToTable(jsonQueryExpression);
         }
@@ -723,17 +778,35 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             "JSONExtractArrayRaw", path, nullable: true, Enumerable.Repeat(true, path.Count), typeof(string[]),
             mappings.FindMapping(typeof(string[])));
         var alias = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager.GenerateTableAlias("json");
-        var rows = new TableValuedFunctionExpression(alias, JsonArrayRows, [array]);
+        var rows = new ClickHouseUnnestExpression(alias, array, JsonArrayValue, withOrdinality: true);
         var element = CreateSelect(jsonQueryExpression, rows, JsonArrayOrdinal, typeof(int), intMapping);
         var value = element.CreateColumnExpression(rows, JsonArrayValue, typeof(string), stringMapping);
         var properties = new Dictionary<ProjectionMember, Expression>();
         foreach (var property in complex.GetProperties())
         {
+#if NET11_0_OR_GREATER
             if (jsonQueryExpression.FindJsonElement(property) is { PropertyName: string jsonName, StoreTypeMapping: { } mapping })
+#else
+            if (property.GetJsonPropertyName() is { } jsonName
+                && property.FindRelationalTypeMapping() is { } mapping)
+#endif
             {
                 properties[new ProjectionMember().Append(new JsonProjectionMember(jsonName))] = new JsonScalarExpression(
                     value, [new PathSegment(jsonName)], Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType, mapping, property.IsNullable);
             }
+        }
+
+        foreach (var complexProperty in complex.GetComplexProperties())
+        {
+            if (complexProperty.ComplexType.GetJsonPropertyName() is not { } jsonName)
+            {
+                continue;
+            }
+
+            var nestedJson = sql.Function(
+                "JSONExtractRaw", [value, sql.Constant(jsonName, stringMapping)],
+                nullable: true, [true, false], typeof(string), stringMapping);
+            properties[new ProjectionMember().Append(new JsonProjectionMember(jsonName))] = nestedJson;
         }
 
         // Preserve the array index as part of the derived table for ordered collection queries.
@@ -768,7 +841,6 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         public override object[] GetCustomAttributes(Type attributeType, bool inherit) => [];
         public override bool IsDefined(Type attributeType, bool inherit) => false;
     }
-#endif
 
     protected override ShapedQueryExpression? TranslateTake(ShapedQueryExpression source, Expression count)
     {
