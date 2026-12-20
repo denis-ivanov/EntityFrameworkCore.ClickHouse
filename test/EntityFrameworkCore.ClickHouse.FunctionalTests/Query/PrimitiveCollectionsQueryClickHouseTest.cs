@@ -163,12 +163,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Where_equality_inline_collection()
-    {
-        await base.Column_collection_Where_equality_inline_collection();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Inline_collection_Count_with_zero_values()
     {
         await base.Inline_collection_Count_with_zero_values();
@@ -381,18 +375,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Contains_with_all_parameters()
-    {
-        await base.Inline_collection_Contains_with_all_parameters();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Contains_with_constant_and_parameter()
-    {
-        await base.Inline_collection_Contains_with_constant_and_parameter();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Inline_collection_Contains_with_mixed_value_types()
     {
         await base.Inline_collection_Contains_with_mixed_value_types();
@@ -402,12 +384,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     public override async Task Inline_collection_List_Contains_with_mixed_value_types()
     {
         await base.Inline_collection_List_Contains_with_mixed_value_types();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Contains_as_Any_with_predicate()
-    {
-        await base.Inline_collection_Contains_as_Any_with_predicate();
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
@@ -500,10 +476,21 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Inline_collection_with_single_parameter_element_Count();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Inline_collection_Contains_with_EF_Parameter()
     {
         await base.Inline_collection_Contains_with_EF_Parameter();
+
+        AssertSql(
+            """
+            p={ '2'
+            '999'
+            '1000' } (DbType = AnsiString)
+
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE has({p:Array(Int32)}, p."Id") = 1
+            """);
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
