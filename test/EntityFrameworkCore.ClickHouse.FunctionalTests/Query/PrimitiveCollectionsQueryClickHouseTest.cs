@@ -493,10 +493,19 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Inline_collection_Contains_with_IEnumerable_EF_Parameter()
     {
         await base.Inline_collection_Contains_with_IEnumerable_EF_Parameter();
+
+        AssertSql(
+            """
+            Select='System.Linq.Enumerable+ListSelectIterator`2[System.String,System.String]' (DbType = AnsiString)
+
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE has({Select:Array(Nullable(String))}, p."NullableString") = 1
+            """);
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]

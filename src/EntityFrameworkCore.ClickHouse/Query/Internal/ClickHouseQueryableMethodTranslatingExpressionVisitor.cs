@@ -48,14 +48,31 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     protected override ShapedQueryExpression? TranslatePrimitiveCollection(
         SqlExpression sqlExpression, IProperty? property, string tableAlias)
     {
-        if (sqlExpression is SqlParameterExpression { TypeMapping: null }
-            && RelationalDependencies.TypeMappingSource.FindMapping(sqlExpression.Type) is ClickHouseArrayTypeMapping parameterMapping)
+        var elementType = sqlExpression.Type.GetElementType();
+        var enumerableParameter = false;
+        if (elementType is null
+            && sqlExpression is SqlParameterExpression
+            && sqlExpression.Type.IsGenericType
+            && sqlExpression.Type.GetGenericTypeDefinition() == typeof(IEnumerable<>))
         {
-            sqlExpression = RelationalDependencies.SqlExpressionFactory.ApplyTypeMapping(sqlExpression, parameterMapping);
+            elementType = sqlExpression.Type.GenericTypeArguments[0];
+            enumerableParameter = true;
+        }
+
+        if (sqlExpression is SqlParameterExpression { TypeMapping: null }
+            && elementType is not null)
+        {
+            var parameterMapping = enumerableParameter && elementType == typeof(string)
+                ? RelationalDependencies.TypeMappingSource.FindMapping("Array(Nullable(String))")
+                : RelationalDependencies.TypeMappingSource.FindMapping(elementType.MakeArrayType());
+            if (parameterMapping is ClickHouseArrayTypeMapping)
+            {
+                sqlExpression = RelationalDependencies.SqlExpressionFactory.ApplyTypeMapping(sqlExpression, parameterMapping);
+            }
         }
 
         if (sqlExpression.TypeMapping is not ClickHouseArrayTypeMapping arrayMapping
-            || sqlExpression.Type.GetElementType() is not { } elementType)
+            || elementType is null)
         {
             return base.TranslatePrimitiveCollection(sqlExpression, property, tableAlias);
         }
