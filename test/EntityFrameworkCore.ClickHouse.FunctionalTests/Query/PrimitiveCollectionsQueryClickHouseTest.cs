@@ -330,30 +330,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_of_nullable_value_type_with_null_Min()
-    {
-        await base.Inline_collection_of_nullable_value_type_with_null_Min();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_of_nullable_value_type_with_null_Max()
-    {
-        await base.Inline_collection_of_nullable_value_type_with_null_Max();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_with_single_parameter_element_Contains()
-    {
-        await base.Inline_collection_with_single_parameter_element_Contains();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_with_single_parameter_element_Count()
-    {
-        await base.Inline_collection_with_single_parameter_element_Count();
-    }
-
     [Fact]
     public override async Task Inline_collection_Contains_with_EF_Parameter()
     {
