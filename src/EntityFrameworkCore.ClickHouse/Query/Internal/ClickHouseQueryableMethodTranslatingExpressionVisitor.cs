@@ -512,8 +512,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         ShapedQueryExpression source, Expression index, bool returnDefault)
     {
         if (!returnDefault
-            && TryGetUnnestArray(source, out var array)
-            && IsUnnestInNaturalOrder(source, out _, out _)
+            && TryGetElementAtArray(source, out var array)
             && TranslateExpression(index) is { } translatedIndex)
         {
             var sql = RelationalDependencies.SqlExpressionFactory;
@@ -535,6 +534,32 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         }
 
         return base.TranslateElementAtOrDefault(source, index, returnDefault);
+    }
+
+    private bool TryGetElementAtArray(ShapedQueryExpression source, [NotNullWhen(true)] out SqlExpression? array)
+    {
+        if (TryGetUnnestArray(source, out array) && IsUnnestInNaturalOrder(source, out _, out _))
+        {
+            return true;
+        }
+
+        if (source.QueryExpression is SelectExpression
+            {
+                Tables: [ValuesExpression { RowValues: { Count: > 0 } rows }]
+            }
+            && rows[0].Values.Count > 1
+            && RelationalDependencies.TypeMappingSource.FindMapping(rows[0].Values[1].Type.MakeArrayType())
+                is ClickHouseArrayTypeMapping mapping
+            && TryGetCollectionArray(source, mapping, out array))
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            array = sql.Function(
+                "CAST", [array, sql.Constant(mapping.StoreType)], nullable: false, [true, false], array.Type, mapping);
+            return true;
+        }
+
+        array = null;
+        return false;
     }
 
     private static bool IsUnnestInNaturalOrder(
