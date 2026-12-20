@@ -468,6 +468,21 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
         }
 
         SelectExpression subquery = scalarSubqueryExpression.Subquery;
+        if (GetJsonArraySum(subquery) is { } jsonSum)
+        {
+            var element = new ClickHouseLambdaParameterExpression(
+                "__ch_sum_item", typeof(string), s_stringTypeMapping, false);
+            var value = new JsonScalarExpression(
+                element, jsonSum.Value.Path, jsonSum.Value.Type, jsonSum.Value.TypeMapping, false);
+
+            Sql.Append("arraySum(__ch_sum_item -> ");
+            Visit(value);
+            Sql.Append(", ");
+            Visit(jsonSum.Array);
+            Sql.Append(")");
+            return scalarSubqueryExpression;
+        }
+
         if (GetJsonNestedMaxSum(subquery) is { } nestedAggregate)
         {
             var innerElement = new ClickHouseLambdaParameterExpression(
@@ -532,6 +547,77 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
         }
 
         return base.VisitScalarSubquery(scalarSubqueryExpression);
+    }
+
+    private static (SqlExpression Array, JsonScalarExpression Value)? GetJsonArraySum(SelectExpression select)
+    {
+        if (select is not
+            {
+                Tables:
+                [
+                    SelectExpression
+                    {
+                        Tables:
+                        [
+                            ClickHouseUnnestExpression
+                            {
+                                Array: SqlFunctionExpression
+                                {
+                                    Name: "JSONExtractArrayRaw",
+                                    Arguments: [ColumnExpression { IsNullable: false } arrayColumn]
+                                } array
+                            } unnest
+                        ],
+                        Predicate: null,
+                        GroupBy: [],
+                        Having: null,
+                        IsDistinct: false,
+                        Orderings: [],
+                        Limit: null,
+                        Offset: null
+                    } source
+                ],
+                Projection:
+                [
+                    {
+                        Expression: SqlFunctionExpression
+                        {
+                            Name: "COALESCE",
+                            Arguments:
+                            [
+                                SqlFunctionExpression { Name: "SUM", Arguments: [ColumnExpression valueColumn] },
+                                SqlConstantExpression { Value: 0 }
+                            ]
+                        }
+                    }
+                ],
+                Predicate: null,
+                GroupBy: [],
+                Having: null,
+                IsDistinct: false,
+                Orderings: [],
+                Limit: null,
+                Offset: null
+            }
+            || arrayColumn.TableAlias == "__ch_sum_item"
+            || !TableReferenceVisitor.IsCorrelated(unnest)
+            || valueColumn.TableAlias != source.Alias
+            || source.Projection.FirstOrDefault(p => p.Alias == valueColumn.Name)?.Expression is not JsonScalarExpression
+            {
+                Json: ColumnExpression element,
+                IsNullable: false,
+                TypeMapping: { StoreType: "Int32", Converter: null }
+            } value
+            || value.Type != typeof(int)
+            || element.TableAlias != unnest.Alias
+            || element.Name != unnest.ColumnName
+            || value.Path.Count == 0
+            || value.Path.Any(segment => segment.PropertyName is null))
+        {
+            return null;
+        }
+
+        return (array, value);
     }
 
     private static (SqlExpression Array, SqlConstantExpression NestedName, JsonScalarExpression Value)?
