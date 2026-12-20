@@ -193,12 +193,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Contains_over_subquery()
-    {
-        await base.Column_collection_Contains_over_subquery();
-    }
-
     [Fact]
     public override async Task Column_collection_Count_method()
     {
