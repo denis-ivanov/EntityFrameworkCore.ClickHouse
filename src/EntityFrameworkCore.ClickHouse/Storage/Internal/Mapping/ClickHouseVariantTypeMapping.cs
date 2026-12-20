@@ -31,11 +31,11 @@ public class ClickHouseVariantTypeMapping : RelationalTypeMapping
     {
         var mapping = _mappingSource.GetMapping(value.GetType());
         var literal = mapping.GenerateSqlLiteral(value).Replace("\\", "\\\\", StringComparison.Ordinal);
-        
+
         // Type the literal before widening it. For example, ClickHouse infers 42 as UInt8
         // and would parse '42' as a number if cast directly to Variant(Int32, String).
         var type = value is string ? "Variant(String)" : mapping.StoreType;
-        
+
         return $"CAST(CAST({literal} AS {type}) AS {StoreType})";
     }
 }

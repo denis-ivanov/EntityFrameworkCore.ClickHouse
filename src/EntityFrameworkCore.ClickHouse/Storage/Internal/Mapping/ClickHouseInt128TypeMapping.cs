@@ -47,7 +47,7 @@ public class ClickHouseInt128TypeMapping : RelationalTypeMapping
     {
         return isNullable == true ? $"Nullable({StoreType})" : StoreType;
     }
-    
+
     protected virtual string GetStoreType(object? parameterValue)
     {
         return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);

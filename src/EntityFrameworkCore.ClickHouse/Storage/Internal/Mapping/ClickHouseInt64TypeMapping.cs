@@ -26,7 +26,7 @@ public class ClickHouseInt64TypeMapping : LongTypeMapping
     {
         ((ClickHouseDbParameter)parameter).ClickHouseType = GetStoreType(parameter.Value);
     }
-    
+
     public override MethodInfo GetDataReaderMethod()
     {
         return typeof(DbDataReader).GetRuntimeMethod(nameof(DbDataReader.GetValue), [typeof(int)])!;
@@ -39,12 +39,12 @@ public class ClickHouseInt64TypeMapping : LongTypeMapping
             expression
         );
     }
-    
+
     protected virtual string GetStoreType(bool? isNullable)
     {
         return isNullable == true ? $"Nullable({StoreType})" : StoreType;
     }
-    
+
     protected virtual string GetStoreType(object? parameterValue)
     {
         return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);

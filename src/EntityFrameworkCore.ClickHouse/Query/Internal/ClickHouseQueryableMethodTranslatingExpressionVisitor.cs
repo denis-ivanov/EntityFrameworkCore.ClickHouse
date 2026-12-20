@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using System.Linq;
 using System.Reflection;
 using System;
@@ -45,6 +46,29 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         SqlExpression sqlExpression, IProperty? property, string tableAlias)
     {
         var elementType = sqlExpression.Type.GetElementType();
+        if (sqlExpression is ColumnExpression
+            {
+                IsNullable: false,
+                TypeMapping:
+                {
+                    StoreType: "String",
+                    Converter: CollectionToJsonStringConverter<int>,
+                    ElementTypeMapping: RelationalTypeMapping { Converter: null } jsonColumnElementMapping
+                }
+            }
+            && property?.GetElementType() is { ClrType: var propertyElementType, IsNullable: false }
+            && propertyElementType == typeof(int)
+            && RelationalDependencies.TypeMappingSource.FindMapping(typeof(int[])) is ClickHouseArrayTypeMapping columnArrayMapping
+            && columnArrayMapping.ElementTypeMapping is RelationalTypeMapping columnElementMapping
+            && columnElementMapping.StoreType == jsonColumnElementMapping.StoreType)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            elementType = propertyElementType;
+            sqlExpression = sql.Function(
+                "JSONExtract", [sqlExpression, sql.Constant(columnArrayMapping.StoreType)],
+                nullable: false, [false, false], typeof(int[]), columnArrayMapping);
+        }
+
         if (sqlExpression is JsonScalarExpression
             {
                 IsNullable: false,
