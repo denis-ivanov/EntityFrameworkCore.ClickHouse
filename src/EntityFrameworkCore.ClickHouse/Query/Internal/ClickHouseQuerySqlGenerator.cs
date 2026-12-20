@@ -21,6 +21,7 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
     private bool _aliasJoinedProjection;
     private string? _deleteAlias;
     private readonly Stack<SelectExpression> _selectScopes = new();
+    private ClickHouseUnnestExpression? _projectedArrayJoin;
 
     public ClickHouseQuerySqlGenerator(QuerySqlGeneratorDependencies dependencies)
         : base(dependencies)
@@ -178,15 +179,19 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             return jsonScalarExpression;
         }
 
-        if (jsonScalarExpression.TypeMapping is not { } typeMapping || typeMapping is ClickHouseJsonTypeMapping)
+        if (jsonScalarExpression.TypeMapping is not { } typeMapping
+            || typeMapping is ClickHouseJsonTypeMapping { StoreType: not "String", ClrType: var clrType }
+                && clrType != typeof(JsonTypePlaceholder))
         {
             return base.VisitJsonScalar(jsonScalarExpression);
         }
 
-        bool extractsJsonText = typeMapping.StoreType == "String" && typeMapping.ElementTypeMapping != null;
+        bool extractsStructuralJson = typeMapping is ClickHouseJsonTypeMapping;
+        bool extractsJsonText = extractsStructuralJson
+            || typeMapping.StoreType == "String" && typeMapping.ElementTypeMapping != null;
         if (extractsJsonText)
         {
-            Sql.Append("nullIf(JSONExtractRaw(");
+            Sql.Append(extractsStructuralJson ? "nullIf(nullIf(JSONExtractRaw(" : "nullIf(JSONExtractRaw(");
         }
         else
         {
@@ -227,7 +232,7 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
 
         if (extractsJsonText)
         {
-            Sql.Append("), '')");
+            Sql.Append(extractsStructuralJson ? "), ''), 'null')" : "), '')");
         }
         else
         {
@@ -771,10 +776,36 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             return columnExpression;
         }
 
+        if (_projectedArrayJoin is { } projectedUnnest
+            && columnExpression.TableAlias == projectedUnnest.Alias
+            && columnExpression.Name == projectedUnnest.ColumnName)
+        {
+            DelimitIdentifier("__array_join_" + projectedUnnest.Alias);
+            return columnExpression;
+        }
+
         foreach (var scope in _selectScopes)
         {
             if (scope.Tables.Any(table => (table is JoinExpressionBase join ? join.Table : table).Alias == columnExpression.TableAlias))
             {
+                if (GetProjectedJsonArrayJoin(scope) is { } jsonJoin
+                    && jsonJoin.Select.Alias == columnExpression.TableAlias
+                    && jsonJoin.Select.Projection.FirstOrDefault(p => p.Alias == columnExpression.Name) is { } projection)
+                {
+                    var previous = _projectedArrayJoin;
+                    _projectedArrayJoin = jsonJoin.Unnest;
+                    try
+                    {
+                        Visit(projection.Expression);
+                    }
+                    finally
+                    {
+                        _projectedArrayJoin = previous;
+                    }
+
+                    return columnExpression;
+                }
+
                 if (GetSingletonUnionArrayJoin(scope) is { } unionJoin
                     && unionJoin.Union.Alias == columnExpression.TableAlias
                     && unionJoin.Union.Source1.Projection[0].Alias == columnExpression.Name)
@@ -857,6 +888,17 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             Visit(column);
             Sql.Append(AliasSeparator).Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(projectionExpression.Alias));
 
+            return projectionExpression;
+        }
+
+        if (projectionExpression.Expression is ColumnExpression projectedColumn
+            && _selectScopes.TryPeek(out var scope)
+            && GetProjectedJsonArrayJoin(scope) is { } join
+            && join.Select.Alias == projectedColumn.TableAlias)
+        {
+            Visit(projectedColumn);
+            Sql.Append(AliasSeparator).Append(Dependencies.SqlGenerationHelper.DelimitIdentifier(
+                projectionExpression.Alias.Length > 0 ? projectionExpression.Alias : projectedColumn.Name));
             return projectionExpression;
         }
 
@@ -957,6 +999,14 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
 
     protected override Expression VisitCrossApply(CrossApplyExpression crossApplyExpression)
     {
+        if (_selectScopes.TryPeek(out var jsonScope)
+            && GetProjectedJsonArrayJoin(jsonScope) is { } jsonJoin
+            && ReferenceEquals(crossApplyExpression.Table, jsonJoin.Select))
+        {
+            GenerateArrayJoin(jsonJoin.Unnest, withOrdinality: false, isOuter: false);
+            return crossApplyExpression;
+        }
+
         if (_selectScopes.TryPeek(out var scope)
             && GetArrayJoin(scope) is { } unnest
             && ReferenceEquals(crossApplyExpression.Table, unnest))
@@ -983,6 +1033,76 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             && TableReferenceVisitor.IsCorrelated(unnest)
                 ? unnest
                 : null;
+
+    private static (SelectExpression Select, ClickHouseUnnestExpression Unnest)? GetProjectedJsonArrayJoin(SelectExpression select)
+    {
+        // Inline only a pure JSON projection; filtering or ordering the inner query cannot be moved across ARRAY JOIN.
+        if (select.Tables is not
+            [
+                TableExpressionBase outer,
+                CrossApplyExpression
+                {
+                    Table: SelectExpression
+                    {
+                        Tables: [ClickHouseUnnestExpression
+                        {
+                            Array: SqlFunctionExpression
+                            {
+                                Name: "JSONExtractArrayRaw",
+                                Arguments: [_, ..]
+                            } array
+                        } unnest],
+                        Predicate: null,
+                        GroupBy: [],
+                        Having: null,
+                        IsDistinct: false,
+                        Orderings: [],
+                        Limit: null,
+                        Offset: null
+                    } inner
+                }
+            ]
+            || outer.Alias == unnest.Alias
+            || outer.Alias == "__array_join_" + unnest.Alias
+            || array.Arguments is not ([_] or [_, SqlConstantExpression { Value: string }])
+            || !IsJsonArraySource(array.Arguments[0], outer.Alias)
+            || inner.Projection.Any(p => !IsJsonArrayProjection(p.Expression, unnest)))
+        {
+            return null;
+        }
+
+        return (inner, unnest);
+
+        static bool IsJsonArraySource(SqlExpression expression, string? outerAlias)
+            => expression switch
+            {
+                ColumnExpression column
+                    => column.TableAlias == outerAlias
+                        && (!column.IsNullable || column.TypeMapping?.StoreType == "String"),
+                SqlFunctionExpression
+                {
+                    Name: "toJSONString",
+                    Arguments: [ColumnExpression { IsNullable: false, TypeMapping.StoreType: "Json" } column]
+                } => column.TableAlias == outerAlias,
+                _ => false
+            };
+
+        static bool IsJsonArrayProjection(SqlExpression expression, ClickHouseUnnestExpression unnest)
+            => expression switch
+            {
+                JsonScalarExpression { Json: ColumnExpression column } json
+                    => IsElement(column, unnest) && json.Path.All(p => p.PropertyName is not null),
+                SqlFunctionExpression
+                {
+                    Name: "JSONExtractRaw",
+                    Arguments: [ColumnExpression column, SqlConstantExpression { Value: string }]
+                } => IsElement(column, unnest),
+                _ => false
+            };
+
+        static bool IsElement(ColumnExpression column, ClickHouseUnnestExpression unnest)
+            => column.TableAlias == unnest.Alias && column.Name == unnest.ColumnName;
+    }
 
     private static (UnionExpression Union, ColumnExpression Singleton)? GetSingletonUnionArrayJoin(SelectExpression select)
     {
@@ -1034,15 +1154,40 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             Sql.Append("arrayZip(");
         }
 
-        Visit(unnest.Array);
+        GenerateArrayJoinInput(unnest.Array);
         if (withOrdinality)
         {
             Sql.Append(", arrayEnumerate(");
-            Visit(unnest.Array);
+            GenerateArrayJoinInput(unnest.Array);
             Sql.Append("))");
         }
 
         Sql.Append(AliasSeparator).Append(Dependencies.SqlGenerationHelper.DelimitIdentifier("__array_join_" + unnest.Alias));
+    }
+
+    private void GenerateArrayJoinInput(SqlExpression array)
+    {
+        if (array is not SqlFunctionExpression
+            {
+                Name: "JSONExtractArrayRaw",
+                Arguments: [ColumnExpression { IsNullable: true, TypeMapping.StoreType: "String" } json, ..]
+            } extract)
+        {
+            Visit(array);
+            return;
+        }
+
+        // ClickHouse cannot represent Nullable(Array(String)); a missing JSON document has no elements.
+        Sql.Append("JSONExtractArrayRaw(ifNull(");
+        Visit(json);
+        Sql.Append(", '')");
+        foreach (var argument in extract.Arguments.Skip(1))
+        {
+            Sql.Append(", ");
+            Visit(argument);
+        }
+
+        Sql.Append(")");
     }
 
     protected override Expression VisitOuterApply(OuterApplyExpression outerApplyExpression)

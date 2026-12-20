@@ -19,8 +19,8 @@ namespace ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 
 public class ClickHouseJsonTypeMapping : JsonTypeMappingBase
 {
-    private static readonly MethodInfo s_openJsonStreamMethod = typeof(ClickHouseJsonTypeMapping)
-        .GetMethod(nameof(OpenJsonStream), BindingFlags.Public | BindingFlags.Static)!;
+    private static readonly MethodInfo s_openJsonValueStreamMethod = typeof(ClickHouseJsonTypeMapping)
+        .GetMethod(nameof(OpenJsonValueStream), BindingFlags.Public | BindingFlags.Static)!;
     private static readonly MethodInfo s_openJsonTextStreamMethod = typeof(ClickHouseJsonTypeMapping)
         .GetMethod(nameof(OpenJsonTextStream), BindingFlags.Public | BindingFlags.Static)!;
     private static readonly MethodInfo s_readJsonElementMethod = typeof(ClickHouseJsonTypeMapping)
@@ -44,20 +44,31 @@ public class ClickHouseJsonTypeMapping : JsonTypeMappingBase
         return new ClickHouseJsonTypeMapping(parameters);
     }
 
+    // EF uses the column mapping for nested structural projections, which return JSON text rather than a JsonNode.
     public override MethodInfo GetDataReaderMethod()
-        => GetDataReaderMethod(StoreType == "String" ? typeof(string) : typeof(JsonNode));
+        => GetDataReaderMethod(StoreType == "String"
+            ? typeof(string)
+            : ClrType == typeof(JsonTypePlaceholder) ? typeof(object) : typeof(JsonNode));
 
     public override Expression CustomizeDataReaderExpression(Expression expression)
     {
         MethodInfo reader = StoreType == "String"
             ? s_openJsonTextStreamMethod
-            : ClrType == typeof(JsonTypePlaceholder) ? s_openJsonStreamMethod : s_readJsonElementMethod;
+            : ClrType == typeof(JsonTypePlaceholder) ? s_openJsonValueStreamMethod : s_readJsonElementMethod;
 
         return Expression.Call(reader, expression);
     }
 
     public static MemoryStream OpenJsonStream(JsonNode value)
         => OpenUtf8Stream(JsonSerializer.SerializeToUtf8Bytes(value));
+
+    public static MemoryStream OpenJsonValueStream(object value)
+        => value switch
+        {
+            JsonNode json => OpenJsonStream(json),
+            string text => OpenJsonTextStream(text),
+            _ => throw new InvalidOperationException($"Unexpected JSON value type: {value.GetType()}.")
+        };
 
     public static MemoryStream OpenJsonTextStream(string value)
         => OpenUtf8Stream(Encoding.UTF8.GetBytes(value));
