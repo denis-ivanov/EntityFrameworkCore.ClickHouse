@@ -250,21 +250,30 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
     protected override ShapedQueryExpression TranslateConcat(ShapedQueryExpression source1, ShapedQueryExpression source2)
     {
-        if (TryGetConcatArray(source1, out var first)
-            && TryGetConcatArray(source2, out var second)
-            && first.Type == second.Type
-            && (first.TypeMapping ?? second.TypeMapping) is ClickHouseArrayTypeMapping mapping)
+        if (TryGetConcatArray(source1, out var first, allowEnumerableParameter: true)
+            && TryGetConcatArray(source2, out var second, allowEnumerableParameter: true)
+            && (first.TypeMapping ?? second.TypeMapping) is ClickHouseArrayTypeMapping mapping
+            && IsCompatibleArrayType(first.Type, mapping.ClrType)
+            && IsCompatibleArrayType(second.Type, mapping.ClrType)
+            && (first.TypeMapping is null || first.TypeMapping.StoreType == mapping.StoreType)
+            && (second.TypeMapping is null || second.TypeMapping.StoreType == mapping.StoreType))
         {
             var sql = RelationalDependencies.SqlExpressionFactory;
             var array = sql.Function(
                 "arrayConcat", [sql.ApplyTypeMapping(first, mapping), sql.ApplyTypeMapping(second, mapping)],
-                nullable: true, [true, true], first.Type, mapping);
+                nullable: true, [true, true], mapping.ClrType, mapping);
             var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
             return TranslatePrimitiveCollection(array, null, aliasManager.GenerateTableAlias("array"))!;
         }
 
         return base.TranslateConcat(source1, source2);
     }
+
+    private static bool IsCompatibleArrayType(Type type, Type arrayType)
+        => type == arrayType
+            || type.IsGenericType
+            && type.GetGenericTypeDefinition() == typeof(IEnumerable<>)
+            && type.GenericTypeArguments[0] == arrayType.GetElementType();
 
     protected override ShapedQueryExpression TranslateExcept(ShapedQueryExpression source1, ShapedQueryExpression source2)
     {
@@ -358,12 +367,13 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
     protected override ShapedQueryExpression TranslateUnion(ShapedQueryExpression source1, ShapedQueryExpression source2)
     {
-        TryGetConcatArray(source1, out var firstArray);
-        TryGetConcatArray(source2, out var secondArray);
+        TryGetConcatArray(source1, out var firstArray, allowEnumerableParameter: true);
+        TryGetConcatArray(source2, out var secondArray, allowEnumerableParameter: true);
         if ((firstArray?.TypeMapping ?? secondArray?.TypeMapping) is ClickHouseArrayTypeMapping mapping
-            && TryGetCollectionArray(source1, mapping, out var first)
-            && TryGetCollectionArray(source2, mapping, out var second)
-            && first.Type == second.Type
+            && TryGetCollectionArray(source1, mapping, out var first, allowEnumerableParameter: true)
+            && TryGetCollectionArray(source2, mapping, out var second, allowEnumerableParameter: true)
+            && IsCompatibleArrayType(first.Type, mapping.ClrType)
+            && IsCompatibleArrayType(second.Type, mapping.ClrType)
             && (first.TypeMapping is null || first.TypeMapping.StoreType == mapping.StoreType)
             && (second.TypeMapping is null || second.TypeMapping.StoreType == mapping.StoreType))
         {
@@ -387,7 +397,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             var argumentsPropagateNullability = new bool[arguments.Count];
             Array.Fill(argumentsPropagateNullability, true);
             var union = sql.Function(
-                "arrayUnion", arguments, nullable: true, argumentsPropagateNullability, first.Type, mapping);
+                "arrayUnion", arguments, nullable: true, argumentsPropagateNullability, mapping.ClrType, mapping);
             var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
             return TranslatePrimitiveCollection(union, null, aliasManager.GenerateTableAlias("array"))!;
         }
@@ -396,9 +406,10 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     }
 
     private bool TryGetCollectionArray(
-        ShapedQueryExpression source, ClickHouseArrayTypeMapping mapping, [NotNullWhen(true)] out SqlExpression? array)
+        ShapedQueryExpression source, ClickHouseArrayTypeMapping mapping, [NotNullWhen(true)] out SqlExpression? array,
+        bool allowEnumerableParameter = false)
     {
-        if (TryGetConcatArray(source, out array))
+        if (TryGetConcatArray(source, out array, allowEnumerableParameter))
         {
             return true;
         }
@@ -443,7 +454,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return false;
     }
 
-    private static bool TryGetConcatArray(ShapedQueryExpression source, [NotNullWhen(true)] out SqlExpression? array)
+    private static bool TryGetConcatArray(
+        ShapedQueryExpression source, [NotNullWhen(true)] out SqlExpression? array, bool allowEnumerableParameter = false)
     {
         if (TryGetUnnestArray(source, out array) && IsUnnestInNaturalOrder(source, out _, out _))
         {
@@ -452,7 +464,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
         if (source.QueryExpression is SelectExpression
             {
-                Tables: [ValuesExpression { ValuesParameter: { Type.IsArray: true } parameter } values],
+                Tables: [ValuesExpression { ValuesParameter: { } parameter } values],
                 Predicate: null,
                 GroupBy: [],
                 Having: null,
@@ -461,6 +473,9 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
                 Offset: null,
                 Orderings: [{ IsAscending: true, Expression: ColumnExpression ordinal }]
             } select
+            && (parameter.Type.IsArray
+                || allowEnumerableParameter && parameter.Type.IsGenericType
+                    && parameter.Type.GetGenericTypeDefinition() == typeof(IEnumerable<>))
             && values.ColumnNames.Count == 2
             && ordinal.TableAlias == values.Alias
             && ordinal.Name == values.ColumnNames[0]
@@ -540,6 +555,18 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     {
         if (TryGetUnnestArray(source, out array) && IsUnnestInNaturalOrder(source, out _, out _))
         {
+            return true;
+        }
+
+        if (TryGetConcatArray(source, out var parameterArray)
+            && parameterArray is SqlParameterExpression
+            && (parameterArray.TypeMapping ?? RelationalDependencies.TypeMappingSource.FindMapping(parameterArray.Type))
+                is ClickHouseArrayTypeMapping parameterMapping)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            array = sql.Function(
+                "CAST", [sql.ApplyTypeMapping(parameterArray, parameterMapping), sql.Constant(parameterMapping.StoreType)],
+                nullable: true, [true, false], parameterArray.Type, parameterMapping);
             return true;
         }
 
@@ -751,25 +778,34 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             && IsUnnestInNaturalOrder(source, out var select, out var unnest)
             && TranslateExpression(count) is { } translatedCount)
         {
-            var sql = RelationalDependencies.SqlExpressionFactory;
-            SqlExpression offset;
-            if (translatedCount is SqlConstantExpression { Value: int countValue })
-            {
-                offset = sql.Constant((long)Math.Max(countValue, 0) + 1L);
-            }
-            else
-            {
-                offset = sql.Add(TranslateNonNegativeCount(translatedCount), sql.Constant(1));
-            }
-
-            var slicedArray = sql.Function(
-                "arraySlice", [array, offset], nullable: true, [true, false], array.Type, array.TypeMapping);
-
+            var slicedArray = TranslateArraySkip(array, translatedCount);
             select.SetTables([unnest.Update(slicedArray)]);
             return source;
         }
 
+        if (TryGetConcatArray(source, out var parameterArray)
+            && parameterArray is SqlParameterExpression { Type.IsArray: true }
+            && (parameterArray.TypeMapping ?? RelationalDependencies.TypeMappingSource.FindMapping(parameterArray.Type))
+                is ClickHouseArrayTypeMapping mapping
+            && TranslateExpression(count) is { } parameterCount)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var slicedArray = TranslateArraySkip(sql.ApplyTypeMapping(parameterArray, mapping), parameterCount);
+            var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+            return TranslatePrimitiveCollection(slicedArray, null, aliasManager.GenerateTableAlias("array"));
+        }
+
         return base.TranslateSkip(source, count);
+    }
+
+    private SqlExpression TranslateArraySkip(SqlExpression array, SqlExpression count)
+    {
+        var sql = RelationalDependencies.SqlExpressionFactory;
+        var offset = count is SqlConstantExpression { Value: int countValue }
+            ? sql.Constant((long)Math.Max(countValue, 0) + 1L)
+            : sql.Add(TranslateNonNegativeCount(count), sql.Constant(1));
+        return sql.Function(
+            "arraySlice", [array, offset], nullable: true, [true, false], array.Type, array.TypeMapping);
     }
 
     private SqlExpression TranslateNonNegativeCount(SqlExpression count)
@@ -786,7 +822,48 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     }
 
     protected override ShapedQueryExpression? TranslateOrderBy(ShapedQueryExpression source, LambdaExpression keySelector, bool ascending)
-        => ProjectSubqueryOrdering(base.TranslateOrderBy(source, keySelector, ascending));
+    {
+        if (keySelector.Body == keySelector.Parameters[0]
+            && SharedTypeExtensions.IsInteger(keySelector.ReturnType)
+            && (Nullable.GetUnderlyingType(keySelector.ReturnType) ?? keySelector.ReturnType) != typeof(char)
+            && TryGetUnnestArray(source, out var array)
+            && array.TypeMapping?.ElementTypeMapping is RelationalTypeMapping
+                { StoreType: "Int8" or "UInt8" or "Int16" or "UInt16" or "Int32" or "UInt32" or "Int64" or "UInt64" }
+            && IsUnnestInNaturalOrder(source, out var select, out var unnest))
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            SqlExpression sorted;
+            if (Nullable.GetUnderlyingType(keySelector.ReturnType) is { } elementType)
+            {
+                var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+                var element = new ClickHouseLambdaParameterExpression(
+                    aliasManager.GenerateTableAlias("x"), elementType,
+                    (RelationalTypeMapping?)array.TypeMapping.ElementTypeMapping, nullable: true);
+                var sortKeyType = typeof(ValueTuple<,>).MakeGenericType(typeof(bool), keySelector.ReturnType);
+                if (RelationalDependencies.TypeMappingSource.FindMapping(sortKeyType) is not { } sortKeyMapping)
+                {
+                    return ProjectSubqueryOrdering(base.TranslateOrderBy(source, keySelector, ascending));
+                }
+
+                var sortKey = new ClickHouseRowValueExpression(
+                    [sql.IsNotNull(element), element], sortKeyType, sortKeyMapping);
+                var lambda = new ClickHouseLambdaExpression([element], sortKey);
+                sorted = sql.Function(
+                    ascending ? "arraySort" : "arrayReverseSort", [lambda, array],
+                    nullable: true, [false, true], array.Type, array.TypeMapping);
+            }
+            else
+            {
+                sorted = sql.Function(
+                    ascending ? "arraySort" : "arrayReverseSort", [array], nullable: true, [true], array.Type, array.TypeMapping);
+            }
+
+            select.SetTables([unnest.Update(sorted)]);
+            return source;
+        }
+
+        return ProjectSubqueryOrdering(base.TranslateOrderBy(source, keySelector, ascending));
+    }
 
     protected override ShapedQueryExpression? TranslateThenBy(ShapedQueryExpression source, LambdaExpression keySelector, bool ascending)
         => ProjectSubqueryOrdering(base.TranslateThenBy(source, keySelector, ascending));
