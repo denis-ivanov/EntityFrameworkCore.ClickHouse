@@ -441,12 +441,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_index_Column()
-    {
-        await base.Inline_collection_index_Column();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Inline_collection_index_Column_with_EF_Constant()
     {
         await base.Inline_collection_index_Column_with_EF_Constant();
