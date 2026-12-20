@@ -48,6 +48,12 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     protected override ShapedQueryExpression? TranslatePrimitiveCollection(
         SqlExpression sqlExpression, IProperty? property, string tableAlias)
     {
+        if (sqlExpression is SqlParameterExpression { TypeMapping: null }
+            && RelationalDependencies.TypeMappingSource.FindMapping(sqlExpression.Type) is ClickHouseArrayTypeMapping parameterMapping)
+        {
+            sqlExpression = RelationalDependencies.SqlExpressionFactory.ApplyTypeMapping(sqlExpression, parameterMapping);
+        }
+
         if (sqlExpression.TypeMapping is not ClickHouseArrayTypeMapping arrayMapping
             || sqlExpression.Type.GetElementType() is not { } elementType)
         {
