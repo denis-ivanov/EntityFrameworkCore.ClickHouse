@@ -76,7 +76,7 @@ public class ClickHouseTupleTypeMapping : RelationalTypeMapping
 
         return sb.ToString();
     }
-    
+
     internal void ValidateTuple(ITuple? tuple)
         => ValidateFieldCount(tuple, ElementsMappings.Count);
 
@@ -161,7 +161,7 @@ public class ClickHouseTupleTypeMapping : RelationalTypeMapping
     {
         return isNullable == true ? $"Nullable({StoreType})" : StoreType;
     }
-    
+
     protected virtual string GetStoreType(object? parameterValue)
     {
         return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);

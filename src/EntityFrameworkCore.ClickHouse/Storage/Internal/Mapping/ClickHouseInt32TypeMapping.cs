@@ -39,12 +39,12 @@ public class ClickHouseInt32TypeMapping : IntTypeMapping
             expression
         );
     }
-    
+
     protected virtual string GetStoreType(bool? isNullable)
     {
         return isNullable == true ? $"Nullable({StoreType})" : StoreType;
     }
-    
+
     protected virtual string GetStoreType(object? parameterValue)
     {
         return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);

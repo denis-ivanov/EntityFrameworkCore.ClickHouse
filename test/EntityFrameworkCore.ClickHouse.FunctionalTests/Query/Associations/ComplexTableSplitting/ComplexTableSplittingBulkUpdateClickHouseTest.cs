@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore.Query.Associations.ComplexTableSplitting;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query.Associations.ComplexTableSplitting;
 

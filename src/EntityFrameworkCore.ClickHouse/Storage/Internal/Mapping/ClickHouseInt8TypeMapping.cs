@@ -39,12 +39,12 @@ public class ClickHouseInt8TypeMapping : SByteTypeMapping
             expression
         );
     }
-    
+
     protected virtual string GetStoreType(bool? isNullable)
     {
         return isNullable == true ? $"Nullable({StoreType})" : StoreType;
     }
-    
+
     protected virtual string GetStoreType(object? parameterValue)
     {
         return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);
