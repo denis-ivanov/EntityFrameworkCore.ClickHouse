@@ -49,6 +49,22 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         SqlExpression sqlExpression, IProperty? property, string tableAlias)
     {
         var elementType = sqlExpression.Type.GetElementType();
+        if (sqlExpression is JsonScalarExpression
+            {
+                IsNullable: false,
+                TypeMapping: { StoreType: "String", ElementTypeMapping: RelationalTypeMapping { Converter: null } jsonElementMapping }
+            } json
+            && json.Path.Count > 0
+            && property?.GetElementType() is { ClrType: var jsonElementType, IsNullable: false }
+            && jsonElementType == typeof(int)
+            && RelationalDependencies.TypeMappingSource.FindMapping(typeof(int[])) is ClickHouseArrayTypeMapping jsonArrayMapping
+            && jsonArrayMapping.ElementTypeMapping is RelationalTypeMapping arrayElementMapping
+            && arrayElementMapping.StoreType == jsonElementMapping.StoreType)
+        {
+            elementType = jsonElementType;
+            sqlExpression = new JsonScalarExpression(json.Json, json.Path, typeof(int[]), jsonArrayMapping, nullable: false);
+        }
+
         var enumerableParameter = false;
         if (elementType is null
             && sqlExpression is SqlParameterExpression
@@ -137,8 +153,35 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
         if (predicate is null && TryGetUnnestArray(source, out var array))
         {
-            var length = RelationalDependencies.SqlExpressionFactory.Function(
-                "length", [array], nullable: true, [true], typeof(int));
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            SqlExpression length;
+            if (array is JsonScalarExpression json)
+            {
+                var jsonColumn = json.Json;
+                if (string.Equals(jsonColumn.TypeMapping?.StoreType, "Json", StringComparison.OrdinalIgnoreCase))
+                {
+                    jsonColumn = sql.Function(
+                        "toJSONString", [jsonColumn], nullable: true, [true], typeof(string),
+                        RelationalDependencies.TypeMappingSource.FindMapping(typeof(string)));
+                }
+
+                var arguments = new List<SqlExpression> { jsonColumn };
+                var nullableArguments = new List<bool> { true };
+                foreach (var segment in json.Path)
+                {
+                    arguments.Add(segment.PropertyName is string name
+                        ? sql.Constant(name.Replace(@"\", @"\\", StringComparison.Ordinal))
+                        : sql.Add(sql.Convert(segment.ArrayIndex!, typeof(long)), sql.Constant(1L)));
+                    nullableArguments.Add(true);
+                }
+
+                length = sql.Function("JSONLength", arguments, nullable: true, nullableArguments, typeof(int));
+            }
+            else
+            {
+                length = sql.Function("length", [array], nullable: true, [true], typeof(int));
+            }
+
             var select = new SelectExpression(length, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
             return source.Update(
                 select,
