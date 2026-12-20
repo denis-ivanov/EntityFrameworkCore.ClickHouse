@@ -429,30 +429,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Contains_on_Enumerable()
-    {
-        await base.Contains_on_Enumerable();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Contains_on_MemoryExtensions()
-    {
-        await base.Contains_on_MemoryExtensions();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Contains_with_MemoryExtensions_with_null_comparer()
-    {
-        await base.Contains_with_MemoryExtensions_with_null_comparer();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Where_Count()
-    {
-        await base.Column_collection_Where_Count();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Nullable_reference_column_collection_index_equals_nullable_column()
     {
         await base.Nullable_reference_column_collection_index_equals_nullable_column();
@@ -540,30 +516,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Where_Skip()
-    {
-        await base.Column_collection_Where_Skip();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Where_Take()
-    {
-        await base.Column_collection_Where_Take();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Where_Skip_Take()
-    {
-        await base.Column_collection_Where_Skip_Take();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Where_ElementAt()
-    {
-        await base.Column_collection_Where_ElementAt();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Inline_collection_Join_ordered_column_collection()
     {
         await base.Inline_collection_Join_ordered_column_collection();
@@ -581,16 +533,17 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Parameter_collection_with_type_inference_for_JsonScalarExpression();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Inline_collection_Except_column_collection()
     {
         await base.Inline_collection_Except_column_collection();
-    }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Where_Union()
-    {
-        await base.Column_collection_Where_Union();
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE arrayCount((x) -> (x % 2) = 1, arrayDistinct(arrayExcept(CAST(array(11, 111), 'Array(Int32)'), CAST(p."Ints", 'Array(Int32)')))) = 2
+            """);
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
