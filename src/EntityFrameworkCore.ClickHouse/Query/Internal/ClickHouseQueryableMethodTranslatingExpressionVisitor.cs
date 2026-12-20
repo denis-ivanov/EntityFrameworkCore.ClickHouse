@@ -271,8 +271,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         TryGetConcatArray(source1, out var firstArray);
         TryGetConcatArray(source2, out var secondArray);
         if ((firstArray?.TypeMapping ?? secondArray?.TypeMapping) is ClickHouseArrayTypeMapping mapping
-            && TryGetIntersectArray(source1, mapping, out var first)
-            && TryGetIntersectArray(source2, mapping, out var second)
+            && TryGetCollectionArray(source1, mapping, out var first)
+            && TryGetCollectionArray(source2, mapping, out var second)
             && first.Type == second.Type
             && (first.TypeMapping is null || first.TypeMapping.StoreType == mapping.StoreType)
             && (second.TypeMapping is null || second.TypeMapping.StoreType == mapping.StoreType))
@@ -305,7 +305,46 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return base.TranslateIntersect(source1, source2);
     }
 
-    private bool TryGetIntersectArray(
+    protected override ShapedQueryExpression TranslateUnion(ShapedQueryExpression source1, ShapedQueryExpression source2)
+    {
+        TryGetConcatArray(source1, out var firstArray);
+        TryGetConcatArray(source2, out var secondArray);
+        if ((firstArray?.TypeMapping ?? secondArray?.TypeMapping) is ClickHouseArrayTypeMapping mapping
+            && TryGetCollectionArray(source1, mapping, out var first)
+            && TryGetCollectionArray(source2, mapping, out var second)
+            && first.Type == second.Type
+            && (first.TypeMapping is null || first.TypeMapping.StoreType == mapping.StoreType)
+            && (second.TypeMapping is null || second.TypeMapping.StoreType == mapping.StoreType))
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var arguments = new List<SqlExpression>();
+            if (first is SqlFunctionExpression
+                {
+                    IsBuiltIn: true,
+                    Name: "arrayUnion",
+                    Arguments: { Count: >= 2 } previousArguments
+                })
+            {
+                arguments.AddRange(previousArguments);
+            }
+            else
+            {
+                arguments.Add(sql.ApplyTypeMapping(first, mapping));
+            }
+
+            arguments.Add(sql.ApplyTypeMapping(second, mapping));
+            var argumentsPropagateNullability = new bool[arguments.Count];
+            Array.Fill(argumentsPropagateNullability, true);
+            var union = sql.Function(
+                "arrayUnion", arguments, nullable: true, argumentsPropagateNullability, first.Type, mapping);
+            var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+            return TranslatePrimitiveCollection(union, null, aliasManager.GenerateTableAlias("array"))!;
+        }
+
+        return base.TranslateUnion(source1, source2);
+    }
+
+    private bool TryGetCollectionArray(
         ShapedQueryExpression source, ClickHouseArrayTypeMapping mapping, [NotNullWhen(true)] out SqlExpression? array)
     {
         if (TryGetConcatArray(source, out array))
