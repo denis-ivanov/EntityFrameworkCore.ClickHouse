@@ -148,6 +148,71 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return base.TranslateCount(source, predicate);
     }
 
+    protected override ShapedQueryExpression? TranslateMin(ShapedQueryExpression source, LambdaExpression? selector, Type resultType)
+        => selector is null && TranslateArrayExtremum(source, resultType, "arrayMin") is { } result
+            ? result
+            : base.TranslateMin(source, selector, resultType);
+
+    protected override ShapedQueryExpression? TranslateMax(ShapedQueryExpression source, LambdaExpression? selector, Type resultType)
+        => selector is null && TranslateArrayExtremum(source, resultType, "arrayMax") is { } result
+            ? result
+            : base.TranslateMax(source, selector, resultType);
+
+    private ShapedQueryExpression? TranslateArrayExtremum(ShapedQueryExpression source, Type resultType, string function)
+    {
+        var sql = RelationalDependencies.SqlExpressionFactory;
+        var elementType = Nullable.GetUnderlyingType(resultType) ?? resultType;
+        var unnested = TryGetUnnestArray(source, out var array);
+        if (!unnested)
+        {
+            if (source.QueryExpression is not SelectExpression
+                {
+                    Tables: [ValuesExpression { RowValues: { Count: > 0 } rows } values],
+                    Predicate: null,
+                    GroupBy: [],
+                    Having: null,
+                    IsDistinct: false,
+                    Limit: null,
+                    Offset: null
+                } collection
+                || values.ColumnNames.Count != 2
+                || !IsCollectionProjection(source.ShaperExpression, collection, values.Alias, values.ColumnNames[1])
+                || RelationalDependencies.TypeMappingSource.FindMapping(resultType.MakeArrayType()) is not ClickHouseArrayTypeMapping mapping)
+            {
+                return null;
+            }
+
+            var elements = new List<SqlExpression>(rows.Count);
+            foreach (var row in rows)
+            {
+                elements.Add(row.Values[1]);
+            }
+
+            array = sql.Function("array", elements, nullable: false, new bool[elements.Count], mapping.ClrType, mapping);
+        }
+
+        var elementMapping = (RelationalTypeMapping?)array.TypeMapping?.ElementTypeMapping
+            ?? RelationalDependencies.TypeMappingSource.FindMapping(elementType);
+        var extremum = sql.Function(function, [array], nullable: true, [false], elementType, elementMapping);
+        if (unnested
+            && array.TypeMapping?.StoreType.StartsWith("Array(Nullable(", StringComparison.OrdinalIgnoreCase) != true)
+        {
+            extremum = sql.Function(
+                "if", [sql.Function("empty", [array], nullable: false, [false], typeof(bool)), sql.Constant(null, elementType, elementMapping), extremum],
+                nullable: true, [false, false, false], elementType, elementMapping);
+        }
+
+        var select = new SelectExpression(extremum, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+        var nullableType = elementType.IsValueType ? typeof(Nullable<>).MakeGenericType(elementType) : elementType;
+        Expression shaper = new ProjectionBindingExpression(select, new ProjectionMember(), nullableType);
+        if (nullableType != resultType)
+        {
+            shaper = Expression.Convert(shaper, resultType);
+        }
+
+        return source.Update(select, shaper);
+    }
+
     protected override ShapedQueryExpression? TranslateWhere(ShapedQueryExpression source, LambdaExpression predicate)
     {
         if (TryGetUnnestArray(source, out var array)

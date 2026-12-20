@@ -163,12 +163,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Count_with_zero_values()
-    {
-        await base.Inline_collection_Count_with_zero_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override void Parameter_collection_in_subquery_and_Convert_as_compiled_query()
     {
         base.Parameter_collection_in_subquery_and_Convert_as_compiled_query();
@@ -314,142 +308,32 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Column_collection_Join_parameter_collection();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_of_ints_Contains()
-    {
-        await base.Inline_collection_of_ints_Contains();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_of_nullable_ints_Contains()
-    {
-        await base.Inline_collection_of_nullable_ints_Contains();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_of_nullable_ints_Contains_null()
-    {
-        await base.Inline_collection_of_nullable_ints_Contains_null();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Count_with_one_value()
-    {
-        await base.Inline_collection_Count_with_one_value();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Count_with_two_values()
-    {
-        await base.Inline_collection_Count_with_two_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Count_with_three_values()
-    {
-        await base.Inline_collection_Count_with_three_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Contains_with_zero_values()
-    {
-        await base.Inline_collection_Contains_with_zero_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Contains_with_one_value()
-    {
-        await base.Inline_collection_Contains_with_one_value();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Contains_with_two_values()
-    {
-        await base.Inline_collection_Contains_with_two_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Contains_with_three_values()
-    {
-        await base.Inline_collection_Contains_with_three_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Contains_with_mixed_value_types()
-    {
-        await base.Inline_collection_Contains_with_mixed_value_types();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_List_Contains_with_mixed_value_types()
-    {
-        await base.Inline_collection_List_Contains_with_mixed_value_types();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_negated_Contains_as_All()
-    {
-        await base.Inline_collection_negated_Contains_as_All();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Min_with_two_values()
-    {
-        await base.Inline_collection_Min_with_two_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_List_Min_with_two_values()
-    {
-        await base.Inline_collection_List_Min_with_two_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Max_with_two_values()
-    {
-        await base.Inline_collection_Max_with_two_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_List_Max_with_two_values()
-    {
-        await base.Inline_collection_List_Max_with_two_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Min_with_three_values()
-    {
-        await base.Inline_collection_Min_with_three_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_List_Min_with_three_values()
-    {
-        await base.Inline_collection_List_Min_with_three_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Max_with_three_values()
-    {
-        await base.Inline_collection_Max_with_three_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_List_Max_with_three_values()
-    {
-        await base.Inline_collection_List_Max_with_three_values();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Inline_collection_of_nullable_value_type_Min()
     {
         await base.Inline_collection_of_nullable_value_type_Min();
+        AssertSql(
+            """
+            i='25' (Nullable = true)
+
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE arrayMin(array(30, p."Int", {i:Int32})) = 25
+            """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Inline_collection_of_nullable_value_type_Max()
     {
         await base.Inline_collection_of_nullable_value_type_Max();
+        AssertSql(
+            """
+            i='35' (Nullable = true)
+
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE arrayMax(array(30, p."Int", {i:Int32})) = 35
+            """);
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
@@ -506,12 +390,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             FROM "PrimitiveCollectionsEntity" AS p
             WHERE has({Select:Array(Nullable(String))}, p."NullableString") = 1
             """);
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Inline_collection_Count_with_column_predicate_with_EF_Parameter()
-    {
-        await base.Inline_collection_Count_with_column_predicate_with_EF_Parameter();
     }
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
