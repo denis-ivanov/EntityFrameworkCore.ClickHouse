@@ -110,8 +110,8 @@ public class ClickHouseMigrationsSqlGeneratorTest : MigrationsSqlGeneratorTestBa
 #endif
     public override void AddForeignKeyOperation_without_principal_columns()
     {
-        var exception = Assert.Throws<NotSupportedException>(() => base.AddForeignKeyOperation_without_principal_columns());
-        Assert.Equal(ClickHouseExceptions.DoesNotSupportForeignKeys, exception.Message);
+        base.AddForeignKeyOperation_without_principal_columns();
+        AssertSql("");
     }
 
 #if NET10_0

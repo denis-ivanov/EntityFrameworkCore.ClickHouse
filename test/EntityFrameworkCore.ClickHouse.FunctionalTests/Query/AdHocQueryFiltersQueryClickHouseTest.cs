@@ -1,9 +1,9 @@
-﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -116,4 +116,14 @@ public class AdHocQueryFiltersQueryClickHouseTest : AdHocQueryFiltersQueryRelati
     {
         await base.Invoke_inside_query_filter_gets_correctly_evaluated_during_translation();
     }
+
+#if NET10_0
+    protected override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        builder.ConfigureWarnings(e => e
+            .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+            .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+        return base.AddOptions(builder);
+    }
+#endif
 }

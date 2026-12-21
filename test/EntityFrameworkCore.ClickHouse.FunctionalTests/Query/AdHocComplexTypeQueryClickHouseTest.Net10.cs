@@ -1,9 +1,9 @@
+using ClickHouse.EntityFrameworkCore.Diagnostics;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -63,4 +63,14 @@ public class AdHocComplexTypeQueryClickHouseTest : AdHocComplexTypeQueryTestBase
     {
         await base.Nullable_complex_type_with_discriminator_update_non_null_entity_roundtrip();
     }
+
+#if NET10_0
+    protected override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        return base.AddOptions(builder)
+            .ConfigureWarnings(w => w
+                .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+    }
+#endif
 }

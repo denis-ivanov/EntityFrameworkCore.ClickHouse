@@ -1,4 +1,5 @@
-﻿using ClickHouse.EntityFrameworkCore.Extensions;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics.Internal;
+using ClickHouse.EntityFrameworkCore.Extensions;
 using ClickHouse.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -119,6 +120,10 @@ public class ClickHouseMigrationsSqlGenerator : MigrationsSqlGenerator
     protected override void CreateTableConstraints(CreateTableOperation operation, IModel? model, MigrationCommandListBuilder builder)
     {
         CreateTableCheckConstraints(operation, model, builder);
+        foreach (var foreignKey in operation.ForeignKeys)
+        {
+            Dependencies.MigrationsLogger.ForeignKeyCreationIgnored(operation.Name, foreignKey.Name);
+        }
     }
 
     protected override void Generate(CreateTableOperation operation, IModel? model, MigrationCommandListBuilder builder, bool terminate = true)
@@ -371,7 +376,7 @@ public class ClickHouseMigrationsSqlGenerator : MigrationsSqlGenerator
         MigrationCommandListBuilder builder,
         bool terminate = true)
     {
-        throw new NotSupportedException(ClickHouseExceptions.DoesNotSupportForeignKeys);
+        Dependencies.MigrationsLogger.ForeignKeyCreationIgnored(operation.Table, operation.Name);
     }
 
     protected override void Generate(
@@ -380,6 +385,6 @@ public class ClickHouseMigrationsSqlGenerator : MigrationsSqlGenerator
         MigrationCommandListBuilder builder,
         bool terminate = true)
     {
-        throw new NotSupportedException(ClickHouseExceptions.DoesNotSupportForeignKeys);
+        Dependencies.MigrationsLogger.ForeignKeyRemovalIgnored(operation.Table, operation.Name);
     }
 }

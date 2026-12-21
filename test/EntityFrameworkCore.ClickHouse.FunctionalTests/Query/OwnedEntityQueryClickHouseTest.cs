@@ -1,4 +1,5 @@
-﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
@@ -175,9 +176,16 @@ public class OwnedEntityQueryClickHouseTest : OwnedEntityQueryRelationalTestBase
     }
 
 #if NET10_0
-    protected override ITestStoreFactory TestStoreFactory
+    protected override ITestStoreFactory TestStoreFactory => ClickHouseTestStoreFactory.Instance;
+
+    protected override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        return base.AddOptions(builder)
+            .ConfigureWarnings(w => w
+                .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+    }
 #else
-    protected override ITestStoreFactory NonSharedTestStoreFactory
+    protected override ITestStoreFactory NonSharedTestStoreFactory => ClickHouseTestStoreFactory.Instance;
 #endif
-        => ClickHouseTestStoreFactory.Instance;
 }
