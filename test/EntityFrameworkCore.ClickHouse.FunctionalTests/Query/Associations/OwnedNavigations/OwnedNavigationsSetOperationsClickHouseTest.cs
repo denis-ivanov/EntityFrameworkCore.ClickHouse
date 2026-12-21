@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore.Query.Associations.OwnedNavigations;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
+using System.Threading.Tasks;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query.Associations.OwnedNavigations;
 
@@ -17,13 +16,4 @@ public class OwnedNavigationsSetOperationsClickHouseTest : OwnedNavigationsSetOp
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Over_associate_collection_projected(QueryTrackingBehavior queryTrackingBehavior) => base.Over_associate_collection_projected(queryTrackingBehavior);
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Over_nested_associate_collection() => base.Over_nested_associate_collection();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Over_different_collection_properties() => base.Over_different_collection_properties();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Over_associate_collections() => base.Over_associate_collections();
 }

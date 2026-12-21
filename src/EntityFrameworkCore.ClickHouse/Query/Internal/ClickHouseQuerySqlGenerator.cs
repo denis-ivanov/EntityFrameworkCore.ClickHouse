@@ -1477,7 +1477,7 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
                     Alias: not null,
                     Tables: [SelectExpression
                     {
-                        Tables: [TableExpression table],
+                        Tables: [TableExpression table, ..],
                         IsDistinct: true,
                         Predicate: SqlBinaryExpression
                         {

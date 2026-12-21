@@ -307,14 +307,14 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         var elementType = sqlExpression.Type.GetElementType();
         if (sqlExpression is ColumnExpression
             {
-                IsNullable: false,
                 TypeMapping:
                 {
                     StoreType: "String",
                     Converter: CollectionToJsonStringConverter<int>,
                     ElementTypeMapping: RelationalTypeMapping { Converter: null } jsonColumnElementMapping
                 }
-            }
+            } column
+            && (!column.IsNullable || (_translatingDirectCount && !_translatingDistinctCount && property is { IsNullable: false }))
             && property?.GetElementType() is { ClrType: var propertyElementType, IsNullable: false }
             && propertyElementType == typeof(int)
             && RelationalDependencies.TypeMappingSource.FindMapping(typeof(int[])) is ClickHouseArrayTypeMapping columnArrayMapping
@@ -323,8 +323,12 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         {
             var sql = RelationalDependencies.SqlExpressionFactory;
             elementType = propertyElementType;
+            // A non-nullable column may still be NULL after a LEFT JOIN with join_use_nulls.
+            var jsonText = sql.Function(
+                "ifNull", [sqlExpression, sql.Constant("[]")],
+                nullable: false, [false, false], typeof(string), RelationalDependencies.TypeMappingSource.FindMapping(typeof(string)));
             sqlExpression = sql.Function(
-                "JSONExtract", [sqlExpression, sql.Constant(columnArrayMapping.StoreType)],
+                "JSONExtract", [jsonText, sql.Constant(columnArrayMapping.StoreType)],
                 nullable: false, [false, false], typeof(int[]), columnArrayMapping);
         }
 
@@ -471,7 +475,23 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         {
             var sql = RelationalDependencies.SqlExpressionFactory;
             SqlExpression length;
-            if (array is JsonScalarExpression json)
+            if (array is SqlFunctionExpression
+                {
+                    Name: "JSONExtract",
+                    Arguments:
+                    [
+                        SqlFunctionExpression
+                        {
+                            Name: "ifNull",
+                            Arguments: [ColumnExpression arrayColumn, SqlConstantExpression { Value: "[]" }]
+                        },
+                        SqlConstantExpression
+                    ]
+                })
+            {
+                length = sql.Function("JSONLength", [arrayColumn], nullable: true, [true], typeof(int));
+            }
+            else if (array is JsonScalarExpression json)
             {
                 var jsonColumn = json.Json;
                 if (string.Equals(jsonColumn.TypeMapping?.StoreType, "Json", StringComparison.OrdinalIgnoreCase))

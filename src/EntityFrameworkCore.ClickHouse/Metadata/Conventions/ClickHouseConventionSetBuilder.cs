@@ -23,6 +23,8 @@ public class ClickHouseConventionSetBuilder : RelationalConventionSetBuilder
         conventionSet.ForeignKeyAnnotationChangedConventions.Clear();
         conventionSet.ForeignKeyDependentRequirednessChangedConventions.Clear();
         conventionSet.ForeignKeyOwnershipChangedConventions.Clear();
+        // Owned navigations must remain eagerly loaded even when FK conventions are disabled.
+        conventionSet.ForeignKeyOwnershipChangedConventions.Add(new NavigationEagerLoadingConvention(Dependencies));
         conventionSet.ForeignKeyPrincipalEndChangedConventions.Clear();
         conventionSet.ForeignKeyPropertiesChangedConventions.Clear();
         conventionSet.ForeignKeyRemovedConventions.Clear();
