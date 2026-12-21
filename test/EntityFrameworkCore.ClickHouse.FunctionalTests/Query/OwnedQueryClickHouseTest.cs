@@ -1,13 +1,8 @@
-﻿#if NET11_0_OR_GREATER
 using ClickHouse.EntityFrameworkCore.Extensions;
-#endif
 using ClickHouse.EntityFrameworkCore.Diagnostics;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-#if NET11_0_OR_GREATER
-using Microsoft.EntityFrameworkCore;
-#endif
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Threading.Tasks;
@@ -310,18 +305,11 @@ public class OwnedQueryClickHouseTest : OwnedQueryRelationalTestBase<OwnedQueryC
     {
         protected override ITestStoreFactory TestStoreFactory
             => ClickHouseTestStoreFactory.Instance;
-#if NET10_0
         public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
-        {
-            return base.AddOptions(builder)
+            => base.AddOptions(builder
+                .UseClickHouse(static options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery))
                 .ConfigureWarnings(w => w
                     .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
-                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored)
-                    .Ignore(RelationalEventId.MultipleCollectionIncludeWarning));
-        }
-#else
-        public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
-            => base.AddOptions(builder.UseClickHouse(static options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)));
-#endif
+                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored)));
     }
 }
