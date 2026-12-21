@@ -4,6 +4,7 @@ using ClickHouse.EntityFrameworkCore.Extensions;
 using ClickHouse.EntityFrameworkCore.Diagnostics;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 #if NET11_0_OR_GREATER
 using Microsoft.EntityFrameworkCore;
 #endif
@@ -315,7 +316,8 @@ public class OwnedQueryClickHouseTest : OwnedQueryRelationalTestBase<OwnedQueryC
             return base.AddOptions(builder)
                 .ConfigureWarnings(w => w
                     .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
-                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored)
+                    .Ignore(RelationalEventId.MultipleCollectionIncludeWarning));
         }
 #else
         public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
