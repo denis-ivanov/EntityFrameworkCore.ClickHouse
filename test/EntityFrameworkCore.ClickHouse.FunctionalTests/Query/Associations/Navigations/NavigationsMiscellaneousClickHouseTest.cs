@@ -1,6 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore.Query.Associations.Navigations;
-using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query.Associations.Navigations;
 
@@ -10,16 +8,4 @@ public class NavigationsMiscellaneousClickHouseTest : NavigationsMiscellaneousRe
         : base(fixture, testOutputHelper)
     {
     }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task FromSql_on_root() => base.FromSql_on_root();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Where_on_optional_associate_scalar_property() => base.Where_on_optional_associate_scalar_property();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Where_on_associate_scalar_property() => base.Where_on_associate_scalar_property();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Where_on_nested_associate_scalar_property() => base.Where_on_nested_associate_scalar_property();
 }

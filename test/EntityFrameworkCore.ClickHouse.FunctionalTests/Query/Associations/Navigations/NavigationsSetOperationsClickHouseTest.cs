@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Query.Associations.Navigations;
+﻿using ClickHouse.Driver;
+using Microsoft.EntityFrameworkCore.Query.Associations.Navigations;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query.Associations.Navigations;
 
@@ -12,18 +12,10 @@ public class NavigationsSetOperationsClickHouseTest : NavigationsSetOperationsRe
     {
     }
 
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Over_associate_collection_projected(QueryTrackingBehavior queryTrackingBehavior) => base.Over_associate_collection_projected(queryTrackingBehavior);
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Over_associate_collections() => base.Over_associate_collections();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Over_different_collection_properties() => base.Over_different_collection_properties();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Over_nested_associate_collection() => base.Over_nested_associate_collection();
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Over_assocate_collection_Select_nested_with_aggregates_projected(QueryTrackingBehavior queryTrackingBehavior) => base.Over_assocate_collection_Select_nested_with_aggregates_projected(queryTrackingBehavior);
+    [Theory]
+    public override async Task Over_assocate_collection_Select_nested_with_aggregates_projected(QueryTrackingBehavior queryTrackingBehavior)
+    {
+        var exception = await Assert.ThrowsAsync<ClickHouseServerException>(() => base.Over_assocate_collection_Select_nested_with_aggregates_projected(queryTrackingBehavior));
+        Assert.Contains(ClickHouseErrorCodes.NotImplemented, exception.Message);
+    }
 }

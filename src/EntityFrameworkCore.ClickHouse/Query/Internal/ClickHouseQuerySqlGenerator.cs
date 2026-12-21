@@ -1278,6 +1278,21 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
 
     protected override Expression VisitOuterApply(OuterApplyExpression outerApplyExpression)
     {
+        if (_selectScopes.TryPeek(out var projectedScope)
+            && GetCorrelatedDistinctProjectionJoin(projectedScope, outerApplyExpression) is { } distinctJoin)
+        {
+            _hasOuterJoin = true;
+            Sql.Append("LEFT JOIN ");
+            Visit(distinctJoin.Select);
+            Sql.Append(" ON ");
+            Visit(distinctJoin.OuterKey);
+            Sql.Append(" = ");
+            DelimitIdentifier(distinctJoin.Select.Alias!);
+            Sql.Append(".");
+            DelimitIdentifier(distinctJoin.ProjectedKey);
+            return outerApplyExpression;
+        }
+
         if (_selectScopes.TryPeek(out var unionScope)
             && GetSingletonUnionArrayJoin(unionScope) is { } unionJoin
             && ReferenceEquals(outerApplyExpression.Table, unionJoin.Union))
@@ -1296,6 +1311,67 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             Sql.Append("))) AS ");
             DelimitIdentifier("__array_join_" + unionJoin.Union.Alias);
             return outerApplyExpression;
+        }
+
+        static (SelectExpression Select, ColumnExpression OuterKey, string ProjectedKey)?
+            GetCorrelatedDistinctProjectionJoin(SelectExpression scope, OuterApplyExpression apply)
+        {
+            if (apply.Table is not SelectExpression
+                {
+                    Alias: not null,
+                    Tables: [SelectExpression
+                    {
+                        Tables: [TableExpression table],
+                        IsDistinct: true,
+                        Predicate: SqlBinaryExpression
+                        {
+                            OperatorType: ExpressionType.Equal,
+                            Left: ColumnExpression left,
+                            Right: ColumnExpression right
+                        },
+                        GroupBy: [],
+                        Having: null,
+                        Limit: null,
+                        Offset: null
+                    } inner, ..],
+                    Predicate: null,
+                    GroupBy: [],
+                    Having: null,
+                    IsDistinct: false,
+                    Limit: null,
+                    Offset: null
+                } projected)
+            {
+                return null;
+            }
+
+            var (innerKey, outerKey) = left.TableAlias == table.Alias && right.TableAlias != table.Alias
+                ? (left, right)
+                : right.TableAlias == table.Alias && left.TableAlias != table.Alias
+                    ? (right, left)
+                    : (null, null);
+            if (innerKey is null || outerKey is null
+                || !scope.Tables.TakeWhile(t => !ReferenceEquals(t, apply))
+                    .Any(t => (t is JoinExpressionBase join ? join.Table : t).Alias == outerKey.TableAlias)
+                || inner.Projection.FirstOrDefault(p => p.Expression is ColumnExpression column
+                    && column.TableAlias == table.Alias && column.Name == innerKey.Name) is not { Alias: var innerKeyAlias }
+                || projected.Projection.FirstOrDefault(p => p.Expression is ColumnExpression column
+                    && column.TableAlias == inner.Alias && column.Name == innerKeyAlias) is not { Alias: var projectedKeyAlias }
+                || string.IsNullOrEmpty(innerKeyAlias)
+                || string.IsNullOrEmpty(projectedKeyAlias))
+            {
+                return null;
+            }
+
+            var uncorrelatedInner = inner.Update(
+                inner.Tables, null, inner.GroupBy, inner.Having, inner.Projection, inner.Orderings, inner.Offset, inner.Limit);
+            var tables = projected.Tables.ToArray();
+            tables[0] = uncorrelatedInner;
+            var uncorrelated = projected.Update(
+                tables, projected.Predicate, projected.GroupBy, projected.Having, projected.Projection,
+                projected.Orderings, projected.Offset, projected.Limit);
+
+            return TableReferenceVisitor.IsCorrelated(uncorrelated) ? null : (uncorrelated, outerKey, projectedKeyAlias);
         }
 
         if (_selectScopes.TryPeek(out var scope)
