@@ -1,7 +1,9 @@
 ﻿#if NET11_0_OR_GREATER
 using ClickHouse.EntityFrameworkCore.Extensions;
 #endif
+using ClickHouse.EntityFrameworkCore.Diagnostics;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+using Microsoft.EntityFrameworkCore;
 #if NET11_0_OR_GREATER
 using Microsoft.EntityFrameworkCore;
 #endif
@@ -307,8 +309,15 @@ public class OwnedQueryClickHouseTest : OwnedQueryRelationalTestBase<OwnedQueryC
     {
         protected override ITestStoreFactory TestStoreFactory
             => ClickHouseTestStoreFactory.Instance;
-#if NET11_0_OR_GREATER
-
+#if NET10_0
+        public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+        {
+            return base.AddOptions(builder)
+                .ConfigureWarnings(w => w
+                    .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+        }
+#else
         public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
             => base.AddOptions(builder.UseClickHouse(static options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)));
 #endif

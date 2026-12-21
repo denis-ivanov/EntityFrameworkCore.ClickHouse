@@ -1,4 +1,5 @@
 ﻿using ClickHouse.EntityFrameworkCore;
+using ClickHouse.EntityFrameworkCore.Diagnostics;
 using ClickHouse.EntityFrameworkCore.Extensions;
 using ClickHouse.EntityFrameworkCore.Metadata;
 using ClickHouse.EntityFrameworkCore.Scaffolding.Internal;
@@ -135,27 +136,11 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Rename_index();
     }
 
-    [Fact]
-    public override async Task Add_foreign_key()
-    {
-#if NET11_0_OR_GREATER
-        await Assert.ThrowsAsync<InvalidOperationException>(() => base.Add_foreign_key());
-#else   
-        var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_foreign_key());
-        Assert.Equal(ClickHouseExceptions.DoesNotSupportForeignKeys, exception.Message);
-#endif
-    }
+    [Fact(Skip = ClickHouseSkipReasons.ForeignKeysNotSupported)]
+    public override Task Add_foreign_key() => base.Add_foreign_key();
 
-    [Fact]
-    public override async Task Add_foreign_key_with_name()
-    {
-#if NET11_0_OR_GREATER        
-        await Assert.ThrowsAsync<InvalidOperationException>(() => base.Add_foreign_key_with_name());
-#else   
-        var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Add_foreign_key_with_name());
-        Assert.Equal(ClickHouseExceptions.DoesNotSupportForeignKeys, exception.Message);
-#endif
-    }
+    [Fact(Skip = ClickHouseSkipReasons.ForeignKeysNotSupported)]
+    public override Task Add_foreign_key_with_name() => base.Add_foreign_key_with_name();
 
     [Fact]
     public override async Task Create_schema()
@@ -1449,16 +1434,8 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
         return base.Drop_column_primary_key();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Drop_foreign_key()
-    {
-#if NET11_0_OR_GREATER        
-        await Assert.ThrowsAsync<InvalidOperationException>(() => base.Drop_foreign_key());
-#else
-        var exception = await Assert.ThrowsAsync<NotSupportedException>(() => base.Drop_foreign_key());
-        Assert.Equal(ClickHouseExceptions.DoesNotSupportForeignKeys, exception.Message);
-#endif
-    }
+    [Fact(Skip = ClickHouseSkipReasons.ForeignKeysNotSupported)]
+    public override Task Drop_foreign_key() => base.Drop_foreign_key();
 
     [Fact]
     public override async Task Move_sequence()
@@ -2879,6 +2856,14 @@ public class MigrationsClickHouseTest : MigrationsTestBase<MigrationsClickHouseT
 
         public override RelationalTestHelpers TestHelpers
             => ClickHouseTestHelpers.Instance;
+
+        public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+        {
+            return base.AddOptions(builder)
+                .ConfigureWarnings(w => w
+                    .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+        }
 
         protected override IServiceCollection AddServices(IServiceCollection serviceCollection)
             => base.AddServices(serviceCollection)

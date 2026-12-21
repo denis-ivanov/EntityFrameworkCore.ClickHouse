@@ -1,4 +1,5 @@
-﻿using ClickHouse.EntityFrameworkCore.Extensions;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using ClickHouse.EntityFrameworkCore.Extensions;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
@@ -419,6 +420,9 @@ public class TPTRelationshipsQueryClickHouseTest : TPTRelationshipsQueryTestBase
             => ClickHouseTestStoreFactory.Instance;
 
         public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
-            => base.AddOptions(builder.UseClickHouse(static options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)));
+            => base.AddOptions(builder.UseClickHouse(static options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)))
+                .ConfigureWarnings(w => w
+                    .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
     }
 }

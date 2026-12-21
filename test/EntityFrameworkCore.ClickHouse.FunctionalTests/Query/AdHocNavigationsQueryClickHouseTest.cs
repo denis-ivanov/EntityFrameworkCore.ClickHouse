@@ -1,9 +1,9 @@
-﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -12,10 +12,17 @@ public class AdHocNavigationsQueryClickHouseTest : AdHocNavigationsQueryRelation
     public AdHocNavigationsQueryClickHouseTest(NonSharedFixture fixture) : base(fixture)
     {
     }
-    
+
 #if NET10_0
     protected override ITestStoreFactory TestStoreFactory
         => ClickHouseTestStoreFactory.Instance;
+
+    protected override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        return base.AddOptions(builder).ConfigureWarnings(w => w
+            .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+            .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+    }
 #else
     protected override ITestStoreFactory NonSharedTestStoreFactory
         => ClickHouseTestStoreFactory.WithClientKeys;

@@ -19,7 +19,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Scaffolding;
 

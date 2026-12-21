@@ -1,4 +1,5 @@
-﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Query;
@@ -11,6 +12,14 @@ public class NorthwindQueryClickHouseFixture<TModelCustomizer> : NorthwindQueryR
     where TModelCustomizer : ITestModelCustomizer, new()
 {
     protected override ITestStoreFactory TestStoreFactory => ClickHouseNorthwindTestStoreFactory.Instance;
+
+    public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        return base.AddOptions(builder)
+            .ConfigureWarnings(w => w
+                .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder, DbContext context)
     {

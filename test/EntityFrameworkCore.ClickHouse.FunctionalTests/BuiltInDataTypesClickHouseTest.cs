@@ -1,3 +1,4 @@
+using ClickHouse.EntityFrameworkCore.Diagnostics;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -1016,7 +1017,10 @@ public partial class BuiltInDataTypesClickHouseTest : BuiltInDataTypesTestBase<B
 
         public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
         {
-            return base.AddOptions(builder).LogTo(s => Trace.WriteLine(s));
+            return base.AddOptions(builder)
+                .ConfigureWarnings(w => w
+                    .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
         }
     }
 }
