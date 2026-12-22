@@ -159,6 +159,16 @@ In this example, each row can hold an `int`, a `string`, an `int[]`, or `null`. 
 
 Use `object.Equals(row.Value, "42")` in a LINQ filter to match the string `"42"` separately from the integer `42`.
 
+## Mapping IP addresses
+
+`System.Net.IPAddress` defaults to ClickHouse `IPv6`. Configure IPv4 properties explicitly:
+
+```csharp
+modelBuilder.Entity<Data>().Property(row => row.Address).HasColumnType("IPv4");
+```
+
+Values must match the configured address family; IPv6 scope IDs are not supported.
+
 ## Querying dotted columns and tuple subcolumns
 
 For an existing ClickHouse table that exposes `ResourceAttributes.ServiceName` as a dotted column or a named `Tuple` subcolumn, configure the full name on the scalar member of the EF Core complex property.
