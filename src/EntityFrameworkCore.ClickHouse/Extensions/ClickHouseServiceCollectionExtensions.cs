@@ -20,19 +20,19 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.EntityFrameworkCore.Update;
 using Microsoft.Extensions.DependencyInjection;
-using System.Diagnostics.CodeAnalysis;
 
 namespace ClickHouse.EntityFrameworkCore.Extensions;
 
 public static class ClickHouseServiceCollectionExtensions
 {
-    public static IServiceCollection AddEntityFrameworkClickHouse([NotNull] this IServiceCollection serviceCollection)
+    public static IServiceCollection AddEntityFrameworkClickHouse(this IServiceCollection serviceCollection)
     {
         var builder = new EntityFrameworkRelationalServicesBuilder(serviceCollection)
             .TryAdd<LoggingDefinitions, ClickHouseLoggingDefinitions>()
             .TryAdd<IDatabaseProvider, DatabaseProvider<ClickHouseOptionsExtension>>()
             .TryAdd<IRelationalTypeMappingSource, ClickHouseTypeMappingSource>()
             .TryAdd<ISqlGenerationHelper, ClickHouseSqlGenerationHelper>()
+            .TryAdd<IRawSqlCommandBuilder, ClickHouseRawSqlCommandBuilder>()
             .TryAdd<IRelationalAnnotationProvider, ClickHouseAnnotationProvider>()
             .TryAdd<IMigrationsAnnotationProvider, ClickHouseMigrationsAnnotationProvider>()
             .TryAdd<IModelValidator, ClickHouseModelValidator>()
@@ -58,8 +58,7 @@ public static class ClickHouseServiceCollectionExtensions
             .TryAdd<ISqlExpressionFactory, ClickHouseSqlExpressionFactory>()
             .TryAdd<IRelationalParameterBasedSqlProcessorFactory, ClickHouseParameterBasedSqlProcessorFactory>()
             .TryAdd<IValueConverterSelector, ClickHouseValueConverterSelector>()
-            .TryAddProviderSpecificServices(
-                b => b.TryAddScoped<IClickHouseRelationalConnection, ClickHouseRelationalConnection>());
+            .TryAddProviderSpecificServices(b => b.TryAddScoped<IClickHouseRelationalConnection, ClickHouseRelationalConnection>());
 
         builder.TryAddCoreServices();
 
