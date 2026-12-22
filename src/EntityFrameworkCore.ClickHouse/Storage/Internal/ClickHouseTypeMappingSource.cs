@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Storage.Json;
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 
@@ -30,6 +31,8 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
     private static readonly RelationalTypeMapping Float64TypeMapping = new ClickHouseFloat64TypeMapping();
     private static readonly RelationalTypeMapping Float32TypeMapping = new ClickHouseFloat32TypeMapping();
     private static readonly RelationalTypeMapping UuidTypeMapping = new ClickHouseUuidTypeMapping();
+    private static readonly RelationalTypeMapping IPv4TypeMapping = new ClickHouseIPv4TypeMapping();
+    private static readonly RelationalTypeMapping IPv6TypeMapping = new ClickHouseIPv6TypeMapping();
     private static readonly RelationalTypeMapping JsonTypeMapping = new ClickHouseJsonTypeMapping();
     private static readonly RelationalTypeMapping StructuralJsonMapping = new ClickHouseJsonTypeMapping(typeof(JsonTypePlaceholder));
     private static readonly RelationalTypeMapping s_structuralJsonTextMapping = new ClickHouseJsonTypeMapping(typeof(JsonTypePlaceholder), "String");
@@ -54,6 +57,7 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
         { typeof(double), Float64TypeMapping },
         { typeof(float), Float32TypeMapping },
         { typeof(Guid), UuidTypeMapping },
+        { typeof(IPAddress), IPv6TypeMapping },
         { typeof(JsonElement), JsonTypeMapping }
     };
 
@@ -133,6 +137,8 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
         ["bool"] = BoolTypeMapping,
 
         ["UUID"] = UuidTypeMapping,
+        ["IPv4"] = IPv4TypeMapping,
+        ["IPv6"] = IPv6TypeMapping,
 
         ["Date"] = DateTypeMapping,
         ["Date32"] = DateTypeMapping,
@@ -153,6 +159,27 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
 
     protected override RelationalTypeMapping? FindMapping(in RelationalTypeMappingInfo mappingInfo)
     {
+        if (mappingInfo.StoreTypeName is { } ipStoreType)
+        {
+            var nullable = ipStoreType.StartsWith("Nullable(", StringComparison.OrdinalIgnoreCase)
+                && ipStoreType.EndsWith(')');
+            var underlyingType = nullable ? ipStoreType[9..^1].Trim() : ipStoreType;
+            if (string.Equals(underlyingType, "IPv4", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(underlyingType, "IPv6", StringComparison.OrdinalIgnoreCase))
+            {
+                return mappingInfo.ClrType is null || mappingInfo.ClrType == typeof(IPAddress)
+                    ? string.Equals(underlyingType, "IPv4", StringComparison.OrdinalIgnoreCase)
+                        ? IPv4TypeMapping
+                        : IPv6TypeMapping
+                    : null;
+            }
+
+            if (mappingInfo.ClrType == typeof(IPAddress))
+            {
+                return null;
+            }
+        }
+
         if (mappingInfo.StoreTypeName is string storeType && storeType.IsVariant())
         {
             return mappingInfo.ClrType == null || mappingInfo.ClrType == typeof(object)
