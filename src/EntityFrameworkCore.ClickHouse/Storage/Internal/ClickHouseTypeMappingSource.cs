@@ -334,7 +334,7 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
 
     private RelationalTypeMapping? FindArrayMapping(in RelationalTypeMappingInfo mappingInfo)
     {
-        if (mappingInfo.StoreTypeName is string storeType
+        if (mappingInfo.StoreTypeName is { } storeType
             && storeType.StartsWith("Array(", StringComparison.OrdinalIgnoreCase)
             && storeType.EndsWith(')'))
         {
@@ -429,7 +429,7 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
 
             for (var i = 0; i < genericArguments.Length; i++)
             {
-                if (FindMapping(new RelationalTypeMappingInfo(genericArguments[i])) is not RelationalTypeMapping elementMapping)
+                if (FindMapping(new RelationalTypeMappingInfo(genericArguments[i])) is not { } elementMapping)
                 {
                     return null;
                 }

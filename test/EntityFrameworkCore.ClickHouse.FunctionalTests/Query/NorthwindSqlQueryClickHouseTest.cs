@@ -2,8 +2,6 @@
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Data.Common;
-using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -16,14 +14,19 @@ public class NorthwindSqlQueryClickHouseTest : NorthwindSqlQueryTestBase<Northwi
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
     }
 
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQuery_over_int_with_parameter(bool async)
-    {
-        await base.SqlQuery_over_int_with_parameter(async);
-    }
-
     protected override DbParameter CreateDbParameter(string name, object value)
     {
-        return new ClickHouseDbParameter { ParameterName = name, Value = value };
+        var parameter = new ClickHouseDbParameter
+        {
+            ParameterName = name,
+            Value = value
+        };
+
+        if (value is int)
+        {
+            parameter.ClickHouseType = "Int32";
+        }
+        
+        return parameter;
     }
 }
