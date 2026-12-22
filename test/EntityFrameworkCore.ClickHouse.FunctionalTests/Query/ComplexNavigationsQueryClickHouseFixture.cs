@@ -1,7 +1,8 @@
-﻿#if NET11_0_OR_GREATER
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
 using ClickHouse.EntityFrameworkCore.Extensions;
-#endif
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 #if NET11_0_OR_GREATER
 using Microsoft.EntityFrameworkCore;
 #endif
@@ -15,19 +16,26 @@ public class ComplexNavigationsQueryClickHouseFixture : ComplexNavigationsQueryR
 #if NET11_0_OR_GREATER
     protected override ITestStoreFactory TestStoreFactory
         => ClickHouseTestStoreFactory.WithSynchronousMutations;
+#else
+    protected override ITestStoreFactory TestStoreFactory
+        => ClickHouseTestStoreFactory.Instance;
+#endif
 
     protected override void OnModelCreating(ModelBuilder modelBuilder, DbContext context)
     {
         base.OnModelCreating(modelBuilder, context);
 
-        // EF Core seeds the navigation data in multiple steps, including updates.
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             entityType.SetMergeTreeTableEngine().SetOrderBy(["tuple()"]);
         }
     }
-#else
-    protected override ITestStoreFactory TestStoreFactory
-        => ClickHouseTestStoreFactory.Instance;
-#endif
+
+    public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        return base.AddOptions(builder).ConfigureWarnings(w => w
+            .Ignore(RelationalEventId.MultipleCollectionIncludeWarning)
+            .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+            .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+    }
 }
