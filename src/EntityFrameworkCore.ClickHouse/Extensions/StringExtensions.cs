@@ -9,7 +9,9 @@ internal static class StringExtensions
 
     internal static string? GetNullableType(this string? type)
     {
-        return type.IsJson() || type.IsVariant() || type?.StartsWith("Array(", StringComparison.OrdinalIgnoreCase) == true
+        return type.IsJson() || type.IsVariant()
+            || type?.StartsWith("Array(", StringComparison.OrdinalIgnoreCase) == true
+            || type?.StartsWith("Map(", StringComparison.OrdinalIgnoreCase) == true
             ? type
             : $"Nullable({type})";
     }
