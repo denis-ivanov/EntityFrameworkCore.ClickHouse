@@ -176,6 +176,7 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
         RelationalTypeMapping? mapping = FindExistingMapping(mappingInfo)
             ?? FindFixedStringTypeMapping(mappingInfo)
             ?? FindTupleArrayMapping(mappingInfo)
+            ?? FindMapMapping(mappingInfo)
             ?? FindArrayMapping(mappingInfo)
             ?? FindTupleMapping(mappingInfo)
             ?? FindDecimalMapping(mappingInfo)
@@ -380,6 +381,84 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
             : $"Nullable({clrElementMapping.StoreType})";
 
         return CreateArrayMapping(mappingInfo, $"Array({clrElementStoreType})", clrElementMapping, arrayType);
+    }
+
+    private RelationalTypeMapping? FindMapMapping(in RelationalTypeMappingInfo mappingInfo)
+    {
+        var clrType = mappingInfo.ClrType;
+        if (clrType is not null
+            && (!clrType.IsGenericType || clrType.GetGenericTypeDefinition() != typeof(Dictionary<,>)))
+        {
+            return null;
+        }
+
+        var storeType = mappingInfo.StoreTypeName;
+        if (storeType is not null && !storeType.StartsWith("Map(", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        RelationalTypeMapping? keyMapping;
+        RelationalTypeMapping? valueMapping;
+        Type? keyType;
+        Type? valueType;
+        if (storeType is not null)
+        {
+            var node = Parser.Parse(storeType);
+            if (node is not { ChildNodes: [var keyNode, var valueNode] })
+            {
+                return null;
+            }
+
+            var keyStoreType = keyNode.ToString();
+            var valueStoreType = valueNode.ToString();
+            var nullableValue = valueNode.Value.Equals("Nullable", StringComparison.OrdinalIgnoreCase)
+                && valueNode.ChildNodes.Count == 1;
+            keyMapping = FindMapping(keyStoreType);
+            valueMapping = FindMapping(nullableValue ? valueNode.ChildNodes[0].ToString() : valueStoreType);
+            if (keyMapping is null || valueMapping is null)
+            {
+                return null;
+            }
+
+            keyType = keyMapping.ClrType;
+            valueType = nullableValue && valueMapping.ClrType.IsValueType
+                ? typeof(Nullable<>).MakeGenericType(valueMapping.ClrType)
+                : valueMapping.ClrType;
+            if (clrType is not null
+                && (clrType.GenericTypeArguments[0] != keyType || clrType.GenericTypeArguments[1] != valueType))
+            {
+                return null;
+            }
+        }
+        else
+        {
+            if (clrType is null)
+            {
+                return null;
+            }
+
+            keyType = clrType.GenericTypeArguments[0];
+            valueType = clrType.GenericTypeArguments[1];
+            if (Nullable.GetUnderlyingType(keyType) is not null)
+            {
+                return null;
+            }
+
+            var underlyingValueType = Nullable.GetUnderlyingType(valueType);
+            keyMapping = FindMapping(keyType);
+            valueMapping = FindMapping(underlyingValueType ?? valueType);
+            if (keyMapping is null || valueMapping is null)
+            {
+                return null;
+            }
+
+            var valueStoreType = underlyingValueType is null ? valueMapping.StoreType : $"Nullable({valueMapping.StoreType})";
+            storeType = $"Map({keyMapping.StoreType}, {valueStoreType})";
+        }
+
+        clrType ??= typeof(Dictionary<,>).MakeGenericType(keyType, valueType);
+        return new ClickHouseMapTypeMapping(storeType, clrType, keyMapping, valueMapping);
     }
 
     private RelationalTypeMapping CreateArrayMapping(

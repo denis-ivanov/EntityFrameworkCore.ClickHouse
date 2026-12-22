@@ -9,6 +9,7 @@ public sealed class ClickHouseMemberTranslatorProvider : RelationalMemberTransla
         : base(dependencies)
     {
         AddTranslators([
+            new ClickHouseMapMemberTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseStringTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseArrayTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseMathTranslator(dependencies.SqlExpressionFactory, typeMappingSource),

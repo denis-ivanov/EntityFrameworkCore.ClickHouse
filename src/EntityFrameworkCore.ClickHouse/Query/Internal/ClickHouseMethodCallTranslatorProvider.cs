@@ -8,6 +8,7 @@ public sealed class ClickHouseMethodCallTranslatorProvider : RelationalMethodCal
         : base(dependencies)
     {
         AddTranslators([
+            new ClickHouseMapMethodTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseArrayTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseGuidTranslator(dependencies.SqlExpressionFactory),
             new ClickHouseStringTranslator(dependencies.SqlExpressionFactory),
