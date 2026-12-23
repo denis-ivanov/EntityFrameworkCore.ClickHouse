@@ -11,6 +11,7 @@ namespace ClickHouse.EntityFrameworkCore.Query.Internal;
 public class ClickHouseGuidTranslator : IMethodCallTranslator
 {
     private static readonly MethodInfo New = typeof(Guid).GetRuntimeMethod(nameof(Guid.NewGuid), Type.EmptyTypes)!;
+    private static readonly MethodInfo CreateVersion7 = typeof(Guid).GetRuntimeMethod(nameof(Guid.CreateVersion7), Type.EmptyTypes)!;
     private static readonly MethodInfo Parse = typeof(Guid).GetRuntimeMethod(nameof(Guid.Parse), [typeof(string)])!;
 
     private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
@@ -34,6 +35,11 @@ public class ClickHouseGuidTranslator : IMethodCallTranslator
         if (method.Equals(Parse))
         {
             return _sqlExpressionFactory.ToUuid(arguments[0]);
+        }
+
+        if (method.Equals(CreateVersion7))
+        {
+            return _sqlExpressionFactory.GenerateUuidV7();
         }
 
         if (method.DeclaringType == typeof(ClickHouseUuidDbFunctionsExtensions))
