@@ -998,10 +998,23 @@ public class ClickHouseSqlExpressionFactory : SqlExpressionFactory
 
     public SqlExpression GenerateUuidV4()
     {
-        return NiladicFunction(
+        return Function(
             name: "generateUUIDv4",
             nullable: false,
             returnType: typeof(Guid),
+            arguments: [],
+            argumentsPropagateNullability: [],
+            typeMapping: Dependencies.TypeMappingSource.FindMapping(typeof(Guid)));
+    }
+
+    public SqlExpression GenerateUuidV7()
+    {
+        return Function(
+            name: "generateUUIDv7",
+            nullable: false,
+            returnType: typeof(Guid),
+            arguments: [],
+            argumentsPropagateNullability: [],
             typeMapping: Dependencies.TypeMappingSource.FindMapping(typeof(Guid)));
     }
 
