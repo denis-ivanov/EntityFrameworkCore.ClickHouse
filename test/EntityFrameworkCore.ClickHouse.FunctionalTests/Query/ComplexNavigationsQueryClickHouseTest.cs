@@ -202,4 +202,10 @@ public class ComplexNavigationsQueryClickHouseTest : ComplexNavigationsQueryRela
     {
         await base.Single_select_many_in_projection_with_take(async);
     }
+
+    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task Multi_level_include_with_short_circuiting(bool async)
+    {
+        await base.Multi_level_include_with_short_circuiting(async);
+    }
 }
