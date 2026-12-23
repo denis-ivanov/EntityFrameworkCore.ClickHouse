@@ -1,4 +1,6 @@
-﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 
@@ -33,5 +35,13 @@ public class QueryFilterFuncletizationClickHouseTest : QueryFilterFuncletization
     {
         protected override ITestStoreFactory TestStoreFactory
             => ClickHouseTestStoreFactory.Instance;
+
+        public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+        {
+            return base.AddOptions(builder)
+                .ConfigureWarnings(w => w
+                    .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                    .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+        }
     }
 }
