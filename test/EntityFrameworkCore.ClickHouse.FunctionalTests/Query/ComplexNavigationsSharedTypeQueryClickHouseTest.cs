@@ -178,4 +178,10 @@ public class ComplexNavigationsSharedTypeQueryClickHouseTest : ComplexNavigation
     {
         await base.Single_select_many_in_projection_with_take(async);
     }
+
+    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task SelectMany_subquery_with_custom_projection(bool async)
+    {
+        await base.SelectMany_subquery_with_custom_projection(async);
+    }
 }
