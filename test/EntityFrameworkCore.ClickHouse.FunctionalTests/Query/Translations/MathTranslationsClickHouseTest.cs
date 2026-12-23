@@ -19,7 +19,7 @@ public class MathTranslationsClickHouseTest : MathTranslationsTestBase<BasicType
     }
     
 #if NET10_0
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    [Fact]
     public override async Task Abs_decimal()
     {
         await base.Abs_decimal();
