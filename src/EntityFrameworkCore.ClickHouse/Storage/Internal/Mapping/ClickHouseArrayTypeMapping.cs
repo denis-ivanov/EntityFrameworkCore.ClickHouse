@@ -3,8 +3,10 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using Microsoft.EntityFrameworkCore.Storage;
 using System;
+using System.Collections;
 using System.Data.Common;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
@@ -46,6 +48,11 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
 
     protected override string GenerateNonNullSqlLiteral(object value)
     {
+        if (TryGetEmptyFunction(value, out var functionName))
+        {
+            return functionName + "()";
+        }
+
         var arr = (Array)value;
 
         if (arr.Rank != 1)
@@ -76,6 +83,105 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
             ? Expression.Call(typeof(Enumerable), nameof(Enumerable.ToArray), [typeof(ITuple)], expression)
             : base.CustomizeDataReaderExpression(expression);
 
+    public bool TryGetEmptyFunction(object? value, [NotNullWhen(true)] out string functionName)
+    {
+        if (!IsNullOrEmpty(value))
+        {
+            functionName = null!;
+            return false;
+        }
+
+        if (ElementTypeMapping is ClickHouseDateTypeMapping { StoreType: "Date" })
+        {
+            functionName = "emptyArrayDate";
+            return true;
+        }
+
+        if (ElementTypeMapping is ClickHouseDateTimeTypeMapping { StoreType: "DateTime" })
+        {
+            functionName = "emptyArrayDateTime";
+            return true;
+        }
+
+        if (ElementTypeMapping is ClickHouseFloat32TypeMapping)
+        {
+            functionName = "emptyArrayFloat32";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseFloat64TypeMapping)
+        {
+            functionName = "emptyArrayFloat64";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseInt8TypeMapping)
+        {
+            functionName = "emptyArrayInt8";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseInt16TypeMapping)
+        {
+            functionName = "emptyArrayInt16";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseInt32TypeMapping)
+        {
+            functionName = "emptyArrayInt32";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseInt64TypeMapping)
+        {
+            functionName = "emptyArrayInt64";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseByteTypeMapping)
+        {
+            functionName = "emptyArrayUInt8";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseUInt16TypeMapping)
+        {
+            functionName = "emptyArrayUInt16";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseUInt32TypeMapping)
+        {
+            functionName = "emptyArrayUInt32";
+            return true;
+        }
+        
+        if (ElementTypeMapping is ClickHouseUInt64TypeMapping)
+        {
+            functionName = "emptyArrayUInt64";
+            return true;
+        }
+
+        functionName = "empty";
+        return true;
+    }
+
+    private static bool IsNullOrEmpty(object? value)
+    {
+        if (value == null)
+        {
+            return true;
+        }
+
+        if (DBNull.Value == value)
+        {
+            return true;
+        }
+        
+        return value is ICollection collection && collection.Count == 0;
+    }
+    
     protected override void ConfigureParameter(DbParameter parameter)
     {
         if (ClrType == typeof(ITuple[])
