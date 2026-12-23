@@ -16,47 +16,66 @@ jobs:
       DOTNET_SYSTEM_CONSOLE_ALLOW_ANSI_COLOR_REDIRECTION: "1"
       TERM: xterm
 
-    services:
-      clickhouse:
-        image: 'clickhouse/clickhouse-server:head-alpine'
-        ports:
-          - 8123:8123
-        env:
-          CLICKHOUSE_DB: default
-          CLICKHOUSE_USER: default
-          CLICKHOUSE_PASSWORD: changeme
-          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
-
     steps:
-    - uses: actions/checkout@v7
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          10.0.x
-          11.0.x
-    - name: Restore dependencies
-      run: dotnet restore
-    - name: Build
-      run: dotnet build --no-restore
-    - name: Test .NET 10 with coverage
-      run: >-
-        dotnet test --no-build --framework net10.0 --verbosity normal
-        --results-directory "${{ runner.temp }}/coverage"
-        --collect "XPlat Code Coverage"
-        -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
-    - name: Test .NET 11 with coverage
-      run: >-
-        dotnet test --no-build --framework net11.0 --verbosity normal
-        --results-directory "${{ runner.temp }}/coverage"
-        --collect "XPlat Code Coverage"
-        -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v7
-      with:
-        token: ${{ secrets.CODECOV_TOKEN }}
-        directory: ${{ runner.temp }}/coverage
-        flags: unittests
-        name: codecov-umbrella
-        fail_ci_if_error: false
-        verbose: true
+      - uses: actions/checkout@v7
+
+      - name: Start ClickHouse with Keeper
+        run: |
+          docker run -d --name clickhouse-with-keeper \
+            -p 8123:8123 -p 9000:9000 \
+            -e CLICKHOUSE_USER=default \
+            -e CLICKHOUSE_PASSWORD=changeme \
+            -e CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1 \
+            --mount "type=bind,source=${GITHUB_WORKSPACE}/keeper.xml,target=/etc/clickhouse-server/config.d/keeper.xml,readonly" \
+            clickhouse/clickhouse-server:head-alpine
+
+      - name: Wait for ClickHouse and Keeper
+        run: |
+          for i in $(seq 1 60); do
+            if docker exec clickhouse-with-keeper clickhouse-client --password changeme \
+                 -q "SELECT count() FROM system.zookeeper WHERE path = '/'" >/dev/null 2>&1; then
+              echo "ClickHouse and Keeper are ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "ClickHouse did not become ready in time"
+          docker logs clickhouse-with-keeper
+          exit 1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Restore dependencies
+        run: dotnet restore
+      - name: Build
+        run: dotnet build --no-restore
+      - name: Test .NET 10 with coverage
+        run: >-
+          dotnet test --no-build --framework net10.0 --verbosity normal
+          --results-directory "${{ runner.temp }}/coverage"
+          --collect "XPlat Code Coverage"
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+      - name: Test .NET 11 with coverage
+        run: >-
+          dotnet test --no-build --framework net11.0 --verbosity normal
+          --results-directory "${{ runner.temp }}/coverage"
+          --collect "XPlat Code Coverage"
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+      - name: ClickHouse logs
+        if: failure()
+        run: docker logs clickhouse-with-keeper
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: ${{ runner.temp }}/coverage
+          flags: unittests
+          name: codecov-umbrella
+          fail_ci_if_error: false
+          verbose: true
