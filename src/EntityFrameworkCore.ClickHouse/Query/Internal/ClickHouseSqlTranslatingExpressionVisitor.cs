@@ -1,4 +1,5 @@
 ﻿using ClickHouse.EntityFrameworkCore.Query.Expressions.Internal;
+using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
@@ -34,6 +35,41 @@ public class ClickHouseSqlTranslatingExpressionVisitor : RelationalSqlTranslatin
 
     protected override Expression VisitMethodCall(MethodCallExpression methodCallExpression)
     {
+#if NET11_0_OR_GREATER
+        if (methodCallExpression.Method.DeclaringType == typeof(RelationalDbFunctionsExtensions)
+            && methodCallExpression.Method.Name == nameof(RelationalDbFunctionsExtensions.JsonPathExists)
+            && methodCallExpression.Arguments is [_, var json, var path])
+        {
+            var translatedPath = Translate(path);
+            var translatedJson = TranslateProjection(json) switch
+            {
+                SqlExpression scalar => scalar,
+                RelationalStructuralTypeShaperExpression
+                {
+                    ValueBufferExpression: JsonQueryExpression { JsonColumn: var column, Path: var jsonPath }
+                } when jsonPath.Count == 0 => column,
+                _ => null
+            };
+
+            if (translatedPath is not (SqlConstantExpression { Value: string } or SqlParameterExpression)
+                || translatedJson == null)
+            {
+                return QueryCompilationContext.NotTranslatedExpression;
+            }
+
+            // Native JSON discards null-valued paths, so it cannot distinguish null from a missing property.
+            if (translatedJson.TypeMapping is ClickHouseJsonTypeMapping { StoreType: not "String" })
+            {
+                return QueryCompilationContext.NotTranslatedExpression;
+            }
+
+            var sql = Dependencies.SqlExpressionFactory;
+            return sql.Equal(
+                sql.Function("JSON_EXISTS", [translatedJson, translatedPath],
+                    nullable: true, argumentsPropagateNullability: [false, false], typeof(int)),
+                sql.Constant(1));
+        }
+#endif
         return TryTranslateOwnedFilteredCollectionDistinctCount(methodCallExpression)
             ?? TryTranslateOwnedNestedMaxSum(methodCallExpression)
             ?? base.VisitMethodCall(methodCallExpression);

@@ -18,7 +18,7 @@ jobs:
 
     services:
       clickhouse:
-        image: 'clickhouse/clickhouse-server'
+        image: 'clickhouse/clickhouse-server:head-alpine'
         ports:
           - 8123:8123
         env:
