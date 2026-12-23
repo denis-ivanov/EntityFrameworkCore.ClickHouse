@@ -11,8 +11,8 @@ using System.Collections.Immutable;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
-
 using ClickHouse.EntityFrameworkCore.Storage.Internal;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace ClickHouse.EntityFrameworkCore.Scaffolding.Internal;
 
@@ -172,7 +172,14 @@ public class ClickHouseDatabaseModelFactory : DatabaseModelFactory
 
             if (defaultKind == "DEFAULT")
             {
-                column.DefaultValueSql = defaultExpression;
+                if (defaultExpression == $"generateSerialID('{tableName}')")
+                {
+                    column.ValueGenerated = ValueGenerated.OnAdd;
+                }
+                else
+                {
+                    column.DefaultValueSql = defaultExpression;
+                }
             }
             else if (!string.IsNullOrWhiteSpace(defaultExpression))
             {

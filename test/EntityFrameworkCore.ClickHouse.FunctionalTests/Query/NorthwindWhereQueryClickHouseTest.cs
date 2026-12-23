@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -14,181 +13,6 @@ public class NorthwindWhereQueryClickHouseTest : NorthwindWhereQueryRelationalTe
     {
         Fixture.TestSqlLoggerFactory.Clear();
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task ElementAt_over_custom_projection_compared_to_not_null(bool async)
-    {
-        return base.ElementAt_over_custom_projection_compared_to_not_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task ElementAtOrDefault_over_custom_projection_compared_to_null(bool async)
-    {
-        return base.ElementAtOrDefault_over_custom_projection_compared_to_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task First_over_custom_projection_compared_to_not_null(bool async)
-    {
-        return base.First_over_custom_projection_compared_to_not_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task First_over_custom_projection_compared_to_null(bool async)
-    {
-        return base.First_over_custom_projection_compared_to_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task FirstOrDefault_over_custom_projection_compared_to_not_null(bool async)
-    {
-        return base.FirstOrDefault_over_custom_projection_compared_to_not_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task FirstOrDefault_over_custom_projection_compared_to_null(bool async)
-    {
-        return base.FirstOrDefault_over_custom_projection_compared_to_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task FirstOrDefault_over_scalar_projection_compared_to_not_null(bool async)
-    {
-        return base.FirstOrDefault_over_scalar_projection_compared_to_not_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task FirstOrDefault_over_scalar_projection_compared_to_null(bool async)
-    {
-        return base.FirstOrDefault_over_scalar_projection_compared_to_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Last_over_custom_projection_compared_to_not_null(bool async)
-    {
-        return base.Last_over_custom_projection_compared_to_not_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Last_over_custom_projection_compared_to_null(bool async)
-    {
-        return base.Last_over_custom_projection_compared_to_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task LastOrDefault_over_custom_projection_compared_to_not_null(bool async)
-    {
-        return base.LastOrDefault_over_custom_projection_compared_to_not_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task LastOrDefault_over_custom_projection_compared_to_null(bool async)
-    {
-        return base.LastOrDefault_over_custom_projection_compared_to_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Single_over_custom_projection_compared_to_not_null(bool async)
-    {
-        return base.Single_over_custom_projection_compared_to_not_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Single_over_custom_projection_compared_to_null(bool async)
-    {
-        return base.Single_over_custom_projection_compared_to_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task SingleOrDefault_over_custom_projection_compared_to_not_null(bool async)
-    {
-        return base.SingleOrDefault_over_custom_projection_compared_to_not_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task SingleOrDefault_over_custom_projection_compared_to_null(bool async)
-    {
-        return base.SingleOrDefault_over_custom_projection_compared_to_null(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_as_queryable_expression(bool async)
-    {
-        return base.Where_as_queryable_expression(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_collection_navigation_AsEnumerable_Contains(bool async)
-    {
-        return base.Where_collection_navigation_AsEnumerable_Contains(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_collection_navigation_AsEnumerable_Count(bool async)
-    {
-        return base.Where_collection_navigation_AsEnumerable_Count(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_collection_navigation_ToArray_Contains(bool async)
-    {
-        return base.Where_collection_navigation_ToArray_Contains(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_collection_navigation_ToArray_Count(bool async)
-    {
-        return base.Where_collection_navigation_ToArray_Count(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_collection_navigation_ToArray_Length_member(bool async)
-    {
-        return base.Where_collection_navigation_ToArray_Length_member(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_collection_navigation_ToList_Contains(bool async)
-    {
-        return base.Where_collection_navigation_ToList_Contains(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_collection_navigation_ToList_Count(bool async)
-    {
-        return base.Where_collection_navigation_ToList_Count(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_collection_navigation_ToList_Count_member(bool async)
-    {
-        return base.Where_collection_navigation_ToList_Count_member(async);
     }
 
     public override async Task Where_compare_constructed_equal(bool async)
@@ -306,50 +130,10 @@ public class NorthwindWhereQueryClickHouseTest : NorthwindWhereQueryRelationalTe
         return base.Where_simple_closure_via_query_cache_nullable_type_reverse(async);
     }
 
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_subquery_closure_via_query_cache(bool async)
-    {
-        return base.Where_subquery_closure_via_query_cache(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_subquery_correlated(bool async)
-    {
-        return base.Where_subquery_correlated(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_subquery_FirstOrDefault_compared_to_entity(bool async)
-    {
-        return base.Where_subquery_FirstOrDefault_compared_to_entity(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_subquery_FirstOrDefault_is_null(bool async)
-    {
-        return base.Where_subquery_FirstOrDefault_is_null(async);
-    }
-
     [Theory(Skip = ClickHouseSkipReasons.Tbd), MemberData(nameof(IsAsyncData))]
     public override Task Two_parameters_with_same_case_insensitive_name_get_uniquified(bool async)
     {
         return base.Two_parameters_with_same_case_insensitive_name_get_uniquified(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd), MemberData(nameof(IsAsyncData))]
-    public override Task Using_same_parameter_twice_in_query_generates_one_sql_parameter(bool async)
-    {
-        return base.Using_same_parameter_twice_in_query_generates_one_sql_parameter(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd), MemberData(nameof(IsAsyncData))]
-    public override Task Where_array_of_object_contains_over_value_type(bool async)
-    {
-        return base.Where_array_of_object_contains_over_value_type(async);
     }
 
     private void AssertSql(params string[] expected)
