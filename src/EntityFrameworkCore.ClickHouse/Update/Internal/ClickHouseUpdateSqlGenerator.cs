@@ -181,6 +181,49 @@ public class ClickHouseUpdateSqlGenerator : UpdateSqlGenerator
         commandStringBuilder.Append(modification.TypeMapping.GenerateProviderValueSqlLiteral(modification.Value));
     }
 
+    protected override void AppendInsertCommand(
+        StringBuilder commandStringBuilder,
+        string name,
+        string? schema,
+        IReadOnlyList<IColumnModification> writeOperations,
+        IReadOnlyList<IColumnModification> readOperations)
+    {
+        AppendInsertCommandHeader(commandStringBuilder, name, schema, writeOperations);
+        AppendReturningClause(commandStringBuilder, readOperations);
+        AppendValuesHeader(commandStringBuilder, writeOperations);
+        AppendValues(commandStringBuilder, name, schema, writeOperations);
+        commandStringBuilder.AppendLine(SqlGenerationHelper.StatementTerminator);
+    }
+
+    protected override void AppendReturningClause(
+        StringBuilder commandStringBuilder,
+        IReadOnlyList<IColumnModification> operations,
+        string? additionalValues = null)
+    {
+        if (operations.Count > 0 || additionalValues is not null)
+        {
+            commandStringBuilder
+                .AppendLine()
+                .Append("RETURNING (SELECT ")
+                .AppendJoin(
+                    operations,
+                    SqlGenerationHelper,
+                    (sb, o, helper) => helper.DelimitIdentifier(sb, o.ColumnName));
+
+            if (additionalValues is not null)
+            {
+                if (operations.Count > 0)
+                {
+                    commandStringBuilder.Append(", ");
+                }
+
+                commandStringBuilder.Append('1');
+            }
+
+            commandStringBuilder.Append(')');
+        }
+    }
+
     protected override void AppendValues(StringBuilder commandStringBuilder, string name, string? schema, IReadOnlyList<IColumnModification> operations)
     {
         if (operations.Count > 0)
