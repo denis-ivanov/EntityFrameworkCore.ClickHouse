@@ -1,4 +1,5 @@
-﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Query;
@@ -12,9 +13,22 @@ public class JsonQueryClickHouseFixture : JsonQueryRelationalFixture
     protected override ITestStoreFactory TestStoreFactory
         => ClickHouseTestStoreFactory.Instance;
 
+    public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        return base.AddOptions(builder)
+            .ConfigureWarnings(w => w
+                .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder, DbContext context)
     {
         base.OnModelCreating(modelBuilder, context);
+
+        // Native JSON infers date types and treats dots in property names as path separators.
+        modelBuilder.Entity<JsonEntityCustomNaming>()
+            .OwnsOne(entity => entity.OwnedReferenceRoot)
+            .OwnedEntityType.SetContainerColumnType("String");
 
         // EF Core's relational model validation rejects nested primitive collections.
         string[] nestedCollections =
