@@ -27,7 +27,6 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
     private static readonly RelationalTypeMapping UInt64TypeMapping = new ClickHouseUInt64TypeMapping();
     private static readonly RelationalTypeMapping UInt128TypeMapping = new ClickHouseUInt128TypeMapping();
     private static readonly RelationalTypeMapping DateTimeTypeMapping = new ClickHouseDateTimeTypeMapping();
-    private static readonly RelationalTypeMapping DateTypeMapping = new ClickHouseDateTypeMapping();
     private static readonly RelationalTypeMapping Float64TypeMapping = new ClickHouseFloat64TypeMapping();
     private static readonly RelationalTypeMapping Float32TypeMapping = new ClickHouseFloat32TypeMapping();
     private static readonly RelationalTypeMapping UuidTypeMapping = new ClickHouseUuidTypeMapping();
@@ -53,7 +52,7 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
         { typeof(uint), UInt32TypeMapping },
         { typeof(ushort), UInt16TypeMapping },
         { typeof(DateTime), DateTimeTypeMapping },
-        { typeof(DateOnly), DateTypeMapping },
+        { typeof(DateOnly), ClickHouseDateTypeMapping.Default },
         { typeof(double), Float64TypeMapping },
         { typeof(float), Float32TypeMapping },
         { typeof(Guid), UuidTypeMapping },
@@ -140,8 +139,8 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
         ["IPv4"] = IPv4TypeMapping,
         ["IPv6"] = IPv6TypeMapping,
 
-        ["Date"] = DateTypeMapping,
-        ["Date32"] = DateTypeMapping,
+        ["Date"] = ClickHouseDateTypeMapping.Date,
+        ["Date32"] = ClickHouseDateTypeMapping.Default,
         ["DateTime"] = DateTimeTypeMapping,
         ["DateTime64"] = DateTimeTypeMapping,
         ["Json"] = JsonTypeMapping
@@ -232,7 +231,7 @@ public class ClickHouseTypeMappingSource : RelationalTypeMappingSource
 
         if (string.Equals(mappingInfo.StoreTypeNameBase, "Date32", StringComparison.OrdinalIgnoreCase))
         {
-            return DateTypeMapping.WithTypeMappingInfo(mappingInfo);
+            return ClickHouseDateTypeMapping.Default.WithTypeMappingInfo(mappingInfo);
         }
 
         if (!string.IsNullOrWhiteSpace(mappingInfo.StoreTypeNameBase) &&

@@ -40,12 +40,12 @@ public class ClickHouseDateTimeTypeMapping : DateTimeTypeMapping
 
         return $"'{dateTime.ToString(format, CultureInfo.InvariantCulture)}'";
     }
-    
+
     protected virtual string GetStoreType(bool? isNullable)
     {
         return isNullable == true ? $"Nullable({StoreType})" : StoreType;
     }
-    
+
     protected virtual string GetStoreType(object? parameterValue)
     {
         return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);
