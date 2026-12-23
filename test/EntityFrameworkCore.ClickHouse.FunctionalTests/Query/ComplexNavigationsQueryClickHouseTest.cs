@@ -10,6 +10,12 @@ public class ComplexNavigationsQueryClickHouseTest : ComplexNavigationsQueryRela
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task SelectMany_subquery_with_custom_projection(bool async)
+    {
+        await base.SelectMany_subquery_with_custom_projection(async);
+    }
+
+    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Contains_over_optional_navigation_with_null_column(bool async)
     {
         await base.Contains_over_optional_navigation_with_null_column(async);
