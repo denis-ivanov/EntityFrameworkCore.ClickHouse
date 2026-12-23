@@ -1,11 +1,13 @@
 ﻿using ClickHouse.EntityFrameworkCore.Diagnostics.Internal;
 using ClickHouse.EntityFrameworkCore.Extensions;
 using ClickHouse.EntityFrameworkCore.Migrations.Operations;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.EntityFrameworkCore.Storage;
 using System;
+using System.Linq;
 using System.Text;
 
 namespace ClickHouse.EntityFrameworkCore.Migrations;
@@ -80,6 +82,13 @@ public class ClickHouseMigrationsSqlGenerator : MigrationsSqlGenerator
         if (!string.IsNullOrWhiteSpace(defaultValue))
         {
             builder.Append(" DEFAULT ").Append(defaultValue);
+        }
+        else if (operation.DefaultValue == null
+                 && IsValueGeneratedOnAdd(model, schema, table, name))
+        {
+            builder.Append(" DEFAULT generateSerialID(")
+                .Append(_stringTypeMapping.GenerateSqlLiteral(table))
+                .Append(")");
         }
     }
 
@@ -347,6 +356,20 @@ public class ClickHouseMigrationsSqlGenerator : MigrationsSqlGenerator
     protected override void Generate(DropSchemaOperation operation, IModel? model, MigrationCommandListBuilder builder)
     {
         throw new NotSupportedException(ClickHouseExceptions.DoesNotSupportSchemas);
+    }
+
+    private static bool IsValueGeneratedOnAdd(IModel? model, string? schema, string table, string column)
+    {
+        if (model == null)
+        {
+            return false;
+        }
+
+        var storeObject = StoreObjectIdentifier.Table(table, schema);
+        return model.GetEntityTypes()
+            .SelectMany(static entityType => entityType.GetProperties())
+            .Any(property => property.ValueGenerated == ValueGenerated.OnAdd
+                && property.GetColumnName(storeObject) == column);
     }
 
     protected override void Generate(AddUniqueConstraintOperation operation, IModel? model, MigrationCommandListBuilder builder)
