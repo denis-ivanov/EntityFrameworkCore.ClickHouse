@@ -9,12 +9,16 @@ namespace ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 
 public class ClickHouseDateTypeMapping : DateOnlyTypeMapping
 {
-    public ClickHouseDateTypeMapping()
+    public static ClickHouseDateTypeMapping Date { get; } = new("Date");
+
+    public static new ClickHouseDateTypeMapping Default { get; } = new("Date32");
+
+    public ClickHouseDateTypeMapping(string storeType)
         : this (new RelationalTypeMappingParameters(
             new CoreTypeMappingParameters(
                 typeof(DateOnly),
                 new ClickHouseDateValueConverter()),
-            "Date",
+            storeType,
             StoreTypePostfix.None,
             System.Data.DbType.Date))
     {
@@ -43,7 +47,7 @@ public class ClickHouseDateTypeMapping : DateOnlyTypeMapping
     {
         return isNullable == true ? $"Nullable({StoreType})" : StoreType;
     }
-    
+
     protected virtual string GetStoreType(object? parameterValue)
     {
         return GetStoreType(parameterValue == null || parameterValue == DBNull.Value);
