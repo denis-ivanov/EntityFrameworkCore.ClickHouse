@@ -64,17 +64,32 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
     private static readonly MethodInfo StartsWith = typeof(string)
         .GetRuntimeMethod(nameof(string.StartsWith), [typeof(string)])!;
 
+    private static readonly MethodInfo StartsWithChar = typeof(string)
+        .GetRuntimeMethod(nameof(string.StartsWith), [typeof(char)])!;
+
     private static readonly MethodInfo EndsWith = typeof(string)
         .GetRuntimeMethod(nameof(string.EndsWith), [typeof(string)])!;
 
+    private static readonly MethodInfo EndsWithChar = typeof(string)
+        .GetRuntimeMethod(nameof(string.EndsWith), [typeof(char)])!;
+    
     private static readonly MethodInfo Contains = typeof(string)
         .GetRuntimeMethod(nameof(string.Contains), [typeof(string)])!;
+
+    private static readonly MethodInfo ContainsChar = typeof(string)
+        .GetRuntimeMethod(nameof(string.Contains), [typeof(char)])!;
 
     private static readonly MethodInfo IndexOf = typeof(string)
         .GetRuntimeMethod(nameof(string.IndexOf), [typeof(string)])!;
 
+    private static readonly MethodInfo IndexOfChar = typeof(string)
+        .GetRuntimeMethod(nameof(string.IndexOf), [typeof(char)])!;
+
     private static readonly MethodInfo IndexOfWithStartingPosition = typeof(string)
         .GetRuntimeMethod(nameof(string.IndexOf), [typeof(string), typeof(int)])!;
+
+    private static readonly MethodInfo IndexOfCharWithStartingPosition = typeof(string)
+        .GetRuntimeMethod(nameof(string.IndexOf), [typeof(char), typeof(int)])!;
 
     private static readonly MethodInfo IsMatch = typeof(Regex)
         .GetRuntimeMethod(nameof(Regex.IsMatch), [typeof(string), typeof(string)])!;
@@ -95,6 +110,15 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
 
     private static readonly MethodInfo ReplaceAll = typeof(string)
         .GetRuntimeMethod(nameof(string.Replace), [typeof(string), typeof(string)])!;
+
+    private static readonly MethodInfo ReplaceChar = typeof(string)
+        .GetRuntimeMethod(nameof(string.Replace), [typeof(char), typeof(char)])!;
+
+    private static readonly MethodInfo Join = typeof(string)
+        .GetRuntimeMethod(nameof(string.Join), [typeof(string), typeof(IEnumerable<string>)])!;
+
+    private static readonly MethodInfo JoinArray = typeof(string)
+        .GetRuntimeMethod(nameof(string.Join), [typeof(string), typeof(string[])])!;
 
     private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
 
@@ -205,7 +229,7 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
             return _sqlExpressionFactory.Trim(instance!, GetTrimChars(arguments[0]), ClickHouseStringTrimMode.Both);
         }
 
-        if (StartsWith.Equals(method))
+        if (StartsWith.Equals(method) || StartsWithChar.Equals(method))
         {
             return _sqlExpressionFactory.Function(
                 name: "startsWith",
@@ -215,7 +239,7 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
                 returnType: method.ReturnType);
         }
 
-        if (EndsWith.Equals(method))
+        if (EndsWith.Equals(method) || EndsWithChar.Equals(method))
         {
             return _sqlExpressionFactory.Function(
                 name: "endsWith",
@@ -225,7 +249,7 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
                 returnType: method.ReturnType);
         }
 
-        if (Contains.Equals(method))
+        if (Contains.Equals(method) || ContainsChar.Equals(method))
         {
             return _sqlExpressionFactory.GreaterThan(
                 _sqlExpressionFactory.Function(
@@ -304,7 +328,7 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
                 method.ReturnType);
         }
 
-        if (IndexOf.Equals(method))
+        if (IndexOf.Equals(method) || IndexOfChar.Equals(method))
         {
             return _sqlExpressionFactory.Subtract(_sqlExpressionFactory.Function(
                     name: "positionUTF8",
@@ -315,12 +339,12 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
                 _sqlExpressionFactory.Constant(1));
         }
 
-        if (IndexOfWithStartingPosition.Equals(method))
+        if (IndexOfWithStartingPosition.Equals(method) || IndexOfCharWithStartingPosition.Equals(method))
         {
             return TranslateIndexOf(method, instance!, arguments[0], arguments[1]);
         }
 
-        if (ReplaceAll.Equals(method))
+        if (ReplaceAll.Equals(method) || ReplaceChar.Equals(method))
         {
             return _sqlExpressionFactory.Function(
                 "replaceAll",
@@ -340,7 +364,7 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
                 method.ReturnType);
         }
 
-        if (method.DeclaringType == typeof(string) && method.Name == nameof(string.Join))
+        if (Join.Equals(method) || JoinArray.Equals(method))
         {
             return _sqlExpressionFactory.Function(
                 name: "concatWithSeparator",
