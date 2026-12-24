@@ -188,10 +188,21 @@ public class ClickHouseUpdateSqlGenerator : UpdateSqlGenerator
         IReadOnlyList<IColumnModification> writeOperations,
         IReadOnlyList<IColumnModification> readOperations)
     {
-        AppendInsertCommandHeader(commandStringBuilder, name, schema, writeOperations);
+        var insertOperations = writeOperations.Count > 0 ? writeOperations : readOperations;
+        AppendInsertCommandHeader(commandStringBuilder, name, schema, insertOperations);
         AppendReturningClause(commandStringBuilder, readOperations);
-        AppendValuesHeader(commandStringBuilder, writeOperations);
-        AppendValues(commandStringBuilder, name, schema, writeOperations);
+
+        if (writeOperations.Count == 0)
+        {
+            commandStringBuilder.AppendLine().Append("VALUES");
+            AppendValues(commandStringBuilder, name, schema, readOperations);
+        }
+        else
+        {
+            AppendValuesHeader(commandStringBuilder, writeOperations);
+            AppendValues(commandStringBuilder, name, schema, writeOperations);
+        }
+
         commandStringBuilder.AppendLine(SqlGenerationHelper.StatementTerminator);
     }
 

@@ -28,6 +28,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
     private (MemberInfo Property, ExpressionType Operator, int Value)? _translatingOwnedFilteredCount;
     private (MemberInfo Key, MemberInfo Value)? _translatingOwnedOrderedElement;
     private bool _translatingProjectedOwnedDistinct;
+    private bool _translatingOwnedSkip;
 
     public ClickHouseQueryableMethodTranslatingExpressionVisitor(
         QueryableMethodTranslatingExpressionVisitorDependencies dependencies,
@@ -44,6 +45,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         : base(parent)
     {
         _sqlTranslator = RelationalDependencies.RelationalSqlTranslatingExpressionVisitorFactory.Create(QueryCompilationContext, this);
+        _translatingOwnedSkip = parent._translatingOwnedSkip;
     }
 
     protected override QueryableMethodTranslatingExpressionVisitor CreateSubqueryVisitor()
@@ -73,7 +75,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             }
         }
 
-        // Owned JSON row expansion is restricted to supported aggregate translations.
+        // Owned JSON row expansion is restricted to explicitly supported query patterns.
         var directCount = methodCallExpression.Method.IsGenericMethod
             && methodCallExpression.Method.GetGenericMethodDefinition() == QueryableMethods.CountWithoutPredicate
             && (source is JsonQueryExpression or MemberExpression
@@ -85,6 +87,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         var previousFilteredCount = _translatingOwnedFilteredCount;
         var previousOrderedElement = _translatingOwnedOrderedElement;
         var previousProjectedDistinct = _translatingProjectedOwnedDistinct;
+        var previousOwnedSkip = _translatingOwnedSkip;
         _translatingDirectCount = previous || directCount;
         _translatingDistinctCount = previousDistinct || directCount && distinctCount;
         _translatingOwnedGroupedSum = TryGetOwnedGroupedSum(methodCallExpression) ?? previousGroupedSum;
@@ -94,6 +97,9 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             || methodCallExpression.Method.IsGenericMethod
             && methodCallExpression.Method.GetGenericMethodDefinition() == QueryableMethods.Distinct
             && source is JsonQueryExpression { IsCollection: true, StructuralType: IEntityType };
+        _translatingOwnedSkip = previousOwnedSkip
+            || IsOwnedSkippedElement(methodCallExpression)
+            || ContainsOwnedSkipTake(methodCallExpression);
         try
         {
             return base.VisitMethodCall(methodCallExpression);
@@ -106,7 +112,111 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             _translatingOwnedFilteredCount = previousFilteredCount;
             _translatingOwnedOrderedElement = previousOrderedElement;
             _translatingProjectedOwnedDistinct = previousProjectedDistinct;
+            _translatingOwnedSkip = previousOwnedSkip;
         }
+    }
+
+    private static bool IsOwnedSkippedElement(MethodCallExpression call)
+    {
+        if (call.Method.DeclaringType != typeof(Queryable)
+            || call.Method.Name is not (nameof(Queryable.ElementAt) or nameof(Queryable.ElementAtOrDefault))
+            || call.Arguments is not
+            [
+                MethodCallExpression
+                {
+                    Method.DeclaringType: var selectType,
+                    Method.Name: nameof(Queryable.Select),
+                    Arguments:
+                    [
+                        MethodCallExpression
+                        {
+                            Method.DeclaringType: var skipType,
+                            Method.Name: nameof(Queryable.Skip),
+                            Arguments: [var collection, _]
+                        },
+                        _
+                    ]
+                },
+                _
+            ]
+            || selectType != typeof(Queryable)
+            || skipType != typeof(Queryable))
+        {
+            return false;
+        }
+
+        if (collection is MethodCallExpression
+            {
+                Method.DeclaringType: var type,
+                Method.Name: nameof(Queryable.AsQueryable)
+            } asQueryable
+            && type == typeof(Queryable))
+        {
+            collection = asQueryable.Arguments[0];
+        }
+
+        return collection is JsonQueryExpression { IsCollection: true, StructuralType: IEntityType }
+            or MemberExpression
+            || collection is MethodCallExpression
+            {
+                Method.DeclaringType: var declaringType,
+                Method.Name: nameof(EF.Property)
+            }
+                && declaringType == typeof(EF);
+    }
+
+    private static bool IsOwnedSkipTake(MethodCallExpression call)
+    {
+        if ((call.Method.DeclaringType != typeof(Queryable)
+                && call.Method.DeclaringType != typeof(Enumerable))
+            || call.Method.Name is not (nameof(Queryable.Skip) or nameof(Queryable.Take)))
+        {
+            return false;
+        }
+
+        var collection = call.Arguments[0];
+        while (collection is MethodCallExpression methodCall
+            && (methodCall.Method.DeclaringType == typeof(Queryable)
+                || methodCall.Method.DeclaringType == typeof(Enumerable))
+            && methodCall.Method.Name is nameof(Queryable.AsQueryable)
+                or nameof(Queryable.Skip)
+                or nameof(Queryable.Take)
+                or nameof(Queryable.OrderBy)
+                or nameof(Queryable.OrderByDescending)
+                or nameof(Queryable.ThenBy)
+                or nameof(Queryable.ThenByDescending))
+        {
+            collection = methodCall.Arguments[0];
+        }
+
+        return collection is JsonQueryExpression { IsCollection: true, StructuralType: IEntityType }
+            or MemberExpression
+            || collection is MethodCallExpression
+            {
+                Method.DeclaringType: var declaringType,
+                Method.Name: nameof(EF.Property)
+            }
+                && declaringType == typeof(EF);
+    }
+
+    private static bool ContainsOwnedSkipTake(Expression expression)
+    {
+        var finder = new OwnedSkipTakeFinder();
+        finder.Visit(expression);
+        return finder.Found;
+    }
+
+    private sealed class OwnedSkipTakeFinder : ExpressionVisitor
+    {
+        public bool Found { get; private set; }
+
+        protected override Expression VisitMethodCall(MethodCallExpression node)
+        {
+            Found |= IsOwnedSkipTake(node);
+            return Found ? node : base.VisitMethodCall(node);
+        }
+
+        protected override Expression VisitExtension(Expression node) => node;
     }
 
     private static (MemberInfo Key, MemberInfo Value)? TryGetOwnedOrderedElement(MethodCallExpression call)
@@ -1260,6 +1370,9 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             && jsonQueryExpression.StructuralType is IEntityType && jsonQueryExpression.IsCollection
             && jsonQueryExpression.JsonColumn is ColumnExpression { TypeMapping.StoreType: "String" }
             && jsonQueryExpression.Path.Count == 0;
+        var ownedSkippedCollection = _translatingOwnedSkip
+            && jsonQueryExpression.StructuralType is IEntityType && jsonQueryExpression.IsCollection
+            && jsonQueryExpression.JsonColumn is ColumnExpression { TypeMapping.StoreType: "Json" or "String" };
         var ownedFilteredCount = _translatingOwnedFilteredCount is { } filtered
             && jsonQueryExpression.StructuralType is IEntityType entity
             && jsonQueryExpression.JsonColumn is ColumnExpression { TypeMapping.StoreType: "String" }
@@ -1270,7 +1383,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             && filteredProperty.FindRelationalTypeMapping() is { StoreType: "Int32", Converter: null };
         if (jsonQueryExpression.StructuralType is not IComplexType
             && (jsonQueryExpression.StructuralType is not IEntityType || !jsonQueryExpression.IsCollection
-                || !_translatingDirectCount && !ownedGroupedSum && !ownedFilteredCount && !ownedOrderedElement && !ownedProjectedDistinct)
+                || !_translatingDirectCount && !ownedGroupedSum && !ownedFilteredCount && !ownedOrderedElement
+                    && !ownedProjectedDistinct && !ownedSkippedCollection)
             || jsonQueryExpression.StructuralType is IComplexType complex
                 && complex.GetComplexProperties().Any() && !jsonQueryExpression.IsCollection)
         {
@@ -1305,7 +1419,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         var alias = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager.GenerateTableAlias("json");
         var rows = new ClickHouseUnnestExpression(alias, array, JsonArrayValue, withOrdinality: true);
         var element = CreateSelect(jsonQueryExpression, rows, JsonArrayOrdinal, typeof(int), intMapping);
-        if (jsonQueryExpression.StructuralType is IEntityType && !ownedGroupedSum && !ownedOrderedElement && !ownedProjectedDistinct)
+        if (jsonQueryExpression.StructuralType is IEntityType && !ownedGroupedSum && !ownedOrderedElement
+            && !ownedProjectedDistinct && !ownedSkippedCollection)
         {
             element.AppendOrdering(new OrderingExpression(
                 element.CreateColumnExpression(rows, JsonArrayOrdinal, typeof(int), intMapping, columnNullable: false),
@@ -1347,7 +1462,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
             properties[new ProjectionMember().Append(new JsonProjectionMember(jsonName))] = nestedJson;
         }
 
-        if (ownedProjectedDistinct && jsonQueryExpression.StructuralType is IEntityType projectedEntity)
+        if ((ownedProjectedDistinct || ownedSkippedCollection)
+            && jsonQueryExpression.StructuralType is IEntityType projectedEntity)
         {
             foreach (var navigation in projectedEntity.GetNavigationsInHierarchy()
                          .Where(n => n.ForeignKey.IsOwnership && n.ForeignKey.PrincipalToDependent == n && n.TargetEntityType.IsMappedToJson()))
