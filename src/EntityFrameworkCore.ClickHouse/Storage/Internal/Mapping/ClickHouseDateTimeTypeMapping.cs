@@ -1,16 +1,29 @@
 using ClickHouse.Driver.ADO.Parameters;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Storage.Json;
 using System;
 using System.Data.Common;
 using System.Globalization;
 
 namespace ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 
-public class ClickHouseDateTimeTypeMapping : DateTimeTypeMapping
+public class ClickHouseDateTimeTypeMapping : RelationalTypeMapping
 {
     private const string Format = "yyyy'-'MM'-'dd'T'HH':'mm':'ss";
 
-    public ClickHouseDateTimeTypeMapping() : base("DateTime", System.Data.DbType.DateTime)
+    public static ClickHouseDateTimeTypeMapping DateTime { get; } = new("DateTime", StoreTypePostfix.None);
+    public static ClickHouseDateTimeTypeMapping Default { get; } = new("DateTime64", StoreTypePostfix.Precision, 7);
+
+    public ClickHouseDateTimeTypeMapping(string storeType, StoreTypePostfix storeTypePostfix, int? precision = null)
+        : base(
+            new RelationalTypeMappingParameters(
+                new CoreTypeMappingParameters(
+                    typeof(DateTime),
+                    jsonValueReaderWriter: JsonDateTimeReaderWriter.Instance),
+                storeType,
+                dbType: System.Data.DbType.DateTime,
+                storeTypePostfix: storeTypePostfix,
+                precision: precision))
     {
     }
 

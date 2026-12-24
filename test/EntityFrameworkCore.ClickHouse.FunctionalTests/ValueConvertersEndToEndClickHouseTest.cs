@@ -1,12 +1,10 @@
 ﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests;
 
@@ -75,8 +73,8 @@ public class ValueConvertersEndToEndClickHouseTest
     [InlineData(nameof(ConvertingEntity.StringToNullableBytes), "String", false)]
     [InlineData(nameof(ConvertingEntity.StringToChar), "String", false)]
     [InlineData(nameof(ConvertingEntity.StringToNullableChar), "String", false)]
-    [InlineData(nameof(ConvertingEntity.StringToDateTime), "DateTime", false)]
-    [InlineData(nameof(ConvertingEntity.StringToNullableDateTime), "DateTime", false)]
+    [InlineData(nameof(ConvertingEntity.StringToDateTime), "DateTime64(7)", false)]
+    [InlineData(nameof(ConvertingEntity.StringToNullableDateTime), "DateTime64(7)", false)]
     [InlineData(nameof(ConvertingEntity.StringToDateTimeOffset), "String", false)]
     [InlineData(nameof(ConvertingEntity.StringToNullableDateTimeOffset), "String", false)]
     [InlineData(nameof(ConvertingEntity.StringToEnum), "UInt16", false)]
@@ -139,8 +137,8 @@ public class ValueConvertersEndToEndClickHouseTest
     [InlineData(nameof(ConvertingEntity.NullableStringToNullableBytes), "String", true)]
     [InlineData(nameof(ConvertingEntity.NullableStringToChar), "String", true)]
     [InlineData(nameof(ConvertingEntity.NullableStringToNullableChar), "String", true)]
-    [InlineData(nameof(ConvertingEntity.NullableStringToDateTime), "DateTime", true)]
-    [InlineData(nameof(ConvertingEntity.NullableStringToNullableDateTime), "DateTime", true)]
+    [InlineData(nameof(ConvertingEntity.NullableStringToDateTime), "DateTime64(7)", true)]
+    [InlineData(nameof(ConvertingEntity.NullableStringToNullableDateTime), "DateTime64(7)", true)]
     [InlineData(nameof(ConvertingEntity.NullableStringToDateTimeOffset), "String", true)]
     [InlineData(nameof(ConvertingEntity.NullableStringToNullableDateTimeOffset), "String", true)]
     [InlineData(nameof(ConvertingEntity.NullableStringToEnum), "UInt16", true)]
