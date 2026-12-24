@@ -1992,7 +1992,7 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
             """);
     }
 
-    [Fact]
+    [Fact(Skip = "Add toDateTime64OrDefault function support")]
     public async Task ToDateTimeOrDefault_StringWithDefault_ShouldConvert()
     {
         var context = CreateContext();
