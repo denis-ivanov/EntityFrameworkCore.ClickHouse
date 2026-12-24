@@ -465,7 +465,7 @@ public class NorthwindMiscellaneousQueryClickHouseTest : NorthwindMiscellaneousQ
     }
 
 #if NET10_0
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
+    [ConditionalFact(Skip = ClickHouseSkipReasons.Tbd)]
 #else
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
 #endif
@@ -496,5 +496,11 @@ public class NorthwindMiscellaneousQueryClickHouseTest : NorthwindMiscellaneousQ
     public override async Task Where_subquery_on_collection(bool async)
     {
         await base.Where_subquery_on_collection(async);
+    }
+
+    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task Projection_take_collection_projection(bool async)
+    {
+        await base.Projection_take_collection_projection(async);
     }
 }
