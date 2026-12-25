@@ -1821,12 +1821,12 @@ public sealed class TypeConversionTest : IClassFixture<TypeConversionQueryFixtur
         var context = CreateContext();
 
         await context.TypeConversions
-            .Select(e => new { ToDate = EF.Functions.ToDateOrDefault(e.DateAsStringValid, DateOnly.FromDateTime(DateTime.Now)) })
+            .Select(e => new { ToDate = EF.Functions.ToDateOrDefault(e.DateAsStringValid, EF.Functions.ToDate(DateOnly.FromDateTime(DateTime.Now))) })
             .ToArrayAsync();
 
         AssertSql(
             """
-            SELECT toDateOrDefault(t."DateAsStringValid", toDate(now())) AS "ToDate"
+            SELECT toDateOrDefault(t."DateAsStringValid", toDate(toDate32(now64(7)))) AS "ToDate"
             FROM "TypeConversions" AS t
             """);
 
