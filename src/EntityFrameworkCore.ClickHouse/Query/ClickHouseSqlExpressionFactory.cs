@@ -1275,6 +1275,45 @@ public class ClickHouseSqlExpressionFactory : SqlExpressionFactory
 
     #region DateTime
 
+    public SqlExpression AddNanoseconds(SqlExpression dateTime, SqlExpression num)
+    {
+        var dateTimeTypeMapping = dateTime.TypeMapping;
+
+        if (dateTimeTypeMapping?.StoreTypeNameBase != "DateTime" &&
+            dateTimeTypeMapping?.StoreTypeNameBase != "DateTime64" &&
+            dateTimeTypeMapping?.StoreTypeNameBase != "String")
+        {
+            throw new InvalidOperationException("DateTime type mapping must be DateTime, DateTime64 or String");
+        }
+
+        var numTypeMapping = num.TypeMapping;
+        
+        if (numTypeMapping?.StoreTypeNameBase != "Int8" &&
+            numTypeMapping?.StoreTypeNameBase != "Int16" &&
+            numTypeMapping?.StoreTypeNameBase != "Int32" &&
+            numTypeMapping?.StoreTypeNameBase != "Int64" &&
+            numTypeMapping?.StoreTypeNameBase != "Int128" &&
+            numTypeMapping?.StoreTypeNameBase != "UInt8" &&
+            numTypeMapping?.StoreTypeNameBase != "UInt16" &&
+            numTypeMapping?.StoreTypeNameBase != "UInt32" &&
+            numTypeMapping?.StoreTypeNameBase != "UInt64" &&
+            numTypeMapping?.StoreTypeNameBase != "UInt128" &&
+            numTypeMapping?.StoreTypeNameBase != "Float32" &&
+            numTypeMapping?.StoreTypeNameBase != "Float64")
+        {
+            throw new InvalidOperationException("Num type mapping must be (U)Int* or Float*, actual is " +
+                (numTypeMapping is null ? "null" : numTypeMapping.StoreTypeNameBase));
+        }
+
+        return Function(
+            name: "addNanoseconds",
+            arguments: [dateTime, num],
+            argumentsPropagateNullability: [true, true],
+            nullable: true,
+            returnType: typeof(DateTime),
+            typeMapping: Dependencies.TypeMappingSource.FindMapping(typeof(DateTime)));
+    }
+    
     public SqlExpression ToDateTime(SqlExpression expression)
     {
         return Function(
@@ -1356,7 +1395,18 @@ public class ClickHouseSqlExpressionFactory : SqlExpressionFactory
             returnType: typeof(DateTime),
             typeMapping: Dependencies.TypeMappingSource.FindMapping(typeof(DateTime)));
     }
-    
+
+    public SqlExpression ToDateTime64(SqlExpression expression, byte scale)
+    {
+        return Function(
+            name: "toDateTime64",
+            arguments: [expression, Constant(scale)],
+            argumentsPropagateNullability: [true, false],
+            nullable: true,
+            returnType: typeof(DateTime),
+            typeMapping: Dependencies.TypeMappingSource.FindMapping($"DateTime64({scale})"));
+    }
+
     #endregion
 
     #region Date32

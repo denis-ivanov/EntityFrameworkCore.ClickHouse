@@ -30,14 +30,15 @@ public class ClickHouseTimeOnlyMethodTranslator : IMethodCallTranslator
         IReadOnlyList<SqlExpression> arguments,
         IDiagnosticsLogger<DbLoggerCategory.Query> logger)
     {
-        if (method == AddHours)
+        if (method == AddHours && instance is not null)
         {
             return _sqlExpressionFactory.Function(
-                "addHours",
-                [instance!, arguments[0]],
+                name: "addHours",
+                arguments: [instance!, arguments[0]],
                 nullable: true,
                 argumentsPropagateNullability: [true, true],
-                method.ReturnType);
+                returnType: method.ReturnType,
+                typeMapping: instance.TypeMapping);
         }
 
         if (method == AddMinutes)

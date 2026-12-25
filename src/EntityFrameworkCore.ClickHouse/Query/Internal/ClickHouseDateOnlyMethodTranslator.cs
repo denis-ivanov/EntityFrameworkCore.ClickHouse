@@ -14,14 +14,15 @@ public class ClickHouseDateOnlyMethodTranslator : IMethodCallTranslator
     private static readonly MethodInfo AddMonths = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.AddMonths), [typeof(int)])!;
     private static readonly MethodInfo AddYears = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.AddYears), [typeof(int)])!;
     private static readonly MethodInfo FromDateTime = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.FromDateTime), [typeof(DateTime)])!;
+    private static readonly MethodInfo ToDateTimeWithTimeOnly = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.ToDateTime), [typeof(TimeOnly)])!;
 
     private static readonly Type DateFunctions = typeof(ClickHouseDateDbFunctionsExtensions);
 
     private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
 
-    public ClickHouseDateOnlyMethodTranslator(ISqlExpressionFactory sqlExpressionFactory)
+    public ClickHouseDateOnlyMethodTranslator(ClickHouseSqlExpressionFactory sqlExpressionFactory)
     {
-        _sqlExpressionFactory = (ClickHouseSqlExpressionFactory)sqlExpressionFactory;
+        _sqlExpressionFactory = sqlExpressionFactory;
     }
 
     public SqlExpression? Translate(
@@ -30,44 +31,80 @@ public class ClickHouseDateOnlyMethodTranslator : IMethodCallTranslator
         IReadOnlyList<SqlExpression> arguments,
         IDiagnosticsLogger<DbLoggerCategory.Query> logger)
     {
-        if (method == AddDays)
+        if (method == AddDays && instance is not null)
         {
             return _sqlExpressionFactory.Function(
-                "addDays",
-                [instance!, arguments[0]],
+                name: "addDays",
+                arguments: [instance!, arguments[0]],
                 nullable: true,
                 argumentsPropagateNullability: [true, true],
-                method.ReturnType);
+                returnType: method.ReturnType,
+                typeMapping: instance.TypeMapping);
         }
 
-        if (method == AddMonths)
+        if (method == AddMonths && instance is not null)
         {
             return _sqlExpressionFactory.Function(
-                "addMonths",
-                [instance!, arguments[0]],
+                name: "addMonths",
+                arguments: [instance, arguments[0]],
                 nullable: true,
                 argumentsPropagateNullability: [true, true],
-                method.ReturnType);
+                returnType: method.ReturnType,
+                typeMapping: instance.TypeMapping);
         }
         
-        if (method == AddYears)
+        if (method == AddYears && instance is not null)
         {
             return _sqlExpressionFactory.Function(
-                "addYears",
-                [instance!, arguments[0]],
+                name: "addYears",
+                arguments: [instance, arguments[0]],
                 nullable: true,
                 argumentsPropagateNullability: [true, true],
-                method.ReturnType);
+                method.ReturnType,
+                typeMapping: instance.TypeMapping);
         }
 
         if (method == FromDateTime)
         {
             return _sqlExpressionFactory.Function(
-                "toDate",
-                [arguments[0]],
+                name: "toDate",
+                arguments: [arguments[0]],
                 nullable: true,
                 argumentsPropagateNullability: [true],
-                method.ReturnType);
+                returnType: method.ReturnType);
+        }
+
+        if (method == ToDateTimeWithTimeOnly && instance is not null)
+        {
+            var dateOnlyExpression = instance;
+            var timeOnlyExpression = arguments[0];
+            SqlExpression? totalNanosecondsExpression = null;
+
+            switch (timeOnlyExpression.TypeMapping?.StoreTypeNameBase)
+            {
+                case "Time":
+                    totalNanosecondsExpression = _sqlExpressionFactory.Multiply(
+                        _sqlExpressionFactory.ToInt64(timeOnlyExpression),
+                        _sqlExpressionFactory.Constant(1000000000L, typeof(long)));
+                    break;
+
+                case "Time64":
+                    var floatSeconds = _sqlExpressionFactory.ToFloat64(timeOnlyExpression);
+
+                    var nanosFloat = _sqlExpressionFactory.Multiply(
+                        floatSeconds,
+                        _sqlExpressionFactory.Constant(1000000000.0, typeof(double)));
+
+                    totalNanosecondsExpression = _sqlExpressionFactory.ToInt64(nanosFloat);
+                    break;
+
+                default:
+                    return null;
+            }
+
+            return _sqlExpressionFactory.AddNanoseconds(
+                _sqlExpressionFactory.ToDateTime64(dateOnlyExpression, 7),
+                totalNanosecondsExpression);
         }
 
         return method.Name switch
