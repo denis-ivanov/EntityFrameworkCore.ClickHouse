@@ -119,7 +119,7 @@ public class ClickHouseDateTimeMemberTranslator : IMemberTranslator
                 "now64",
                 [_sqlExpressionFactory.Constant((byte)7, typeof(byte))],
                 nullable: false,
-                argumentsPropagateNullability: [],
+                argumentsPropagateNullability: [true],
                 returnType);
         }
 
