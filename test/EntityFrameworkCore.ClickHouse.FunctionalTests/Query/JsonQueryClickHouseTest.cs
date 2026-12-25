@@ -567,12 +567,6 @@ VALUES(
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_collection_Skip(bool async)
-    {
-        await base.Json_collection_Skip(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Json_collection_OrderByDescending_Skip_ElementAt(bool async)
     {
         await base.Json_collection_OrderByDescending_Skip_ElementAt(async);

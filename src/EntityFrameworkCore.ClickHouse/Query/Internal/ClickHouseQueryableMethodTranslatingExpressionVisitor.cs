@@ -26,6 +26,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
     private (MemberInfo Key, MemberInfo Value)? _translatingOwnedGroupedSum;
     private (MemberInfo Property, ExpressionType Operator, int Value)? _translatingOwnedFilteredCount;
     private (MemberInfo Key, MemberInfo Value)? _translatingOwnedOrderedElement;
+    private bool _translatingOwnedSkippedElement;
     private bool _translatingProjectedOwnedDistinct;
 
     public ClickHouseQueryableMethodTranslatingExpressionVisitor(
@@ -43,6 +44,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         : base(parent)
     {
         _sqlTranslator = RelationalDependencies.RelationalSqlTranslatingExpressionVisitorFactory.Create(QueryCompilationContext, this);
+        _translatingOwnedSkippedElement = parent._translatingOwnedSkippedElement;
     }
 
     protected override QueryableMethodTranslatingExpressionVisitor CreateSubqueryVisitor()
@@ -88,12 +90,14 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         var previousGroupedSum = _translatingOwnedGroupedSum;
         var previousFilteredCount = _translatingOwnedFilteredCount;
         var previousOrderedElement = _translatingOwnedOrderedElement;
+        var previousSkippedElement = _translatingOwnedSkippedElement;
         var previousProjectedDistinct = _translatingProjectedOwnedDistinct;
         _translatingDirectCount = previous || directCount;
         _translatingDistinctCount = previousDistinct || directCount && distinctCount;
         _translatingOwnedGroupedSum = TryGetOwnedGroupedSum(methodCallExpression) ?? previousGroupedSum;
         _translatingOwnedFilteredCount = TryGetOwnedFilteredCount(methodCallExpression) ?? previousFilteredCount;
         _translatingOwnedOrderedElement = TryGetOwnedOrderedElement(methodCallExpression) ?? previousOrderedElement;
+        _translatingOwnedSkippedElement = TryGetOwnedSkippedElement(methodCallExpression) || previousSkippedElement;
         _translatingProjectedOwnedDistinct = previousProjectedDistinct
             || methodCallExpression.Method.IsGenericMethod
             && methodCallExpression.Method.GetGenericMethodDefinition() == QueryableMethods.Distinct
@@ -109,6 +113,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             _translatingOwnedGroupedSum = previousGroupedSum;
             _translatingOwnedFilteredCount = previousFilteredCount;
             _translatingOwnedOrderedElement = previousOrderedElement;
+            _translatingOwnedSkippedElement = previousSkippedElement;
             _translatingProjectedOwnedDistinct = previousProjectedDistinct;
         }
     }
@@ -229,6 +234,47 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
                 && declaringType == typeof(EF)
             ? (key.Member, value.Member)
             : null;
+    }
+
+    private static bool TryGetOwnedSkippedElement(MethodCallExpression call)
+    {
+        if (call.Method.DeclaringType != typeof(Queryable)
+            || call.Method.Name != nameof(Queryable.ElementAt)
+            || call.Arguments is not
+            [
+                MethodCallExpression
+                {
+                    Method.DeclaringType: var selectType,
+                    Method.Name: nameof(Queryable.Select),
+                    Arguments:
+                    [
+                        MethodCallExpression
+                        {
+                            Method.DeclaringType: var skipType,
+                            Method.Name: nameof(Queryable.Skip),
+                            Arguments: [var collection, _]
+                        },
+                        _
+                    ]
+                },
+                _
+            ]
+            || selectType != typeof(Queryable)
+            || skipType != typeof(Queryable))
+        {
+            return false;
+        }
+
+        if (collection is MethodCallExpression
+            { Method.DeclaringType: var type, Method.Name: nameof(Queryable.AsQueryable) } queryable
+            && type == typeof(Queryable))
+        {
+            collection = queryable.Arguments[0];
+        }
+
+        return collection is JsonQueryExpression or MemberExpression
+            || collection is MethodCallExpression { Method.DeclaringType: var declaringType, Method.Name: nameof(EF.Property) }
+                && declaringType == typeof(EF);
     }
 
     private static (MemberInfo Property, ExpressionType Operator, int Value)? TryGetOwnedFilteredCount(MethodCallExpression call)
@@ -1361,6 +1407,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
     {
         var ownedGroupedSum = CanTranslateOwnedGroupedSum(jsonQueryExpression);
         var ownedOrderedElement = CanTranslateOwnedOrderedElement(jsonQueryExpression);
+        var ownedSkippedElement = _translatingOwnedSkippedElement
+            && jsonQueryExpression.StructuralType is IEntityType && jsonQueryExpression.IsCollection;
         var ownedProjectedDistinct = _translatingProjectedOwnedDistinct && !_translatingDistinctCount
             && jsonQueryExpression.StructuralType is IEntityType && jsonQueryExpression.IsCollection
             && jsonQueryExpression.JsonColumn is ColumnExpression { TypeMapping.StoreType: "String" }
@@ -1375,7 +1423,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             && filteredProperty.FindRelationalTypeMapping() is { StoreType: "Int32", Converter: null };
         if (jsonQueryExpression.StructuralType is not IComplexType
             && (jsonQueryExpression.StructuralType is not IEntityType || !jsonQueryExpression.IsCollection
-                || !_translatingDirectCount && !ownedGroupedSum && !ownedFilteredCount && !ownedOrderedElement && !ownedProjectedDistinct)
+                || !_translatingDirectCount && !ownedGroupedSum && !ownedFilteredCount && !ownedOrderedElement && !ownedSkippedElement && !ownedProjectedDistinct)
             || jsonQueryExpression.StructuralType is IComplexType complex
                 && complex.GetComplexProperties().Any() && !jsonQueryExpression.IsCollection)
         {
@@ -1410,7 +1458,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         var alias = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager.GenerateTableAlias("json");
         var rows = new ClickHouseUnnestExpression(alias, array, JsonArrayValue, withOrdinality: true);
         var element = CreateSelect(jsonQueryExpression, rows, JsonArrayOrdinal, typeof(int), intMapping);
-        if (jsonQueryExpression.StructuralType is IEntityType && !ownedGroupedSum && !ownedOrderedElement && !ownedProjectedDistinct)
+        if (jsonQueryExpression.StructuralType is IEntityType
+            && !ownedGroupedSum && !ownedOrderedElement && !ownedSkippedElement && !ownedProjectedDistinct)
         {
             element.AppendOrdering(new OrderingExpression(
                 element.CreateColumnExpression(rows, JsonArrayOrdinal, typeof(int), intMapping, columnNullable: false),
@@ -1452,7 +1501,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             properties[new ProjectionMember().Append(new JsonProjectionMember(jsonName))] = nestedJson;
         }
 
-        if (ownedProjectedDistinct && jsonQueryExpression.StructuralType is IEntityType projectedEntity)
+        if ((ownedProjectedDistinct || ownedSkippedElement) && jsonQueryExpression.StructuralType is IEntityType projectedEntity)
         {
             foreach (var navigation in projectedEntity.GetNavigationsInHierarchy()
                          .Where(n => n.ForeignKey.IsOwnership && n.ForeignKey.PrincipalToDependent == n && n.TargetEntityType.IsMappedToJson()))
