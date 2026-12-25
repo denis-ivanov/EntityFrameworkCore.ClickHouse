@@ -417,12 +417,6 @@ VALUES(
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_nested_collection_anonymous_projection_in_projection(bool async)
-    {
-        await base.Json_nested_collection_anonymous_projection_in_projection(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Json_branch_collection_distinct_and_other_collection(bool async)
     {
         await base.Json_branch_collection_distinct_and_other_collection(async);
@@ -438,12 +432,6 @@ VALUES(
     public override async Task Json_collection_SelectMany_AsNoTrackingWithIdentityResolution(bool async)
     {
         await base.Json_collection_SelectMany_AsNoTrackingWithIdentityResolution(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_nested_collection_anonymous_projection_in_projection_NoTrackingWithIdentityResolution(bool async)
-    {
-        await base.Json_nested_collection_anonymous_projection_in_projection_NoTrackingWithIdentityResolution(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -474,12 +462,6 @@ VALUES(
     public override async Task Json_projection_second_element_projected_before_owner_as_well_as_root_AsNoTrackingWithIdentityResolution(bool async)
     {
         await base.Json_projection_second_element_projected_before_owner_as_well_as_root_AsNoTrackingWithIdentityResolution(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_projection_using_queryable_methods_on_top_of_JSON_collection_AsNoTrackingWithIdentityResolution(bool async)
-    {
-        await base.Json_projection_using_queryable_methods_on_top_of_JSON_collection_AsNoTrackingWithIdentityResolution(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -561,12 +543,6 @@ VALUES(
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_collection_Where_ElementAt(bool async)
-    {
-        await base.Json_collection_Where_ElementAt(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Json_collection_OrderByDescending_Skip_ElementAt(bool async)
     {
         await base.Json_collection_OrderByDescending_Skip_ElementAt(async);
@@ -576,12 +552,6 @@ VALUES(
     public override async Task Json_collection_Distinct_Count_with_predicate(bool async)
     {
         await base.Json_collection_Distinct_Count_with_predicate(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_collection_within_collection_Count(bool async)
-    {
-        await base.Json_collection_within_collection_Count(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -609,30 +579,6 @@ VALUES(
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_nested_collection_filter_in_projection(bool async)
-    {
-        await base.Json_nested_collection_filter_in_projection(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_collection_skip_take_in_projection(bool async)
-    {
-        await base.Json_collection_skip_take_in_projection(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_collection_skip_take_in_projection_project_into_anonymous_type(bool async)
-    {
-        await base.Json_collection_skip_take_in_projection_project_into_anonymous_type(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_collection_skip_take_in_projection_with_json_reference_access_as_final_operation(bool async)
-    {
-        await base.Json_collection_skip_take_in_projection_with_json_reference_access_as_final_operation(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Json_collection_distinct_in_projection(bool async)
     {
         await base.Json_collection_distinct_in_projection(async);
@@ -648,18 +594,6 @@ VALUES(
     public override async Task Json_collection_leaf_filter_in_projection(bool async)
     {
         await base.Json_collection_leaf_filter_in_projection(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_multiple_collection_projections(bool async)
-    {
-        await base.Json_multiple_collection_projections(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_leaf_collection_distinct_and_other_collection(bool async)
-    {
-        await base.Json_leaf_collection_distinct_and_other_collection(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -696,17 +630,5 @@ VALUES(
     public override async Task Json_all_types_projection_individual_properties(bool async)
     {
         await base.Json_all_types_projection_individual_properties(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_predicate_on_byte_array(bool async)
-    {
-        await base.Json_predicate_on_byte_array(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Json_nested_collection_anonymous_projection_of_primitives_in_projection_NoTrackingWithIdentityResolution(bool async)
-    {
-        await base.Json_nested_collection_anonymous_projection_of_primitives_in_projection_NoTrackingWithIdentityResolution(async);
     }
 }
