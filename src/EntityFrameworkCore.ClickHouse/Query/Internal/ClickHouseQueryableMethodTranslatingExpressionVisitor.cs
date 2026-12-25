@@ -50,9 +50,9 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
 
     protected override Expression VisitMethodCall(MethodCallExpression methodCallExpression)
     {
-        if (TryTranslateArrayFirstMethodCall(methodCallExpression) is { } first)
+        if (TryTranslateArrayElementMethodCall(methodCallExpression) is { } arrayElement)
         {
-            return first;
+            return arrayElement;
         }
 
         var source = methodCallExpression.Arguments.FirstOrDefault();
@@ -113,10 +113,12 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         }
     }
 
-    private Expression? TryTranslateArrayFirstMethodCall(MethodCallExpression methodCallExpression)
+    private Expression? TryTranslateArrayElementMethodCall(MethodCallExpression methodCallExpression)
     {
         if (methodCallExpression.Method.DeclaringType != typeof(Queryable)
-            || methodCallExpression.Method.Name is not (nameof(Queryable.First) or nameof(Queryable.FirstOrDefault))
+            || methodCallExpression.Method.Name is not (
+                nameof(Queryable.First) or nameof(Queryable.FirstOrDefault)
+                or nameof(Queryable.Last) or nameof(Queryable.LastOrDefault))
             || methodCallExpression.Arguments.Count is < 1 or > 2)
         {
             return null;
@@ -169,17 +171,18 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             return null;
         }
 
-        var translatedFirst = TranslateArrayFirst(
+        var translatedArrayElement = TranslateArrayElement(
             source,
             predicate,
             methodCallExpression.Type,
-            methodCallExpression.Method.Name == nameof(Queryable.FirstOrDefault));
-        if (translatedFirst is null)
+            methodCallExpression.Method.Name is nameof(Queryable.FirstOrDefault) or nameof(Queryable.LastOrDefault),
+            methodCallExpression.Method.Name is nameof(Queryable.Last) or nameof(Queryable.LastOrDefault));
+        if (translatedArrayElement is null)
         {
             return null;
         }
 
-        return translatedFirst;
+        return translatedArrayElement;
     }
 
     private static (MemberInfo Key, MemberInfo Value)? TryGetOwnedOrderedElement(MethodCallExpression call)
@@ -1735,11 +1738,16 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
 
     protected override ShapedQueryExpression? TranslateFirstOrDefault(
         ShapedQueryExpression source, LambdaExpression? predicate, Type returnType, bool returnDefault)
-        => TranslateArrayFirst(source, predicate, returnType, returnDefault)
+        => TranslateArrayElement(source, predicate, returnType, returnDefault, last: false)
             ?? base.TranslateFirstOrDefault(source, predicate, returnType, returnDefault);
 
-    private ShapedQueryExpression? TranslateArrayFirst(
+    protected override ShapedQueryExpression? TranslateLastOrDefault(
         ShapedQueryExpression source, LambdaExpression? predicate, Type returnType, bool returnDefault)
+        => TranslateArrayElement(source, predicate, returnType, returnDefault, last: true)
+            ?? base.TranslateLastOrDefault(source, predicate, returnType, returnDefault);
+
+    private ShapedQueryExpression? TranslateArrayElement(
+        ShapedQueryExpression source, LambdaExpression? predicate, Type returnType, bool returnDefault, bool last)
     {
         if (predicate is null
             || !TryGetUnnestArray(source, out var array)
@@ -1762,7 +1770,9 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         }
 
         SqlExpression result = sql.Function(
-            returnDefault ? "arrayFirstOrNull" : "arrayFirst",
+            last
+                ? returnDefault ? "arrayLastOrNull" : "arrayLast"
+                : returnDefault ? "arrayFirstOrNull" : "arrayFirst",
             [lambda, array], nullable: true, [false, true], nullableResultType, elementMapping);
         if (returnDefault && nullableResultType != returnType)
         {

@@ -608,6 +608,38 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
+    [Fact]
+    public virtual async Task Column_collection_Last_with_predicate()
+    {
+        await AssertQuery(
+            ss => ss.Set<PrimitiveCollectionsEntity>().Where(c => c.Ints.Any(x => x > 10) && c.Ints.Last(x => x > 10) > 10));
+
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE arrayExists((x) -> x > 10, p."Ints") = 1 AND arrayLast((x0) -> x0 > 10, p."Ints") > 10
+            """);
+    }
+
+    [Fact]
+    public virtual async Task Column_collection_LastOrDefault_with_predicate()
+    {
+        await AssertQuery(
+            ss => ss.Set<PrimitiveCollectionsEntity>().Where(
+                c => c.NullableInts.Length > 0 && c.NullableInts.LastOrDefault(x => x > 10) == 11));
+
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE notEmpty(p."NullableInts") AND arrayLastOrNull((x) -> CASE
+                WHEN x > 10 THEN 1
+                ELSE 0
+            END, p."NullableInts") = 11
+            """);
+    }
+
     public override async Task Parameter_collection_in_subquery_Union_another_parameter_collection_as_compiled_query()
     {
         var compiledQuery = EF.CompileQuery((PrimitiveCollectionsContext context, int[] ints1, int[] ints2)
