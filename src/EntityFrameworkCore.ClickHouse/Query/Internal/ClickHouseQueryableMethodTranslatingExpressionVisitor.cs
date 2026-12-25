@@ -1613,6 +1613,40 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         return base.TranslateSum(source, selector, resultType);
     }
 
+    protected override ShapedQueryExpression? TranslateAverage(ShapedQueryExpression source, LambdaExpression? selector, Type resultType)
+    {
+        if (TryGetUnnestArray(source, out var array) &&
+            IsUnnestInNaturalOrder(source, out _, out _) &&
+            RelationalDependencies.TypeMappingSource.FindMapping(resultType) is { } resultMapping)
+        {
+            SqlExpression[] arguments;
+            bool[] argumentsPropagateNullability;
+            if (selector is null)
+            {
+                arguments = [array];
+                argumentsPropagateNullability = [true];
+            }
+            else if (TryTranslateArraySelector(source, selector, out var lambda))
+            {
+                arguments = [lambda, array];
+                argumentsPropagateNullability = [false, true];
+            }
+            else
+            {
+                return base.TranslateAverage(source, selector, resultType);
+            }
+
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var average = sql.Function("arrayAvg", arguments, nullable: true, argumentsPropagateNullability, resultType, resultMapping);
+            var select = new SelectExpression(average, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+            return source.Update(
+                select,
+                new ProjectionBindingExpression(select, new ProjectionMember(), resultType));
+        }
+
+        return base.TranslateAverage(source, selector, resultType);
+    }
+
     private static ShapedQueryExpression? ProjectSubqueryOrdering(ShapedQueryExpression? query)
     {
         if (query?.QueryExpression is SelectExpression { Orderings.Count: > 0 } select

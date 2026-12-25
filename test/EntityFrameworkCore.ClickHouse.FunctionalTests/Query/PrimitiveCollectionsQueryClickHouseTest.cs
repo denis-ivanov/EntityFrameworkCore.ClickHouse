@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 #endif
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -545,6 +546,34 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
             FROM "PrimitiveCollectionsEntity" AS p
             WHERE arraySum((x) -> x + 3, p."Ints") = 254
+            """);
+    }
+
+    [Fact]
+    public virtual async Task Collection_column_avg()
+    {
+        await AssertQuery(
+            ss => ss.Set<PrimitiveCollectionsEntity>().Where(c => c.Ints.Length > 0 && c.Ints.Average().Equals(41.0)));
+
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE notEmpty(p."Ints") AND arrayAvg(p."Ints") = 41.0::Float64
+            """);
+    }
+
+    [Fact]
+    public virtual async Task Collection_column_avg_with_selector()
+    {
+        await AssertQuery(
+            ss => ss.Set<PrimitiveCollectionsEntity>().Where(c => c.Ints.Length > 0 && c.Ints.Average(x => x + 3).Equals(44.0)));
+
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE notEmpty(p."Ints") AND arrayAvg((x) -> x + 3, p."Ints") = 44.0::Float64
             """);
     }
 
