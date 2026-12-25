@@ -12,16 +12,19 @@ public class DateTimeTranslationsClickHouseTest : DateTimeTranslationsTestBase<B
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
     }
 
+#if NET10_0
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task TimeOfDay()
+    {
+        await base.TimeOfDay();
+    }
+
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task subtract_and_TotalDays() => base.subtract_and_TotalDays();
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Date() => base.Date();
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task TimeOfDay() => base.TimeOfDay();
-
-#if NET10_0
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task AddYear() => base.AddYear();
 

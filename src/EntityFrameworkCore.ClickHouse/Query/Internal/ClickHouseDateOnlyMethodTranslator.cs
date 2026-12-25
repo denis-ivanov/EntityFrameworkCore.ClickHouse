@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -14,15 +15,17 @@ public class ClickHouseDateOnlyMethodTranslator : IMethodCallTranslator
     private static readonly MethodInfo AddMonths = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.AddMonths), [typeof(int)])!;
     private static readonly MethodInfo AddYears = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.AddYears), [typeof(int)])!;
     private static readonly MethodInfo FromDateTime = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.FromDateTime), [typeof(DateTime)])!;
-    private static readonly MethodInfo ToDateTimeWithTimeOnly = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.ToDateTime), [typeof(TimeOnly)])!;
+    private static readonly MethodInfo ToDateTime = typeof(DateOnly).GetRuntimeMethod(nameof(DateOnly.ToDateTime), [typeof(TimeOnly)])!;
 
     private static readonly Type DateFunctions = typeof(ClickHouseDateDbFunctionsExtensions);
 
     private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
+    private readonly IRelationalTypeMappingSource _typeMappings;
 
-    public ClickHouseDateOnlyMethodTranslator(ClickHouseSqlExpressionFactory sqlExpressionFactory)
+    public ClickHouseDateOnlyMethodTranslator(ClickHouseSqlExpressionFactory sqlExpressionFactory, IRelationalTypeMappingSource typeMappings)
     {
         _sqlExpressionFactory = sqlExpressionFactory;
+        _typeMappings = typeMappings;
     }
 
     public SqlExpression? Translate(
@@ -67,39 +70,49 @@ public class ClickHouseDateOnlyMethodTranslator : IMethodCallTranslator
         if (method == FromDateTime)
         {
             return _sqlExpressionFactory.Function(
-                name: "toDate",
+                name: "toDate32",
                 arguments: [arguments[0]],
                 nullable: true,
                 argumentsPropagateNullability: [true],
                 returnType: method.ReturnType);
         }
 
-        if (method == ToDateTimeWithTimeOnly && instance is not null)
+        if (method == ToDateTime && instance is not null)
         {
             var dateOnlyExpression = instance;
             var timeOnlyExpression = arguments[0];
             SqlExpression? totalNanosecondsExpression = null;
 
-            switch (timeOnlyExpression.TypeMapping?.StoreTypeNameBase)
+            if (timeOnlyExpression is SqlConstantExpression { Value: TimeOnly constantTime })
             {
-                case "Time":
-                    totalNanosecondsExpression = _sqlExpressionFactory.Multiply(
-                        _sqlExpressionFactory.ToInt64(timeOnlyExpression),
-                        _sqlExpressionFactory.Constant(1000000000L, typeof(long)));
-                    break;
+                totalNanosecondsExpression = _sqlExpressionFactory.Constant(
+                    constantTime.Ticks * 100L,
+                    typeof(long),
+                    _typeMappings.FindMapping(typeof(long)));
+            }
+            else
+            {
+                switch (timeOnlyExpression.TypeMapping?.StoreTypeNameBase)
+                {
+                    case "Time":
+                        totalNanosecondsExpression = _sqlExpressionFactory.Multiply(
+                            _sqlExpressionFactory.ToInt64(timeOnlyExpression),
+                            _sqlExpressionFactory.Constant(1000000000L, typeof(long)));
+                        break;
 
-                case "Time64":
-                    var floatSeconds = _sqlExpressionFactory.ToFloat64(timeOnlyExpression);
+                    case "Time64":
+                        var floatSeconds = _sqlExpressionFactory.ToFloat64(timeOnlyExpression);
 
-                    var nanosFloat = _sqlExpressionFactory.Multiply(
-                        floatSeconds,
-                        _sqlExpressionFactory.Constant(1000000000.0, typeof(double)));
+                        var nanosFloat = _sqlExpressionFactory.Multiply(
+                            floatSeconds,
+                            _sqlExpressionFactory.Constant(1000000000.0, typeof(double)));
 
-                    totalNanosecondsExpression = _sqlExpressionFactory.ToInt64(nanosFloat);
-                    break;
+                        totalNanosecondsExpression = _sqlExpressionFactory.ToInt64(nanosFloat);
+                        break;
 
-                default:
-                    return null;
+                    default:
+                        return null;
+                }
             }
 
             return _sqlExpressionFactory.AddNanoseconds(

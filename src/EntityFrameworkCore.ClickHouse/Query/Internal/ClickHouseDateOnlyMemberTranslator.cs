@@ -12,12 +12,13 @@ public class ClickHouseDateOnlyMemberTranslator : IMemberTranslator
     private static readonly PropertyInfo Day = typeof(DateOnly).GetRuntimeProperty(nameof(DateOnly.Day))!;
     private static readonly PropertyInfo DayNumber = typeof(DateOnly).GetRuntimeProperty(nameof(DateOnly.DayNumber))!;
     private static readonly PropertyInfo DayOfYear = typeof(DateOnly).GetRuntimeProperty(nameof(DateOnly.DayOfYear))!;
+    private static readonly PropertyInfo DayOfWeek = typeof(DateOnly).GetRuntimeProperty(nameof(DateOnly.DayOfWeek))!;
     private static readonly PropertyInfo Month = typeof(DateOnly).GetRuntimeProperty(nameof(DateOnly.Month))!;
     private static readonly PropertyInfo Year = typeof(DateOnly).GetRuntimeProperty(nameof(DateOnly.Year))!;
 
-    private readonly ISqlExpressionFactory _sqlExpressionFactory;
+    private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
 
-    public ClickHouseDateOnlyMemberTranslator(ISqlExpressionFactory sqlExpressionFactory)
+    public ClickHouseDateOnlyMemberTranslator(ClickHouseSqlExpressionFactory sqlExpressionFactory)
     {
         _sqlExpressionFactory = sqlExpressionFactory;
     }
@@ -34,26 +35,41 @@ public class ClickHouseDateOnlyMemberTranslator : IMemberTranslator
                 returnType);
         }
 
-        if (member == DayNumber)
+        if (member == DayNumber && instance is not null)
         {
-            return _sqlExpressionFactory.Function(
-                "toRelativeDayNum",
-                [instance!],
+            var toDaysSinceYearZero = _sqlExpressionFactory.Function(
+                name: "toDaysSinceYearZero",
+                arguments: [instance],
                 nullable: true,
                 argumentsPropagateNullability: [true],
-                returnType);
+                returnType: typeof(uint));
+
+            var days366 = _sqlExpressionFactory.Constant(366U, typeof(uint));
+            var subtracted = _sqlExpressionFactory.Subtract(toDaysSinceYearZero, days366);
+            
+            return _sqlExpressionFactory.ToInt32(subtracted);
         }
         
         if (member == DayOfYear)
         {
             return _sqlExpressionFactory.Function(
-                "toDayOfYear",
-                [instance!],
+                name: "toDayOfYear",
+                arguments: [instance!],
                 nullable: true,
                 argumentsPropagateNullability: [true],
                 returnType);
         }
-        
+
+        if (member == DayOfWeek)
+        {
+            return _sqlExpressionFactory.Function(
+                name: "toDayOfWeek",
+                arguments: [instance!],
+                nullable: true,
+                argumentsPropagateNullability: [true],
+                returnType);
+        }
+
         if (member == Month)
         {
             return _sqlExpressionFactory.Function(

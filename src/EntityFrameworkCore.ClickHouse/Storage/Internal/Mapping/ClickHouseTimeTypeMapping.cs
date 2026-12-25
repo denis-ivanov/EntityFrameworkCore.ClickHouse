@@ -56,11 +56,18 @@ public class ClickHouseTimeTypeMapping : RelationalTypeMapping
 
     protected override string GenerateNonNullSqlLiteral(object value)
     {
-        return value switch
+        var timeAsString = value switch
         {
             TimeSpan ts => "'" + ToClickHouseTime(ts, Precision ?? MaxPrecision) + "'",
             TimeOnly to => "'" + ToClickHouseTime(to, Precision ?? MaxPrecision) + "'",
             _ => throw new ArgumentException("Argument type must be TimeSpan or TimeOnly", nameof(value))
+        };
+
+        return StoreTypeNameBase switch
+        {
+            "Time" => $"toTime({timeAsString})",
+            "Time64" => $"toTime64({timeAsString}, {Precision ?? MaxPrecision})",
+            _ => throw new ArgumentException($"StoreTypeNameBase must be 'Time' or 'Time64', but was '{StoreTypeNameBase}'", nameof(StoreTypeNameBase))
         };
     }
 

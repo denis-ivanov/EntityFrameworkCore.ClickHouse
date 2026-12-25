@@ -1,5 +1,6 @@
 ﻿using ClickHouse.EntityFrameworkCore.Query.Expressions;
 using ClickHouse.EntityFrameworkCore.Query.Expressions.Internal;
+using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -1287,19 +1288,19 @@ public class ClickHouseSqlExpressionFactory : SqlExpressionFactory
         }
 
         var numTypeMapping = num.TypeMapping;
-        
-        if (numTypeMapping?.StoreTypeNameBase != "Int8" &&
-            numTypeMapping?.StoreTypeNameBase != "Int16" &&
-            numTypeMapping?.StoreTypeNameBase != "Int32" &&
-            numTypeMapping?.StoreTypeNameBase != "Int64" &&
-            numTypeMapping?.StoreTypeNameBase != "Int128" &&
-            numTypeMapping?.StoreTypeNameBase != "UInt8" &&
-            numTypeMapping?.StoreTypeNameBase != "UInt16" &&
-            numTypeMapping?.StoreTypeNameBase != "UInt32" &&
-            numTypeMapping?.StoreTypeNameBase != "UInt64" &&
-            numTypeMapping?.StoreTypeNameBase != "UInt128" &&
-            numTypeMapping?.StoreTypeNameBase != "Float32" &&
-            numTypeMapping?.StoreTypeNameBase != "Float64")
+
+        if (numTypeMapping is not ClickHouseInt8TypeMapping &&
+            numTypeMapping is not ClickHouseInt16TypeMapping &&
+            numTypeMapping is not ClickHouseInt32TypeMapping &&
+            numTypeMapping is not ClickHouseInt64TypeMapping &&
+            numTypeMapping is not ClickHouseInt128TypeMapping &&
+            numTypeMapping is not ClickHouseByteTypeMapping &&
+            numTypeMapping is not ClickHouseUInt16TypeMapping &&
+            numTypeMapping is not ClickHouseUInt16TypeMapping &&
+            numTypeMapping is not ClickHouseUInt64TypeMapping &&
+            numTypeMapping is not ClickHouseUInt128TypeMapping &&
+            numTypeMapping is not ClickHouseFloat32TypeMapping &&
+            numTypeMapping is not ClickHouseFloat64TypeMapping)
         {
             throw new InvalidOperationException("Num type mapping must be (U)Int* or Float*, actual is " +
                 (numTypeMapping is null ? "null" : numTypeMapping.StoreTypeNameBase));

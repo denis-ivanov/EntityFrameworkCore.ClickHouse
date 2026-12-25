@@ -90,20 +90,20 @@ public class DateOnlyTranslationsClickHouseTest : DateOnlyTranslationsTestBase<B
     {
         await base.ToDateTime_with_complex_TimeOnly();
     }
-#endif
+    
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override Task DayNumber() => base.DayNumber();
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override Task DayNumber_subtraction() => base.DayNumber_subtraction();
+    
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task DayOfWeek() => base.DayOfWeek();
-
+    
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task ToDateTime_property_with_constant_TimeOnly() => base.ToDateTime_property_with_constant_TimeOnly();
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task DayNumber_subtraction() => base.DayNumber_subtraction();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task FromDateTime_compared_to_property() => base.FromDateTime_compared_to_property();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task DayNumber() => base.DayNumber();
+    public override async Task FromDateTime_compared_to_property() => await base.FromDateTime_compared_to_property();
+#endif
 }
