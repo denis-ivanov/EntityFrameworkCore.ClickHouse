@@ -22,22 +22,22 @@ public class ClickHouseDateTimeMemberTranslator : IMemberTranslator
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Second))!, Tuple.Create("toSecond", true) },
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Millisecond))!, Tuple.Create("toMillisecond", true) },
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.DayOfWeek))!, Tuple.Create("toDayOfWeek", false) },
-        { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Date))!, Tuple.Create("toDate", false) },
-        { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.TimeOfDay))!, Tuple.Create("toTime", false) }
     };
 
     private static readonly Dictionary<PropertyInfo, string> ClassMembers = new()
     {
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.UtcNow))!, "UTCTimestamp" },
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Now))!, "now" },
-        { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Today))!, "today" },
+        { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Today))!, "today" }
     };
 
     private static readonly PropertyInfo Ticks = typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Ticks))!;
+    private static readonly PropertyInfo Date = typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Date))!;
+    private static readonly PropertyInfo TimeOfDay = typeof(DateTime).GetRuntimeProperty(nameof(DateTime.TimeOfDay))!;
 
-    private readonly ISqlExpressionFactory _sqlExpressionFactory;
+    private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
 
-    public ClickHouseDateTimeMemberTranslator(ISqlExpressionFactory sqlExpressionFactory)
+    public ClickHouseDateTimeMemberTranslator(ClickHouseSqlExpressionFactory sqlExpressionFactory)
     {
         _sqlExpressionFactory = sqlExpressionFactory;
     }
@@ -90,6 +90,30 @@ public class ClickHouseDateTimeMemberTranslator : IMemberTranslator
                 returnType: returnType);
         }
 
+        if (member == Date)
+        {
+            var toDateExpression = _sqlExpressionFactory.Function(
+                "toDate32",
+                [instance!],
+                nullable: true,
+                argumentsPropagateNullability: [true],
+                returnType);
+
+            return _sqlExpressionFactory.ToDateTime64(toDateExpression, 7);
+        }
+
+        if (member == TimeOfDay && instance is not null)
+        {
+            var scale = _sqlExpressionFactory.Constant((byte)7, typeof(byte));
+            
+            return _sqlExpressionFactory.Function(
+                name: "toTime64",
+                arguments: [instance, scale],
+                nullable: true,
+                argumentsPropagateNullability: [true, true],
+                returnType: typeof(TimeSpan));
+        }
+        
         return null;
     }
 }
