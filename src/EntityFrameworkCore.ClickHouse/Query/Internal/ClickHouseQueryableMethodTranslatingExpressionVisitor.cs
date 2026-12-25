@@ -672,6 +672,23 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         return false;
     }
 
+    private bool TryTranslateArraySelector(ShapedQueryExpression source, LambdaExpression selector, [NotNullWhen(true)] out ClickHouseLambdaExpression? lambda)
+    {
+        if (source.QueryExpression is SelectExpression collection
+            && TranslateLambdaExpression(source, selector) is { } selectorBody
+            && collection.GetProjection(new ProjectionBindingExpression(collection, new ProjectionMember(), selector.Parameters[0].Type)) is ColumnExpression column)
+        {
+            var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+            var argument = new ClickHouseLambdaParameterExpression(aliasManager.GenerateTableAlias("x"), column.Type, column.TypeMapping, column.IsNullable);
+            var body = (SqlExpression)ReplacingExpressionVisitor.Replace(column, argument, selectorBody);
+            lambda = new ClickHouseLambdaExpression([argument], body);
+            return true;
+        }
+
+        lambda = null;
+        return false;
+    }
+
     protected override ShapedQueryExpression TranslateConcat(ShapedQueryExpression source1, ShapedQueryExpression source2)
     {
         if (TryGetConcatArray(source1, out var first, allowEnumerableParameter: true)
@@ -1561,6 +1578,40 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
 
     protected override ShapedQueryExpression? TranslateThenBy(ShapedQueryExpression source, LambdaExpression keySelector, bool ascending)
         => ProjectSubqueryOrdering(base.TranslateThenBy(source, keySelector, ascending));
+
+    protected override ShapedQueryExpression? TranslateSum(ShapedQueryExpression source, LambdaExpression? selector, Type resultType)
+    {
+        if (TryGetUnnestArray(source, out var array)
+            && IsUnnestInNaturalOrder(source, out _, out _)
+            && RelationalDependencies.TypeMappingSource.FindMapping(resultType) is { } resultMapping)
+        {
+            SqlExpression[] arguments;
+            bool[] argumentsPropagateNullability;
+            if (selector is null)
+            {
+                arguments = [array];
+                argumentsPropagateNullability = [true];
+            }
+            else if (TryTranslateArraySelector(source, selector, out var lambda))
+            {
+                arguments = [lambda, array];
+                argumentsPropagateNullability = [false, true];
+            }
+            else
+            {
+                return base.TranslateSum(source, selector, resultType);
+            }
+
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var sum = sql.Function("arraySum", arguments, nullable: true, argumentsPropagateNullability, resultType, resultMapping);
+            var select = new SelectExpression(sum, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+            return source.Update(
+                select,
+                new ProjectionBindingExpression(select, new ProjectionMember(), resultType));
+        }
+
+        return base.TranslateSum(source, selector, resultType);
+    }
 
     private static ShapedQueryExpression? ProjectSubqueryOrdering(ShapedQueryExpression? query)
     {
