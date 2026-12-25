@@ -28,6 +28,22 @@ public static class ClickHouseDateDbFunctionsExtensions
     /// </summary>
     /// <param name="_">DbFunctions instance.</param>
     /// <param name="expr">Input value to convert.</param>
+    /// <typeparam name="TNumber"></typeparam>
+    /// <returns>Returns the converted input value.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// <see cref="ToDate{TNumber}(DbFunctions, TNumber)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.
+    /// </exception>
+    /// <remarks>https://clickhouse.com/docs/sql-reference/functions/type-conversion-functions#toDate</remarks>
+    public static DateOnly ToDate(this DbFunctions _, DateOnly expr)
+    {
+        throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDate)));
+    }
+
+    /// <summary>
+    /// Converts an input value to type Date. Supports conversion from String, FixedString, DateTime, or numeric types.
+    /// </summary>
+    /// <param name="_">DbFunctions instance.</param>
+    /// <param name="expr">Input value to convert.</param>
     /// <returns>Returns the converted input value.</returns>
     /// <exception cref="InvalidOperationException">
     /// <see cref="ToDate(DbFunctions, string)"/> is only intended for use via SQL translation as part of an EF Core LINQ query.
