@@ -1,4 +1,5 @@
 ﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using ClickHouse.EntityFrameworkCore.Extensions;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -15,7 +16,7 @@ public class JsonQueryClickHouseFixture : JsonQueryRelationalFixture
 
     public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
     {
-        return base.AddOptions(builder)
+        return base.AddOptions(builder.UseClickHouse(static options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)))
             .ConfigureWarnings(w => w
                 .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
                 .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));

@@ -23,11 +23,13 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
     private readonly RelationalSqlTranslatingExpressionVisitor _sqlTranslator;
     private bool _translatingDirectCount;
     private bool _translatingDistinctCount;
+    private bool _translatingOwnedCollectionAnyWithCount;
     private (MemberInfo Key, MemberInfo Value)? _translatingOwnedGroupedSum;
     private (MemberInfo Property, ExpressionType Operator, int Value)? _translatingOwnedFilteredCount;
     private (MemberInfo Key, MemberInfo Value)? _translatingOwnedOrderedElement;
     private bool _translatingOwnedSkippedElement;
     private bool _translatingProjectedOwnedDistinct;
+    private bool _translatingMultipleOwnedJsonCollectionProjections;
 
     public ClickHouseQueryableMethodTranslatingExpressionVisitor(
         QueryableMethodTranslatingExpressionVisitorDependencies dependencies,
@@ -44,7 +46,10 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         : base(parent)
     {
         _sqlTranslator = RelationalDependencies.RelationalSqlTranslatingExpressionVisitorFactory.Create(QueryCompilationContext, this);
+        _translatingOwnedCollectionAnyWithCount = parent._translatingOwnedCollectionAnyWithCount;
         _translatingOwnedSkippedElement = parent._translatingOwnedSkippedElement;
+        _translatingProjectedOwnedDistinct = parent._translatingProjectedOwnedDistinct;
+        _translatingMultipleOwnedJsonCollectionProjections = parent._translatingMultipleOwnedJsonCollectionProjections;
     }
 
     protected override QueryableMethodTranslatingExpressionVisitor CreateSubqueryVisitor()
@@ -87,21 +92,28 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
                     && type == typeof(EF));
         var previous = _translatingDirectCount;
         var previousDistinct = _translatingDistinctCount;
+        var previousOwnedCollectionAnyWithCount = _translatingOwnedCollectionAnyWithCount;
         var previousGroupedSum = _translatingOwnedGroupedSum;
         var previousFilteredCount = _translatingOwnedFilteredCount;
         var previousOrderedElement = _translatingOwnedOrderedElement;
         var previousSkippedElement = _translatingOwnedSkippedElement;
         var previousProjectedDistinct = _translatingProjectedOwnedDistinct;
+        var previousMultipleOwnedJsonCollectionProjections = _translatingMultipleOwnedJsonCollectionProjections;
+        var ownedSkippedElement = TryGetOwnedSkippedElement(methodCallExpression);
+        _translatingOwnedCollectionAnyWithCount = previousOwnedCollectionAnyWithCount
+            || IsOwnedCollectionAnyWithCount(methodCallExpression);
         _translatingDirectCount = previous || directCount;
         _translatingDistinctCount = previousDistinct || directCount && distinctCount;
         _translatingOwnedGroupedSum = TryGetOwnedGroupedSum(methodCallExpression) ?? previousGroupedSum;
         _translatingOwnedFilteredCount = TryGetOwnedFilteredCount(methodCallExpression) ?? previousFilteredCount;
         _translatingOwnedOrderedElement = TryGetOwnedOrderedElement(methodCallExpression) ?? previousOrderedElement;
-        _translatingOwnedSkippedElement = TryGetOwnedSkippedElement(methodCallExpression) || previousSkippedElement;
+        _translatingOwnedSkippedElement = ownedSkippedElement || previousSkippedElement;
         _translatingProjectedOwnedDistinct = previousProjectedDistinct
             || methodCallExpression.Method.IsGenericMethod
             && methodCallExpression.Method.GetGenericMethodDefinition() == QueryableMethods.Distinct
             && source is JsonQueryExpression { IsCollection: true, StructuralType: IEntityType };
+        _translatingMultipleOwnedJsonCollectionProjections = previousMultipleOwnedJsonCollectionProjections
+            || IsMultipleOwnedJsonCollectionProjection(methodCallExpression);
         try
         {
             return base.VisitMethodCall(methodCallExpression);
@@ -110,12 +122,78 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         {
             _translatingDirectCount = previous;
             _translatingDistinctCount = previousDistinct;
+            _translatingOwnedCollectionAnyWithCount = previousOwnedCollectionAnyWithCount;
             _translatingOwnedGroupedSum = previousGroupedSum;
             _translatingOwnedFilteredCount = previousFilteredCount;
             _translatingOwnedOrderedElement = previousOrderedElement;
             _translatingOwnedSkippedElement = previousSkippedElement;
             _translatingProjectedOwnedDistinct = previousProjectedDistinct;
+            _translatingMultipleOwnedJsonCollectionProjections = previousMultipleOwnedJsonCollectionProjections;
         }
+    }
+
+    private bool IsMultipleOwnedJsonCollectionProjection(MethodCallExpression call)
+    {
+        if (call.Method.DeclaringType != typeof(Queryable)
+            || call.Method.Name != nameof(Queryable.Select)
+            || call.Arguments.Count != 2
+            || call.Arguments[1] is not UnaryExpression { Operand: LambdaExpression selector })
+        {
+            return false;
+        }
+
+        var collectionNavigationNames = QueryCompilationContext.Model.GetEntityTypes()
+            .SelectMany(entityType => entityType.GetNavigations())
+            .Where(navigation => navigation.IsCollection
+                && navigation.ForeignKey.IsOwnership
+                && navigation.TargetEntityType.IsMappedToJson())
+            .Select(navigation => navigation.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        if (collectionNavigationNames.Count < 2)
+        {
+            return false;
+        }
+
+        var finder = new OwnedJsonCollectionProjectionFinder(collectionNavigationNames);
+        finder.Visit(selector.Body);
+        return finder.FoundCollectionCount > 1;
+    }
+
+    private sealed class OwnedJsonCollectionProjectionFinder : ExpressionVisitor
+    {
+        private readonly HashSet<string> _collectionNavigationNames;
+        private readonly HashSet<string> _foundCollectionNames = new(StringComparer.Ordinal);
+
+        public OwnedJsonCollectionProjectionFinder(HashSet<string> collectionNavigationNames)
+            => _collectionNavigationNames = collectionNavigationNames;
+
+        public int FoundCollectionCount => _foundCollectionNames.Count;
+
+        protected override Expression VisitMember(MemberExpression node)
+        {
+            if (_collectionNavigationNames.Contains(node.Member.Name))
+            {
+                _foundCollectionNames.Add(node.Member.Name);
+            }
+
+            return base.VisitMember(node);
+        }
+
+        protected override Expression VisitMethodCall(MethodCallExpression node)
+        {
+            if (node.Method.DeclaringType == typeof(EF)
+                && node.Method.Name == nameof(EF.Property)
+                && node.Arguments[^1] is ConstantExpression { Value: string name }
+                && _collectionNavigationNames.Contains(name))
+            {
+                _foundCollectionNames.Add(name);
+            }
+
+            return base.VisitMethodCall(node);
+        }
+
+        protected override Expression VisitExtension(Expression node)
+            => node;
     }
 
     private Expression? TryTranslateArrayElementMethodCall(MethodCallExpression methodCallExpression)
@@ -238,6 +316,13 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
 
     private static bool TryGetOwnedSkippedElement(MethodCallExpression call)
     {
+        var finder = new OwnedCollectionElementFinder();
+        finder.Visit(call);
+        if (finder.Found)
+        {
+            return true;
+        }
+
         if (call.Method.DeclaringType != typeof(Queryable)
             || call.Method.Name != nameof(Queryable.ElementAt)
             || call.Arguments is not
@@ -275,6 +360,121 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         return collection is JsonQueryExpression or MemberExpression
             || collection is MethodCallExpression { Method.DeclaringType: var declaringType, Method.Name: nameof(EF.Property) }
                 && declaringType == typeof(EF);
+    }
+
+    private sealed class OwnedCollectionElementFinder : ExpressionVisitor
+    {
+        public bool Found { get; private set; }
+
+        protected override Expression VisitMethodCall(MethodCallExpression node)
+        {
+            if (node.Method.DeclaringType == typeof(Queryable)
+                && node.Method.Name is nameof(Queryable.ElementAt) or nameof(Queryable.ElementAtOrDefault)
+                && node.Arguments.Count == 2
+                && IsOwnedCollectionSource(node.Arguments[0]))
+            {
+                Found = true;
+                return node;
+            }
+
+            if ((node.Method.DeclaringType == typeof(Queryable) || node.Method.DeclaringType == typeof(Enumerable))
+                && node.Method.Name is nameof(Queryable.Skip) or nameof(Queryable.Take)
+                && node.Arguments.Count == 2
+                && IsOwnedCollectionSource(node.Arguments[0]))
+            {
+                Found = true;
+                return node;
+            }
+
+            return Found ? node : base.VisitMethodCall(node);
+        }
+
+        protected override Expression VisitExtension(Expression node)
+            => node;
+    }
+
+    private static bool IsOwnedCollectionSource(Expression expression)
+    {
+        while (expression is MethodCallExpression methodCall
+               && (methodCall.Method.DeclaringType == typeof(Queryable)
+                   || methodCall.Method.DeclaringType == typeof(Enumerable))
+               && methodCall.Method.Name is nameof(Queryable.AsQueryable) or nameof(Queryable.Where)
+                   or nameof(Queryable.Select) or nameof(Queryable.OrderBy) or nameof(Queryable.OrderByDescending)
+                   or nameof(Queryable.ThenBy) or nameof(Queryable.ThenByDescending)
+                   or nameof(Queryable.Skip) or nameof(Queryable.Take))
+        {
+            expression = methodCall.Arguments[0];
+        }
+
+        return expression is JsonQueryExpression or MemberExpression
+            || expression is MethodCallExpression { Method.DeclaringType: var propertyDeclaringType, Method.Name: nameof(EF.Property) }
+                && propertyDeclaringType == typeof(EF);
+    }
+
+    private static bool IsOwnedCollectionAnyWithCount(MethodCallExpression call)
+    {
+        if (call.Method.DeclaringType != typeof(Queryable)
+            || call.Method.Name != nameof(Queryable.Any)
+            || call.Arguments.Count != 2
+            || !IsOwnedCollectionSource(call.Arguments[0])
+            || call.Arguments[1] is not UnaryExpression { Operand: LambdaExpression predicate })
+        {
+            return false;
+        }
+
+        var finder = new OwnedCollectionCountFinder(predicate.Parameters[0]);
+        finder.Visit(predicate.Body);
+        return finder.Found;
+    }
+
+    private sealed class OwnedCollectionCountFinder : ExpressionVisitor
+    {
+        private readonly ParameterExpression _owner;
+
+        public OwnedCollectionCountFinder(ParameterExpression owner)
+            => _owner = owner;
+
+        public bool Found { get; private set; }
+
+        protected override Expression VisitMethodCall(MethodCallExpression node)
+        {
+            if (node.Method.IsGenericMethod
+                && node.Method.GetGenericMethodDefinition() == QueryableMethods.CountWithoutPredicate
+                && IsOwnedCollectionSource(node.Arguments[0]))
+            {
+                var parameterFinder = new ParameterFinder(_owner);
+                parameterFinder.Visit(node.Arguments[0]);
+                if (parameterFinder.Found)
+                {
+                    Found = true;
+                    return node;
+                }
+            }
+
+            return Found ? node : base.VisitMethodCall(node);
+        }
+
+        protected override Expression VisitExtension(Expression node)
+            => node;
+    }
+
+    private sealed class ParameterFinder : ExpressionVisitor
+    {
+        private readonly ParameterExpression _parameter;
+
+        public ParameterFinder(ParameterExpression parameter)
+            => _parameter = parameter;
+
+        public bool Found { get; private set; }
+
+        protected override Expression VisitParameter(ParameterExpression node)
+        {
+            Found |= node == _parameter;
+            return node;
+        }
+
+        protected override Expression VisitExtension(Expression node)
+            => node;
     }
 
     private static (MemberInfo Property, ExpressionType Operator, int Value)? TryGetOwnedFilteredCount(MethodCallExpression call)
@@ -765,6 +965,15 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             return source;
         }
 
+        if (TryTranslateOwnedJsonArrayLambda(source, predicate, out var ownedSelect, out var ownedUnnest, out var ownedLambda))
+        {
+            var filteredArray = RelationalDependencies.SqlExpressionFactory.Function(
+                "arrayFilter", [ownedLambda, ownedUnnest.Array], nullable: true, [false, true],
+                ownedUnnest.Array.Type, ownedUnnest.Array.TypeMapping);
+            ownedSelect.SetTables([ownedUnnest.Update(filteredArray)]);
+            return source;
+        }
+
         if (TryGetUnnestArray(source, out var array)
             && IsUnnestInNaturalOrder(source, out var select, out var unnest)
             && TryTranslateArrayPredicate(source, predicate, out var lambda))
@@ -1113,7 +1322,7 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
 
     private SqlExpression? TryCreateOwnedDistinctArray(IEntityType entity, SqlFunctionExpression array, bool retainJson = false)
     {
-        if (entity.GetComplexProperties().Any() || array.Arguments.Skip(1).Any(a => a is not SqlConstantExpression))
+        if (array.Arguments.Skip(1).Any(a => a is not SqlConstantExpression))
         {
             return null;
         }
@@ -1146,7 +1355,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
 
             var mapping = property.FindRelationalTypeMapping();
             if (mapping is null || mapping.Converter is not null && mapping.ElementTypeMapping is null
-                || mapping.ElementTypeMapping is not null && mapping.StoreType != "String")
+                || mapping.ElementTypeMapping is not null && mapping.StoreType != "String"
+                    && mapping is not ClickHouseArrayTypeMapping)
             {
                 return null;
             }
@@ -1163,6 +1373,17 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
                     mapping, nullable: true));
                 valueMappings.Add(mapping);
             }
+        }
+
+        foreach (var complexProperty in entity.GetComplexProperties())
+        {
+            if (complexProperty.ComplexType.GetJsonPropertyName() is not { } name)
+            {
+                return null;
+            }
+
+            values.Add(ExtractJson(name));
+            valueMappings.Add(stringMapping);
         }
 
         foreach (var navigation in entity.GetNavigationsInHierarchy()
@@ -1409,10 +1630,13 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         var ownedOrderedElement = CanTranslateOwnedOrderedElement(jsonQueryExpression);
         var ownedSkippedElement = _translatingOwnedSkippedElement
             && jsonQueryExpression.StructuralType is IEntityType && jsonQueryExpression.IsCollection;
+        var ownedCollectionAnyWithCount = _translatingOwnedCollectionAnyWithCount
+            && jsonQueryExpression.StructuralType is IEntityType && jsonQueryExpression.IsCollection;
         var ownedProjectedDistinct = _translatingProjectedOwnedDistinct && !_translatingDistinctCount
             && jsonQueryExpression.StructuralType is IEntityType && jsonQueryExpression.IsCollection
-            && jsonQueryExpression.JsonColumn is ColumnExpression { TypeMapping.StoreType: "String" }
-            && jsonQueryExpression.Path.Count == 0;
+            && jsonQueryExpression.JsonColumn is ColumnExpression { TypeMapping.StoreType: "String" or "Json" };
+        var ownedMultipleCollectionProjection = _translatingMultipleOwnedJsonCollectionProjections
+            && jsonQueryExpression.StructuralType is IEntityType && jsonQueryExpression.IsCollection;
         var ownedFilteredCount = _translatingOwnedFilteredCount is { } filtered
             && jsonQueryExpression.StructuralType is IEntityType entity
             && jsonQueryExpression.JsonColumn is ColumnExpression { TypeMapping.StoreType: "String" }
@@ -1423,7 +1647,9 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             && filteredProperty.FindRelationalTypeMapping() is { StoreType: "Int32", Converter: null };
         if (jsonQueryExpression.StructuralType is not IComplexType
             && (jsonQueryExpression.StructuralType is not IEntityType || !jsonQueryExpression.IsCollection
-                || !_translatingDirectCount && !ownedGroupedSum && !ownedFilteredCount && !ownedOrderedElement && !ownedSkippedElement && !ownedProjectedDistinct)
+                || !_translatingDirectCount && !_translatingOwnedCollectionAnyWithCount
+                    && !ownedGroupedSum && !ownedFilteredCount && !ownedOrderedElement && !ownedSkippedElement
+                    && !ownedProjectedDistinct && !ownedMultipleCollectionProjection)
             || jsonQueryExpression.StructuralType is IComplexType complex
                 && complex.GetComplexProperties().Any() && !jsonQueryExpression.IsCollection)
         {
@@ -1459,7 +1685,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         var rows = new ClickHouseUnnestExpression(alias, array, JsonArrayValue, withOrdinality: true);
         var element = CreateSelect(jsonQueryExpression, rows, JsonArrayOrdinal, typeof(int), intMapping);
         if (jsonQueryExpression.StructuralType is IEntityType
-            && !ownedGroupedSum && !ownedOrderedElement && !ownedSkippedElement && !ownedProjectedDistinct)
+            && !ownedGroupedSum && !ownedOrderedElement && !ownedSkippedElement && !ownedProjectedDistinct
+            && !ownedCollectionAnyWithCount)
         {
             element.AppendOrdering(new OrderingExpression(
                 element.CreateColumnExpression(rows, JsonArrayOrdinal, typeof(int), intMapping, columnNullable: false),
@@ -1501,7 +1728,8 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             properties[new ProjectionMember().Append(new JsonProjectionMember(jsonName))] = nestedJson;
         }
 
-        if ((ownedProjectedDistinct || ownedSkippedElement) && jsonQueryExpression.StructuralType is IEntityType projectedEntity)
+        if ((ownedProjectedDistinct || ownedSkippedElement || ownedCollectionAnyWithCount || ownedMultipleCollectionProjection)
+            && jsonQueryExpression.StructuralType is IEntityType projectedEntity)
         {
             foreach (var navigation in projectedEntity.GetNavigationsInHierarchy()
                          .Where(n => n.ForeignKey.IsOwnership && n.ForeignKey.PrincipalToDependent == n && n.TargetEntityType.IsMappedToJson()))
@@ -1556,6 +1784,31 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         ArgumentNullException.ThrowIfNull(count);
 
         var translation = _sqlTranslator.Translate(count);
+        if (_translatingOwnedSkippedElement
+            && TryGetOwnedJsonCollectionUnnest(source, out var ownedSelect, out var ownedUnnest)
+            && translation is not null)
+        {
+            var sql = RelationalDependencies.SqlExpressionFactory;
+            var sourceArray = ownedUnnest.Array;
+            SqlExpression offset = sql.Constant(1);
+            if (sourceArray is SqlFunctionExpression
+                {
+                    IsBuiltIn: true,
+                    Name: "arraySlice",
+                    Arguments: [var slicedSource, var slicedOffset]
+                })
+            {
+                sourceArray = slicedSource;
+                offset = slicedOffset;
+            }
+
+            var slicedArray = sql.Function(
+                "arraySlice", [sourceArray, offset, TranslateNonNegativeCount(translation)], nullable: true,
+                [true, false, false], ownedUnnest.Array.Type, ownedUnnest.Array.TypeMapping);
+            ownedSelect.SetTables([ownedUnnest.Update(slicedArray)]);
+            return source;
+        }
+
         if (TryGetUnnestArray(source, out var array)
             && IsUnnestInNaturalOrder(source, out var select, out var unnest)
             && translation is not null)
@@ -1597,6 +1850,14 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
 
     protected override ShapedQueryExpression? TranslateSkip(ShapedQueryExpression source, Expression count)
     {
+        if (_translatingOwnedSkippedElement
+            && TryGetOwnedJsonCollectionUnnest(source, out var ownedSelect, out var ownedUnnest)
+            && TranslateExpression(count) is { } ownedCount)
+        {
+            ownedSelect.SetTables([ownedUnnest.Update(TranslateArraySkip(ownedUnnest.Array, ownedCount))]);
+            return source;
+        }
+
         if (TryGetUnnestArray(source, out var array)
             && IsUnnestInNaturalOrder(source, out var select, out var unnest)
             && TranslateExpression(count) is { } translatedCount)
@@ -1644,8 +1905,209 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             "greatest", [count, zero], nullable: false, [false, false], count.Type, count.TypeMapping);
     }
 
+    private bool TryTranslateOwnedJsonOrderBy(ShapedQueryExpression source, LambdaExpression keySelector, bool ascending)
+    {
+        if (!TryTranslateOwnedJsonArrayLambda(source, keySelector, out var select, out var unnest, out var lambda))
+        {
+            return false;
+        }
+
+        var sortedArray = RelationalDependencies.SqlExpressionFactory.Function(
+            ascending ? "arraySort" : "arrayReverseSort", [lambda, unnest.Array],
+            nullable: true, [false, true], unnest.Array.Type, unnest.Array.TypeMapping);
+
+        select.SetTables([unnest.Update(sortedArray)]);
+        select.ClearOrdering();
+        select.AppendOrdering(new OrderingExpression(
+            select.CreateColumnExpression(
+                unnest, JsonArrayOrdinal, typeof(int), RelationalDependencies.TypeMappingSource.FindMapping(typeof(int))!,
+                columnNullable: false),
+            ascending: true));
+        return true;
+    }
+
+    private bool TryTranslateOwnedJsonArrayLambda(
+        ShapedQueryExpression source,
+        LambdaExpression lambdaExpression,
+        [NotNullWhen(true)] out SelectExpression? select,
+        [NotNullWhen(true)] out ClickHouseUnnestExpression? unnest,
+        [NotNullWhen(true)] out ClickHouseLambdaExpression? lambda)
+    {
+        if (!TryGetOwnedJsonCollectionUnnest(source, out select, out unnest)
+            || unnest.Array.TypeMapping?.ElementTypeMapping is not RelationalTypeMapping stringMapping
+            || stringMapping.ClrType != typeof(string)
+            || TranslateLambdaExpression(source, lambdaExpression) is not { } translatedLambda)
+        {
+            select = null;
+            unnest = null;
+            lambda = null;
+            return false;
+        }
+
+        var element = select.CreateColumnExpression(
+            unnest, unnest.ColumnName, typeof(string), stringMapping, columnNullable: false);
+        var body = ResolveProjectedColumns(translatedLambda, (SelectExpression)source.QueryExpression);
+        if (!JsonArrayElementReferenceFinder.Contains(body, element))
+        {
+            select = null;
+            unnest = null;
+            lambda = null;
+            return false;
+        }
+
+        var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
+        var item = new ClickHouseLambdaParameterExpression(
+            aliasManager.GenerateTableAlias("json_item"), typeof(string), stringMapping, nullable: false);
+        lambda = new ClickHouseLambdaExpression(
+            [item], (SqlExpression)new JsonArrayElementReplacingVisitor(element, item).Visit(body)!);
+        return true;
+    }
+
+    private static bool TryGetOwnedJsonCollectionUnnest(
+        ShapedQueryExpression source,
+        [NotNullWhen(true)] out SelectExpression? select,
+        [NotNullWhen(true)] out ClickHouseUnnestExpression? unnest)
+    {
+        if (source.ShaperExpression is RelationalStructuralTypeShaperExpression { StructuralType: IEntityType }
+            && source.QueryExpression is SelectExpression collectionSelect
+            && FindOwnedJsonCollectionUnnest(collectionSelect, out select, out unnest))
+        {
+            return true;
+        }
+
+        select = null;
+        unnest = null;
+        return false;
+    }
+
+    private static bool FindOwnedJsonCollectionUnnest(
+        SelectExpression select,
+        [NotNullWhen(true)] out SelectExpression? unnestSelect,
+        [NotNullWhen(true)] out ClickHouseUnnestExpression? unnest)
+    {
+        foreach (var table in select.Tables)
+        {
+            if (table is ClickHouseUnnestExpression { WithOrdinality: true } array)
+            {
+                unnestSelect = select;
+                unnest = array;
+                return true;
+            }
+
+            var nested = table is JoinExpressionBase join ? join.Table : table;
+            if (nested is SelectExpression nestedSelect
+                && FindOwnedJsonCollectionUnnest(nestedSelect, out unnestSelect, out unnest))
+            {
+                return true;
+            }
+        }
+
+        unnestSelect = null;
+        unnest = null;
+        return false;
+    }
+
+    private static SqlExpression ResolveProjectedColumns(SqlExpression expression, SelectExpression select)
+        => (SqlExpression)new ProjectedColumnResolvingVisitor(select).Visit(expression)!;
+
+    private sealed class ProjectedColumnResolvingVisitor : ExpressionVisitor
+    {
+        private readonly SelectExpression _root;
+
+        public ProjectedColumnResolvingVisitor(SelectExpression root)
+            => _root = root;
+
+        protected override Expression VisitExtension(Expression node)
+        {
+            if (node is ColumnExpression column
+                && TryFindProjection(_root, column.TableAlias, column.Name, out var projection))
+            {
+                return Visit(projection);
+            }
+
+            return base.VisitExtension(node);
+        }
+
+        private static bool TryFindProjection(
+            SelectExpression select, string tableAlias, string columnName, [NotNullWhen(true)] out SqlExpression? projection)
+        {
+            if (select.Alias == tableAlias
+                && select.Projection.FirstOrDefault(p => p.Alias == columnName) is { } selectedProjection)
+            {
+                projection = selectedProjection.Expression;
+                return true;
+            }
+
+            foreach (var table in select.Tables)
+            {
+                var nested = table is JoinExpressionBase join ? join.Table : table;
+                if (nested is SelectExpression nestedSelect
+                    && TryFindProjection(nestedSelect, tableAlias, columnName, out projection))
+                {
+                    return true;
+                }
+            }
+
+            projection = null;
+            return false;
+        }
+    }
+
+    private sealed class JsonArrayElementReferenceFinder : ExpressionVisitor
+    {
+        private readonly ColumnExpression _element;
+        private bool _found;
+
+        private JsonArrayElementReferenceFinder(ColumnExpression element)
+            => _element = element;
+
+        public static bool Contains(SqlExpression expression, ColumnExpression element)
+        {
+            var finder = new JsonArrayElementReferenceFinder(element);
+            finder.Visit(expression);
+            return finder._found;
+        }
+
+        protected override Expression VisitExtension(Expression node)
+        {
+            if (node is ColumnExpression column
+                && column.TableAlias == _element.TableAlias
+                && column.Name == _element.Name)
+            {
+                _found = true;
+                return node;
+            }
+
+            return _found ? node : base.VisitExtension(node);
+        }
+    }
+
+    private sealed class JsonArrayElementReplacingVisitor : ExpressionVisitor
+    {
+        private readonly ColumnExpression _element;
+        private readonly ClickHouseLambdaParameterExpression _item;
+
+        public JsonArrayElementReplacingVisitor(ColumnExpression element, ClickHouseLambdaParameterExpression item)
+        {
+            _element = element;
+            _item = item;
+        }
+
+        protected override Expression VisitExtension(Expression node)
+            => node is ColumnExpression column
+                && column.TableAlias == _element.TableAlias
+                && column.Name == _element.Name
+                    ? _item
+                    : base.VisitExtension(node);
+    }
+
     protected override ShapedQueryExpression? TranslateOrderBy(ShapedQueryExpression source, LambdaExpression keySelector, bool ascending)
     {
+        if (TryTranslateOwnedJsonOrderBy(source, keySelector, ascending))
+        {
+            return source;
+        }
+
         if (keySelector.Body == keySelector.Parameters[0]
             && SharedTypeExtensions.IsInteger(keySelector.ReturnType)
             && (Nullable.GetUnderlyingType(keySelector.ReturnType) ?? keySelector.ReturnType) != typeof(char)
