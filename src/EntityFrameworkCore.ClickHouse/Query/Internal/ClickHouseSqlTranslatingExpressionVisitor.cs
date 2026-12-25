@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -35,6 +36,38 @@ public class ClickHouseSqlTranslatingExpressionVisitor : RelationalSqlTranslatin
 
     protected override Expression VisitMethodCall(MethodCallExpression methodCallExpression)
     {
+        if (methodCallExpression.Method.DeclaringType == typeof(Enumerable)
+            && methodCallExpression.Method.Name == nameof(Enumerable.FirstOrDefault)
+            && methodCallExpression.Arguments is
+            [
+                MethodCallExpression
+                {
+                    Method.DeclaringType: var reverseType,
+                    Method.Name: nameof(Enumerable.Reverse),
+                    Arguments: [var collection]
+                }
+            ]
+            && reverseType == typeof(Enumerable)
+            && Translate(collection) is SqlExpression { TypeMapping: ClickHouseArrayTypeMapping arrayMapping } array)
+        {
+            var sql = Dependencies.SqlExpressionFactory;
+            var reversed = sql.Function(
+                "arrayReverse", [array], nullable: true, [true], array.Type, array.TypeMapping);
+            return sql.Function(
+                "arrayElement", [reversed, sql.Constant(1)], nullable: true, [true, false],
+                methodCallExpression.Type, (RelationalTypeMapping?)arrayMapping.ElementTypeMapping);
+        }
+
+        if (methodCallExpression.Method.DeclaringType == typeof(Enumerable)
+            && methodCallExpression.Method.Name == nameof(Enumerable.Reverse)
+            && methodCallExpression.Method.IsGenericMethod
+            && methodCallExpression.Arguments is [var reverseCollection]
+            && Translate(reverseCollection) is SqlExpression { TypeMapping: ClickHouseArrayTypeMapping } reverseArray)
+        {
+            return Dependencies.SqlExpressionFactory.Function(
+                "arrayReverse", [reverseArray], nullable: true, [true], reverseArray.Type, reverseArray.TypeMapping);
+        }
+
 #if NET11_0_OR_GREATER
         if (methodCallExpression.Method.DeclaringType == typeof(RelationalDbFunctionsExtensions)
             && methodCallExpression.Method.Name == nameof(RelationalDbFunctionsExtensions.JsonPathExists)

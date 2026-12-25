@@ -1545,6 +1545,20 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         return ProjectSubqueryOrdering(base.TranslateOrderBy(source, keySelector, ascending));
     }
 
+    protected override ShapedQueryExpression? TranslateReverse(ShapedQueryExpression source)
+    {
+        if (TryGetUnnestArray(source, out var array)
+            && IsUnnestInNaturalOrder(source, out var select, out var unnest))
+        {
+            var reversed = RelationalDependencies.SqlExpressionFactory.Function(
+                "arrayReverse", [array], nullable: true, [true], array.Type, array.TypeMapping);
+            select.SetTables([unnest.Update(reversed)]);
+            return source;
+        }
+
+        return base.TranslateReverse(source);
+    }
+
     protected override ShapedQueryExpression? TranslateThenBy(ShapedQueryExpression source, LambdaExpression keySelector, bool ascending)
         => ProjectSubqueryOrdering(base.TranslateThenBy(source, keySelector, ascending));
 
