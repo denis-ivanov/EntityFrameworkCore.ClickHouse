@@ -50,6 +50,11 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
 
     protected override Expression VisitMethodCall(MethodCallExpression methodCallExpression)
     {
+        if (TryTranslateArrayFirstMethodCall(methodCallExpression) is { } first)
+        {
+            return first;
+        }
+
         var source = methodCallExpression.Arguments.FirstOrDefault();
         if (source is MethodCallExpression { Method.DeclaringType: var declaringType, Method.Name: nameof(Queryable.AsQueryable) } asQueryable
             && declaringType == typeof(Queryable))
@@ -106,6 +111,75 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
             _translatingOwnedOrderedElement = previousOrderedElement;
             _translatingProjectedOwnedDistinct = previousProjectedDistinct;
         }
+    }
+
+    private Expression? TryTranslateArrayFirstMethodCall(MethodCallExpression methodCallExpression)
+    {
+        if (methodCallExpression.Method.DeclaringType != typeof(Queryable)
+            || methodCallExpression.Method.Name is not (nameof(Queryable.First) or nameof(Queryable.FirstOrDefault))
+            || methodCallExpression.Arguments.Count is < 1 or > 2)
+        {
+            return null;
+        }
+
+        var sourceExpression = methodCallExpression.Arguments[0];
+        Expression? predicateExpression = null;
+        if (methodCallExpression.Arguments.Count == 2)
+        {
+            predicateExpression = methodCallExpression.Arguments[1];
+        }
+        else if (sourceExpression is MethodCallExpression whereCall
+                 && whereCall.Method.DeclaringType == typeof(Queryable)
+                 && whereCall.Method.Name == nameof(Queryable.Where)
+                 && whereCall.Arguments.Count == 2)
+        {
+            sourceExpression = whereCall.Arguments[0];
+            predicateExpression = whereCall.Arguments[1];
+        }
+
+        var predicate = predicateExpression switch
+        {
+            LambdaExpression predicateLambda => predicateLambda,
+            UnaryExpression { Operand: LambdaExpression quotedPredicateLambda } => quotedPredicateLambda,
+            _ => null
+        };
+        if (predicate is null)
+        {
+            return null;
+        }
+
+        if (sourceExpression is MethodCallExpression
+            { Method.DeclaringType: var declaringType, Method.Name: nameof(Queryable.AsQueryable) } asQueryable
+            && declaringType == typeof(Queryable))
+        {
+            sourceExpression = asQueryable.Arguments[0];
+        }
+
+        if (_sqlTranslator.Translate(sourceExpression) is not { } array)
+        {
+            return null;
+        }
+
+        var source = TranslatePrimitiveCollection(
+            array,
+            null,
+            ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager.GenerateTableAlias("array"));
+        if (source is null)
+        {
+            return null;
+        }
+
+        var translatedFirst = TranslateArrayFirst(
+            source,
+            predicate,
+            methodCallExpression.Type,
+            methodCallExpression.Method.Name == nameof(Queryable.FirstOrDefault));
+        if (translatedFirst is null)
+        {
+            return null;
+        }
+
+        return translatedFirst;
     }
 
     private static (MemberInfo Key, MemberInfo Value)? TryGetOwnedOrderedElement(MethodCallExpression call)
@@ -1657,6 +1731,55 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQ
         }
 
         return query;
+    }
+
+    protected override ShapedQueryExpression? TranslateFirstOrDefault(
+        ShapedQueryExpression source, LambdaExpression? predicate, Type returnType, bool returnDefault)
+        => TranslateArrayFirst(source, predicate, returnType, returnDefault)
+            ?? base.TranslateFirstOrDefault(source, predicate, returnType, returnDefault);
+
+    private ShapedQueryExpression? TranslateArrayFirst(
+        ShapedQueryExpression source, LambdaExpression? predicate, Type returnType, bool returnDefault)
+    {
+        if (predicate is null
+            || !TryGetUnnestArray(source, out var array)
+            || !IsUnnestInNaturalOrder(source, out _, out _)
+            || !TryTranslateArrayPredicate(source, predicate, out var lambda)
+            || array.TypeMapping is not ClickHouseArrayTypeMapping arrayMapping)
+        {
+            return null;
+        }
+
+        var sql = RelationalDependencies.SqlExpressionFactory;
+        var nullableResultType = returnType.IsValueType && Nullable.GetUnderlyingType(returnType) is null
+            ? typeof(Nullable<>).MakeGenericType(returnType)
+            : returnType;
+        var elementMapping = (RelationalTypeMapping?)arrayMapping.ElementTypeMapping
+            ?? RelationalDependencies.TypeMappingSource.FindMapping(nullableResultType);
+        if (elementMapping is null)
+        {
+            return null;
+        }
+
+        SqlExpression result = sql.Function(
+            returnDefault ? "arrayFirstOrNull" : "arrayFirst",
+            [lambda, array], nullable: true, [false, true], nullableResultType, elementMapping);
+        if (returnDefault && nullableResultType != returnType)
+        {
+            result = sql.Coalesce(
+                result,
+                sql.Constant(Activator.CreateInstance(returnType), nullableResultType, elementMapping));
+        }
+
+        var select = new SelectExpression(result, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+        Expression shaper = new ProjectionBindingExpression(select, new ProjectionMember(), nullableResultType);
+        if (nullableResultType != returnType)
+        {
+            shaper = Expression.Convert(shaper, returnType);
+        }
+
+        return source.Update(select, shaper).UpdateResultCardinality(
+            returnDefault ? ResultCardinality.SingleOrDefault : ResultCardinality.Single);
     }
 
     private sealed class ScalarSubqueryFinder : ExpressionVisitor
