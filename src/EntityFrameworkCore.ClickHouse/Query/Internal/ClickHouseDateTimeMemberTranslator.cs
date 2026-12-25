@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 namespace ClickHouse.EntityFrameworkCore.Query.Internal;
@@ -27,13 +26,13 @@ public class ClickHouseDateTimeMemberTranslator : IMemberTranslator
     private static readonly Dictionary<PropertyInfo, string> ClassMembers = new()
     {
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.UtcNow))!, "UTCTimestamp" },
-        { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Now))!, "now" },
         { typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Today))!, "today" }
     };
 
     private static readonly PropertyInfo Ticks = typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Ticks))!;
     private static readonly PropertyInfo Date = typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Date))!;
     private static readonly PropertyInfo TimeOfDay = typeof(DateTime).GetRuntimeProperty(nameof(DateTime.TimeOfDay))!;
+    private static readonly PropertyInfo Now = typeof(DateTime).GetRuntimeProperty(nameof(DateTime.Now))!;
 
     private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
 
@@ -113,7 +112,17 @@ public class ClickHouseDateTimeMemberTranslator : IMemberTranslator
                 argumentsPropagateNullability: [true, true],
                 returnType: typeof(TimeSpan));
         }
-        
+
+        if (member == Now)
+        {
+            return _sqlExpressionFactory.Function(
+                "now64",
+                [_sqlExpressionFactory.Constant((byte)7, typeof(byte))],
+                nullable: false,
+                argumentsPropagateNullability: [],
+                returnType);
+        }
+
         return null;
     }
 }
