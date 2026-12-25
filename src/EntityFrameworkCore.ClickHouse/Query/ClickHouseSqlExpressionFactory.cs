@@ -325,6 +325,17 @@ public class ClickHouseSqlExpressionFactory : SqlExpressionFactory
             typeMapping: GetDecimalTypaMapping(DecimalPrecision256, DecimalMaxScale256, scale));
     }
 
+    public SqlExpression DivideDecimal(SqlExpression x, SqlExpression y)
+    {
+        return Function(
+            name: "divideDecimal",
+            arguments: [x, y],
+            nullable: true,
+            argumentsPropagateNullability: [true, true],
+            returnType: typeof(decimal),
+            typeMapping: GetDecimalTypaMapping(DecimalPrecision256, DecimalMaxScale256, null));
+    }
+
     private RelationalTypeMapping? GetDecimalTypaMapping(byte precision, byte maxScale, SqlExpression scale)
     {
         if (scale is SqlConstantExpression { Value: byte scaleValue })
