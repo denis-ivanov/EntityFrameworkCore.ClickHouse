@@ -58,6 +58,7 @@ public static class ClickHouseServiceCollectionExtensions
             .TryAdd<ISqlExpressionFactory, ClickHouseSqlExpressionFactory>()
             .TryAdd<IRelationalParameterBasedSqlProcessorFactory, ClickHouseParameterBasedSqlProcessorFactory>()
             .TryAdd<IValueConverterSelector, ClickHouseValueConverterSelector>()
+            .TryAdd<IModificationCommandFactory, ClickHouseModificationCommandFactory>()
             .TryAddProviderSpecificServices(b => b.TryAddScoped<IClickHouseRelationalConnection, ClickHouseRelationalConnection>());
 
         builder.TryAddCoreServices();
