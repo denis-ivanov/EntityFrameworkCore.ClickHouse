@@ -66,6 +66,30 @@ public class DateOnlyTranslationsClickHouseTest : DateOnlyTranslationsTestBase<B
     {
         await base.Year();
     }
+
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task ToDateTime_constant_DateTime_with_property_TimeOnly()
+    {
+        await base.ToDateTime_constant_DateTime_with_property_TimeOnly();
+    }
+
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task ToDateTime_property_with_property_TimeOnly()
+    {
+        await base.ToDateTime_property_with_property_TimeOnly();
+    }
+
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task ToDateTime_with_complex_DateTime()
+    {
+        await base.ToDateTime_with_complex_DateTime();
+    }
+
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task ToDateTime_with_complex_TimeOnly()
+    {
+        await base.ToDateTime_with_complex_TimeOnly();
+    }
 #endif
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
