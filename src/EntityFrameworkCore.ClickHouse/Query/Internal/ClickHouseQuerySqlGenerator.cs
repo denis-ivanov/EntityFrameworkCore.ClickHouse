@@ -199,7 +199,8 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
             Sql.Append("JSONExtract(");
         }
 
-        bool nativeJson = string.Equals(jsonScalarExpression.Json.TypeMapping?.StoreType, "Json", StringComparison.OrdinalIgnoreCase);
+        bool nativeJson = string.Equals(jsonScalarExpression.Json.TypeMapping?.StoreType, "Json", StringComparison.OrdinalIgnoreCase)
+            && !IsRawJsonProjection(jsonScalarExpression.Json);
 
         if (nativeJson)
         {
@@ -245,6 +246,28 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
         }
 
         return jsonScalarExpression;
+    }
+
+    private bool IsRawJsonProjection(SqlExpression expression)
+    {
+        if (expression is not ColumnExpression column)
+        {
+            return false;
+        }
+
+        foreach (var select in _selectScopes)
+        {
+            if (select.Tables.OfType<SelectExpression>().Any(subquery =>
+                    subquery.Alias == column.TableAlias
+                    && subquery.Projection.Any(projection =>
+                        projection.Alias == column.Name
+                        && projection.Expression is SqlFunctionExpression { Name: "JSONExtractRaw" })))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected override Expression VisitSelect(SelectExpression selectExpression)
