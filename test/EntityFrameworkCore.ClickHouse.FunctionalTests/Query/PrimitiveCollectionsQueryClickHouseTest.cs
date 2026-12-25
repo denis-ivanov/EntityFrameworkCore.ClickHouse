@@ -496,6 +496,19 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Project_inline_collection();
     }
 
+    [Fact]
+    public virtual async Task Column_collection_Any_with_predicate()
+    {
+        await AssertQuery(ss => ss.Set<PrimitiveCollectionsEntity>().Where(c => c.Ints.Any(x => x > 100)));
+
+        AssertSql(
+            """
+            SELECT p."Id", p."Bool", p."Bools", p."DateTime", p."DateTimes", p."Enum", p."Enums", p."Int", p."Ints", p."NullableInt", p."NullableInts", p."NullableString", p."NullableStrings", p."NullableWrappedId", p."NullableWrappedIdWithNullableComparer", p."String", p."Strings", p."WrappedId"
+            FROM "PrimitiveCollectionsEntity" AS p
+            WHERE arrayExists((x) -> x > 100, p."Ints") = 1
+            """);
+    }
+
     public override async Task Parameter_collection_in_subquery_Union_another_parameter_collection_as_compiled_query()
     {
         var compiledQuery = EF.CompileQuery((PrimitiveCollectionsContext context, int[] ints1, int[] ints2)

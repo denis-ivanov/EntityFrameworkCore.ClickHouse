@@ -16,8 +16,7 @@ using System.Runtime.CompilerServices;
 
 namespace ClickHouse.EntityFrameworkCore.Query.Internal;
 
-public class ClickHouseQueryableMethodTranslatingExpressionVisitor
-    : RelationalQueryableMethodTranslatingExpressionVisitor
+public class ClickHouseQueryableMethodTranslatingExpressionVisitor : RelationalQueryableMethodTranslatingExpressionVisitor
 {
     internal const string JsonArrayOrdinal = "_ordinal";
     internal const string JsonArrayValue = "_json";
@@ -407,14 +406,29 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
 
     protected override ShapedQueryExpression? TranslateAny(ShapedQueryExpression source, LambdaExpression? predicate)
     {
-        if (predicate is null && TryGetUnnestArray(source, out var array))
+        if (TryGetUnnestArray(source, out var array))
         {
-            var notEmpty = RelationalDependencies.SqlExpressionFactory.Function(
-                "notEmpty", [array], nullable: true, [true], typeof(bool));
-            var select = new SelectExpression(notEmpty, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
-            return source.Update(
-                select,
-                Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(bool?)), typeof(bool)));
+            if (predicate is null)
+            {
+                var notEmpty = RelationalDependencies.SqlExpressionFactory.Function(
+                    "notEmpty", [array], nullable: true, [true], typeof(bool));
+                var select = new SelectExpression(notEmpty, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+                return source.Update(
+                    select,
+                    Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(bool?)), typeof(bool)));
+            }
+            else if (TryTranslateArrayPredicate(source, predicate, out var lambda))
+            {
+                var sql = RelationalDependencies.SqlExpressionFactory;
+                var exists = sql.Function(
+                    "arrayExists", [lambda, array], nullable: true, [false, true], typeof(byte));
+                var any = sql.Equal(exists, sql.Constant((byte)1));
+                var select = new SelectExpression(
+                    any, ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager);
+                return source.Update(
+                    select,
+                    Expression.Convert(new ProjectionBindingExpression(select, new ProjectionMember(), typeof(bool?)), typeof(bool)));
+            }
         }
 
         return base.TranslateAny(source, predicate);
@@ -641,17 +655,14 @@ public class ClickHouseQueryableMethodTranslatingExpressionVisitor
         return base.TranslateWhere(source, predicate);
     }
 
-    private bool TryTranslateArrayPredicate(
-        ShapedQueryExpression source, LambdaExpression predicate, [NotNullWhen(true)] out ClickHouseLambdaExpression? lambda)
+    private bool TryTranslateArrayPredicate(ShapedQueryExpression source, LambdaExpression predicate, [NotNullWhen(true)] out ClickHouseLambdaExpression? lambda)
     {
         if (source.QueryExpression is SelectExpression collection
             && TranslateLambdaExpression(source, predicate) is { } predicateBody
-            && collection.GetProjection(new ProjectionBindingExpression(collection, new ProjectionMember(), predicate.Parameters[0].Type))
-                is ColumnExpression column)
+            && collection.GetProjection(new ProjectionBindingExpression(collection, new ProjectionMember(), predicate.Parameters[0].Type)) is ColumnExpression column)
         {
             var aliasManager = ((RelationalQueryCompilationContext)QueryCompilationContext).SqlAliasManager;
-            var argument = new ClickHouseLambdaParameterExpression(
-                aliasManager.GenerateTableAlias("x"), column.Type, column.TypeMapping, column.IsNullable);
+            var argument = new ClickHouseLambdaParameterExpression(aliasManager.GenerateTableAlias("x"), column.Type, column.TypeMapping, column.IsNullable);
             var body = (SqlExpression)ReplacingExpressionVisitor.Replace(column, argument, predicateBody);
             lambda = new ClickHouseLambdaExpression([argument], body);
             return true;
