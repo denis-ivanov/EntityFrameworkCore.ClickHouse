@@ -2,8 +2,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
-using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -25,34 +23,4 @@ public class AdHocPrecompiledQueryClickHouseTest : AdHocPrecompiledQueryRelation
 
     protected override PrecompiledQueryTestHelpers PrecompiledQueryTestHelpers
         => ClickHousePrecompiledQueryTestHelpers.Instance;
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Index_no_evaluatability()
-    {
-        await base.Index_no_evaluatability();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task JsonScalar()
-    {
-        await base.JsonScalar();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Projecting_entity_with_property_requiring_converter_with_closure_works()
-    {
-        await base.Projecting_entity_with_property_requiring_converter_with_closure_works();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Index_with_captured_variable()
-    {
-        await base.Index_with_captured_variable();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Materialize_non_public()
-    {
-        await base.Materialize_non_public();
-    }
 }
