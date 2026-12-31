@@ -83,12 +83,20 @@ public class ClickHouseMigrationsSqlGenerator : MigrationsSqlGenerator
         {
             builder.Append(" DEFAULT ").Append(defaultValue);
         }
-        else if (operation.DefaultValue == null
-                 && IsValueGeneratedOnAdd(model, schema, table, name))
+        else if (operation.DefaultValue == null && IsValueGeneratedOnAdd(model, schema, table, name))
         {
-            builder.Append(" DEFAULT generateSerialID(")
-                .Append(_stringTypeMapping.GenerateSqlLiteral(table))
-                .Append(")");
+            var unwrappedType = operation.ClrType.UnwrapNullableType();
+
+            if (unwrappedType == typeof(Guid))
+            {
+                builder.Append(" DEFAULT generateUUIDv4()");
+            }
+            else if (unwrappedType.IsInteger())
+            {
+                builder.Append(" DEFAULT generateSerialID(")
+                    .Append(_stringTypeMapping.GenerateSqlLiteral(table))
+                    .Append(")");
+            }
         }
     }
 
