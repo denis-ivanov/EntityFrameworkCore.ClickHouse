@@ -83,7 +83,7 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
             ? Expression.Call(typeof(Enumerable), nameof(Enumerable.ToArray), [typeof(ITuple)], expression)
             : base.CustomizeDataReaderExpression(expression);
 
-    public bool TryGetEmptyFunction(object? value, [NotNullWhen(true)] out string functionName)
+    public bool TryGetEmptyFunction(object? value, [NotNullWhen(true)] out string? functionName)
     {
         if (!IsNullOrEmpty(value))
         {
@@ -163,8 +163,8 @@ public class ClickHouseArrayTypeMapping : RelationalTypeMapping
             return true;
         }
 
-        functionName = "empty";
-        return true;
+        functionName = null;
+        return false;
     }
 
     private static bool IsNullOrEmpty(object? value)
