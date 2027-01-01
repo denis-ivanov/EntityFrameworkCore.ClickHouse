@@ -1,4 +1,5 @@
-﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.BulkUpdates;
 using Microsoft.EntityFrameworkCore.TestUtilities;
@@ -122,4 +123,14 @@ public class NonSharedModelBulkUpdatesClickHouseTest : NonSharedModelBulkUpdates
     {
         await base.Update_with_alias_uniquification_in_setter_subquery(async);
     }
+    
+#if NET10_0    
+    protected override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        return base.AddOptions(builder)
+            .ConfigureWarnings(w => w
+                .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
+    }
+#endif
 }
