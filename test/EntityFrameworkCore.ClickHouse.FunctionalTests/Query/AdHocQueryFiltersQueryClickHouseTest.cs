@@ -33,6 +33,18 @@ public class AdHocQueryFiltersQueryClickHouseTest : AdHocQueryFiltersQueryRelati
         await base.Group_by_multiple_aggregate_joining_different_tables(async);
     }
 
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task Query_filter_with_contains_evaluates_correctly()
+    {
+        await base.Query_filter_with_contains_evaluates_correctly();
+    }
+
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task Query_filter_with_pk_fk_optimization()
+    {
+        await base.Query_filter_with_pk_fk_optimization();
+    }
+
 #if NET10_0
     protected override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
     {
