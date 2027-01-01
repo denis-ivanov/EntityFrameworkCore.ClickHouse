@@ -20,51 +20,9 @@ public class NorthwindBulkUpdatesClickHouseTest : NorthwindBulkUpdatesRelational
 #endif
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_FromSql_converted_to_subquery(bool async)
-    {
-        await base.Delete_FromSql_converted_to_subquery(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_non_entity_projection(bool async)
-    {
-        await base.Delete_non_entity_projection(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_non_entity_projection_2(bool async)
-    {
-        await base.Delete_non_entity_projection_2(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_non_entity_projection_3(bool async)
-    {
-        await base.Delete_non_entity_projection_3(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Update_FromSql_set_constant(bool async)
     {
         await base.Update_FromSql_set_constant(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Update_multiple_tables_throws(bool async)
-    {
-        await base.Update_multiple_tables_throws(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Update_unmapped_property_throws(bool async)
-    {
-        await base.Update_unmapped_property_throws(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Update_with_invalid_lambda_in_set_property_throws(bool async)
-    {
-        await base.Update_with_invalid_lambda_in_set_property_throws(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -80,12 +38,6 @@ public class NorthwindBulkUpdatesClickHouseTest : NorthwindBulkUpdatesRelational
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Update_without_property_to_set_throws(bool async)
-    {
-        await base.Update_without_property_to_set_throws(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Delete_Concat(bool async)
     {
         await base.Delete_Concat(async);
@@ -95,12 +47,6 @@ public class NorthwindBulkUpdatesClickHouseTest : NorthwindBulkUpdatesRelational
     public override async Task Delete_Except(bool async)
     {
         await base.Delete_Except(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_Intersect(bool async)
-    {
-        await base.Delete_Intersect(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -221,12 +167,6 @@ public class NorthwindBulkUpdatesClickHouseTest : NorthwindBulkUpdatesRelational
     public override async Task Delete_Where_Skip_Take_Skip_Take_causing_subquery(bool async)
     {
         await base.Delete_Where_Skip_Take_Skip_Take_causing_subquery(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_Where_using_navigation(bool async)
-    {
-        await base.Delete_Where_using_navigation(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]

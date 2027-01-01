@@ -18,27 +18,9 @@ public class TPTFiltersInheritanceBulkUpdatesClickHouseTest : TPTFiltersInherita
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Update_where_keyless_entity_mapped_to_sql_query(bool async)
-    {
-        await base.Update_where_keyless_entity_mapped_to_sql_query(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_where_keyless_entity_mapped_to_sql_query(bool async)
-    {
-        await base.Delete_where_keyless_entity_mapped_to_sql_query(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Delete_where_using_hierarchy(bool async)
     {
         await base.Delete_where_using_hierarchy(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_where_hierarchy(bool async)
-    {
-        await base.Delete_where_hierarchy(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -48,27 +30,9 @@ public class TPTFiltersInheritanceBulkUpdatesClickHouseTest : TPTFiltersInherita
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Update_base_and_derived_types(bool async)
-    {
-        await base.Update_base_and_derived_types(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Update_base_property_on_derived_type(bool async)
     {
         await base.Update_base_property_on_derived_type(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_where_hierarchy_derived(bool async)
-    {
-        await base.Delete_where_hierarchy_derived(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_GroupBy_Where_Select_First_3(bool async)
-    {
-        await base.Delete_GroupBy_Where_Select_First_3(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -93,12 +57,6 @@ public class TPTFiltersInheritanceBulkUpdatesClickHouseTest : TPTFiltersInherita
     public override async Task Delete_where_using_hierarchy_derived(bool async)
     {
         await base.Delete_where_using_hierarchy_derived(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_where_hierarchy_subquery(bool async)
-    {
-        await base.Delete_where_hierarchy_subquery(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]

@@ -46,12 +46,6 @@ public class NonSharedModelBulkUpdatesClickHouseTest : NonSharedModelBulkUpdates
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_aggregate_root_when_table_sharing_with_non_owned_throws(bool async)
-    {
-        await base.Delete_aggregate_root_when_table_sharing_with_non_owned_throws(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Update_main_table_in_entity_with_entity_splitting(bool async)
     {
         await base.Update_main_table_in_entity_with_entity_splitting(async);

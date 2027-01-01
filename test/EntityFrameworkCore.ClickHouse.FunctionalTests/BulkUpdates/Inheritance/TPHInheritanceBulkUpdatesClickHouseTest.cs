@@ -14,12 +14,6 @@ public class TPHInheritanceBulkUpdatesClickHouseTest : TPHInheritanceBulkUpdates
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_where_keyless_entity_mapped_to_sql_query(bool async)
-    {
-        await base.Delete_where_keyless_entity_mapped_to_sql_query(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Update_where_using_hierarchy(bool async)
     {
         await base.Update_where_using_hierarchy(async);
@@ -83,12 +77,6 @@ public class TPHInheritanceBulkUpdatesClickHouseTest : TPHInheritanceBulkUpdates
     public override async Task Delete_where_hierarchy_derived(bool async)
     {
         await base.Delete_where_hierarchy_derived(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Update_where_keyless_entity_mapped_to_sql_query(bool async)
-    {
-        await base.Update_where_keyless_entity_mapped_to_sql_query(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]

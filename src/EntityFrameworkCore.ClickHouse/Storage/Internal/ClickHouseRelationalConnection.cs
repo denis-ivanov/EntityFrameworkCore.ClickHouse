@@ -3,10 +3,7 @@ using ClickHouse.EntityFrameworkCore.Extensions;
 using ClickHouse.EntityFrameworkCore.Infrastructure.Internal;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using System.Data;
 using System.Data.Common;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace ClickHouse.EntityFrameworkCore.Storage.Internal;
 
@@ -40,26 +37,5 @@ public class ClickHouseRelationalConnection : RelationalConnection, IClickHouseR
             .Options;
 
         return new ClickHouseRelationalConnection(Dependencies with { ContextOptions = contextOptions });
-    }
-
-    public override IDbContextTransaction BeginTransaction(IsolationLevel isolationLevel)
-    {
-        return new ClickHouseTransaction();
-    }
-
-    public override IDbContextTransaction BeginTransaction()
-    {
-        return BeginTransaction(IsolationLevel.Unspecified);
-    }
-
-    public override async Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = new CancellationToken())
-    {
-        return await BeginTransactionAsync(IsolationLevel.Unspecified, cancellationToken);
-    }
-
-    public override Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel,
-        CancellationToken cancellationToken = new CancellationToken())
-    {
-        return Task.FromResult<IDbContextTransaction>(new ClickHouseTransaction());
     }
 }
