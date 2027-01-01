@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore.Query.Translations.Operators;
-using System.Threading.Tasks;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query.Translations.Operators;
 
@@ -11,24 +10,4 @@ public class LogicalOperatorTranslationsClickHouseTest : LogicalOperatorTranslat
         Fixture.TestSqlLoggerFactory.Clear();
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
     }
-
-#if NET10_0
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task And() => base.And();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Or() => base.Or();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Not() => base.Not();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task And_with_bool_property() => base.And_with_bool_property();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Or_with_bool_property() => base.Or_with_bool_property();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Not_with_bool_property() => base.Not_with_bool_property();
-#endif
 }

@@ -1,5 +1,4 @@
-﻿#if NET11_0_OR_GREATER
-using Microsoft.EntityFrameworkCore.Query.Translations;
+﻿using Microsoft.EntityFrameworkCore.Query.Translations;
 using System.Threading.Tasks;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query.Translations;
@@ -18,5 +17,12 @@ public class StringTranslationsClickHouseTest : StringTranslationsRelationalTest
     {
         await base.Join_non_aggregate();
     }
-}
+
+#if NET10_0
+    [ConditionalFact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task IsNullOrEmpty()
+    {
+        await base.IsNullOrEmpty();
+    }
 #endif
+}

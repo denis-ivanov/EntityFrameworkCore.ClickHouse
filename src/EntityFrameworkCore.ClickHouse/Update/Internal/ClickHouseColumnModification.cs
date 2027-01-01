@@ -16,7 +16,7 @@ public class ClickHouseColumnModification : ColumnModification
         {
             if (TypeMapping is ClickHouseArrayTypeMapping arrayTypeMapping)
             {
-                return !arrayTypeMapping.TryGetEmptyFunction(Value, out string _);
+                return base.UseParameter && !arrayTypeMapping.TryGetEmptyFunction(Value, out _);
             }
 
             return base.UseParameter;

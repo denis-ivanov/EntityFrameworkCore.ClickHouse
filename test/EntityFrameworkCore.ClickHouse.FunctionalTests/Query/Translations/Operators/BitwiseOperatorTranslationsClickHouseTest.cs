@@ -35,27 +35,4 @@ public class BitwiseOperatorTranslationsClickHouseTest : BitwiseOperatorTranslat
 
     [Fact(Skip = ClickHouseSkipReasons.Tbd)]
     public override Task Xor_over_boolean() => base.Xor_over_boolean();
-
-#if NET10_0
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task And_over_boolean() => base.And_over_boolean();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Or_over_boolean() => base.Or_over_boolean();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task And_or_over_boolean() => base.And_or_over_boolean();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task And_with_logical_and() => base.And_with_logical_and();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task And_with_logical_or() => base.And_with_logical_or();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Or_with_logical_and() => base.Or_with_logical_and();
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override Task Or_with_logical_or() => base.Or_with_logical_or();
-#endif
 }
