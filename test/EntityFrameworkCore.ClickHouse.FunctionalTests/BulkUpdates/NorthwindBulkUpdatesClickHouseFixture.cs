@@ -1,4 +1,5 @@
-﻿using ClickHouse.EntityFrameworkCore.Extensions;
+﻿using ClickHouse.EntityFrameworkCore.Diagnostics;
+using ClickHouse.EntityFrameworkCore.Extensions;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestModels.Northwind;
 using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
@@ -27,5 +28,13 @@ public class NorthwindBulkUpdatesClickHouseFixture<TModelCustomizer> : Northwind
         {
             mutableEntityType.SetMergeTreeTableEngine().SetOrderBy(["tuple()"]);
         }
+    }
+    
+    public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+    {
+        return base.AddOptions(builder)
+            .ConfigureWarnings(w => w
+                .Ignore(ClickHouseEventId.ForeignKeyCreationIgnored)
+                .Ignore(ClickHouseEventId.ForeignKeyRemovalIgnored));
     }
 }
