@@ -328,20 +328,34 @@ public partial class ClickHouseQuerySqlGenerator : QuerySqlGenerator
                 [
                     { Expression: SqlFunctionExpression { Name: "COUNT", Arguments: [SqlFragmentExpression { Sql: "*" }] } } countProjection
                 ],
-                Tables:
-                [
-                    ValuesExpression valueTable,
-                    InnerJoinExpression
-                    {
-                        Table: ClickHouseUnnestExpression arrayTable,
-                        JoinPredicate: SqlBinaryExpression
-                        {
-                            OperatorType: ExpressionType.Equal,
-                            Left: ColumnExpression left,
-                            Right: ColumnExpression right
-                        }
-                    }
-                ]
+                Tables: [_, _]
+            })
+        {
+            return null;
+        }
+
+        (ValuesExpression? Values, ClickHouseUnnestExpression? Unnest, SqlBinaryExpression? Predicate) join = select.Tables switch
+        {
+            [ValuesExpression values, InnerJoinExpression
+            {
+                Table: ClickHouseUnnestExpression unnest,
+                JoinPredicate: SqlBinaryExpression predicate
+            }] => (values, unnest, predicate),
+            [ClickHouseUnnestExpression unnest, InnerJoinExpression
+            {
+                Table: ValuesExpression values,
+                JoinPredicate: SqlBinaryExpression predicate
+            }] => (values, unnest, predicate),
+            _ => (null, null, null)
+        };
+
+        if (join.Values is not { } valueTable
+            || join.Unnest is not { } arrayTable
+            || join.Predicate is not
+            {
+                OperatorType: ExpressionType.Equal,
+                Left: ColumnExpression left,
+                Right: ColumnExpression right
             }
             || !TableReferenceVisitor.IsCorrelated(arrayTable))
         {

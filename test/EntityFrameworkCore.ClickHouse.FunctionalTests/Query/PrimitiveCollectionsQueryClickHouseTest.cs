@@ -222,12 +222,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
         await base.Column_collection_equality_parameter_collection();
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_in_subquery_Union_parameter_collection()
-    {
-        await base.Column_collection_in_subquery_Union_parameter_collection();
-    }
-
     [Fact]
     public override async Task Column_collection_Length()
     {
@@ -268,12 +262,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             FROM "PrimitiveCollectionsEntity" AS p
             WHERE length(arrayUnion(p."Ints", {ints:Array(Int32)})) = 2
             """);
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_Join_parameter_collection()
-    {
-        await base.Column_collection_Join_parameter_collection();
     }
 
     [Fact]
@@ -336,34 +324,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             """);
     }
 
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_of_enums_Contains()
-    {
-        await base.Parameter_collection_of_enums_Contains();
-    }
-
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_Count_with_column_predicate_with_EF_Constant()
-    {
-        await base.Parameter_collection_Count_with_column_predicate_with_EF_Constant();
-    }
-
-#if NET10_0
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_Count_with_huge_number_of_values_over_2_operations_same_parameter_different_type_mapping()
-    {
-        await base.Parameter_collection_Count_with_huge_number_of_values_over_2_operations_same_parameter_different_type_mapping();
-    }
-#endif
-
-#if NET10_0
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Parameter_collection_of_ints_Contains_int_with_huge_number_of_values_over_2_operations_same_parameter_different_type_mapping()
-    {
-        await base.Parameter_collection_of_ints_Contains_int_with_huge_number_of_values_over_2_operations_same_parameter_different_type_mapping();
-    }
-#endif
-
     [Fact]
     public override async Task Column_collection_of_ints_Contains()
     {
@@ -389,14 +349,6 @@ public class PrimitiveCollectionsQueryClickHouseTest : PrimitiveCollectionsQuery
             WHERE has(p."NullableInts", 10) = 1
             """);
     }
-
-#if NET10_0
-    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Column_collection_of_strings_contains_null()
-    {
-        await base.Column_collection_of_strings_contains_null();
-    }
-#endif
 
     [Fact]
     public override async Task Column_collection_of_bools_Contains()
