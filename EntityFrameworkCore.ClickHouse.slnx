@@ -5,6 +5,7 @@
     <File Path="keeper.xml" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/EntityFrameworkCore.ClickHouse.NTS/EntityFrameworkCore.ClickHouse.NTS.csproj" />
     <Project Path="src/EntityFrameworkCore.ClickHouse/EntityFrameworkCore.ClickHouse.csproj" />
   </Folder>
   <Folder Name="/test/">
