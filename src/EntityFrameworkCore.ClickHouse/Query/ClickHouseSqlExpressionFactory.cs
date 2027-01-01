@@ -1,4 +1,5 @@
-﻿using ClickHouse.EntityFrameworkCore.Query.Expressions;
+﻿using ClickHouse.EntityFrameworkCore.Extensions;
+using ClickHouse.EntityFrameworkCore.Query.Expressions;
 using ClickHouse.EntityFrameworkCore.Query.Expressions.Internal;
 using ClickHouse.EntityFrameworkCore.Storage.Internal.Mapping;
 using Microsoft.EntityFrameworkCore.Query;
@@ -1473,6 +1474,21 @@ public class ClickHouseSqlExpressionFactory : SqlExpressionFactory
     }
 
     #endregion
+
+    public SqlExpression IfNull(SqlExpression x, SqlExpression alt)
+    {
+        var xNullable = x.IsNullable();
+        var altNullable = alt.IsNullable();
+        var nullable = xNullable || altNullable;
+
+        return Function(
+            name: "ifNull",
+            arguments: [x, alt],
+            argumentsPropagateNullability: [xNullable, altNullable],
+            nullable: nullable,
+            returnType: x.Type,
+            typeMapping: ExpressionExtensions.InferTypeMapping(x, alt));
+    }
 
     private SqlExpression ApplyTypeMappingOnRowValue(
         ClickHouseRowValueExpression rowValueExpression,

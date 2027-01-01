@@ -1,4 +1,5 @@
-﻿using ClickHouse.EntityFrameworkCore.Query.Expressions;
+﻿using ClickHouse.EntityFrameworkCore.Extensions;
+using ClickHouse.EntityFrameworkCore.Query.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Query;
@@ -122,9 +123,9 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
 
     private readonly ClickHouseSqlExpressionFactory _sqlExpressionFactory;
 
-    public ClickHouseStringTranslator([NotNull]ISqlExpressionFactory sqlExpressionFactory)
+    public ClickHouseStringTranslator(ClickHouseSqlExpressionFactory sqlExpressionFactory)
     {
-        _sqlExpressionFactory = (ClickHouseSqlExpressionFactory)sqlExpressionFactory;
+        _sqlExpressionFactory = sqlExpressionFactory;
     }
 
     public SqlExpression? Translate(SqlExpression? instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
@@ -231,22 +232,49 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
 
         if (StartsWith.Equals(method) || StartsWithChar.Equals(method))
         {
-            return _sqlExpressionFactory.Function(
-                name: "startsWith",
+            var prefix = arguments[0];
+            var stringNullable = instance!.IsNullable();
+            var prefixNullable = prefix.IsNullable();
+            var nullable = stringNullable || prefixNullable;
+            
+            var startsWithFunction = _sqlExpressionFactory.Function(
+                name: "startsWithUTF8",
                 arguments: arguments.Prepend(instance!),
                 nullable: true,
                 argumentsPropagateNullability: Enumerable.Repeat(true, arguments.Count + 1),
                 returnType: method.ReturnType);
+
+            if (!nullable)
+            {
+                return startsWithFunction;
+            }
+
+            var falseConstant = _sqlExpressionFactory.Constant(false, typeof(bool));
+            return _sqlExpressionFactory.IfNull(startsWithFunction, falseConstant);
         }
 
         if (EndsWith.Equals(method) || EndsWithChar.Equals(method))
         {
-            return _sqlExpressionFactory.Function(
-                name: "endsWith",
-                arguments: arguments.Prepend(instance!),
-                nullable: true,
-                argumentsPropagateNullability: Enumerable.Repeat(true, arguments.Count + 1),
+            var suffix = arguments[0];
+            var stringNullable = instance!.IsNullable();
+            var suffixNullable = suffix.IsNullable();
+            var nullable = stringNullable || suffixNullable;
+
+            var endsWithFunction = _sqlExpressionFactory.Function(
+                name: "endsWithUTF8",
+                arguments: [instance!, suffix],
+                nullable: nullable,
+                argumentsPropagateNullability: [stringNullable, suffixNullable],
                 returnType: method.ReturnType);
+
+            if (!nullable)
+            {
+                return endsWithFunction;
+            }
+
+            var falseConstant = _sqlExpressionFactory.Constant(false, typeof(bool));
+
+            return _sqlExpressionFactory.IfNull(endsWithFunction, falseConstant);
         }
 
         if (Contains.Equals(method) || ContainsChar.Equals(method))
@@ -255,7 +283,7 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
                 _sqlExpressionFactory.Function(
                     name: "positionUTF8",
                     arguments: arguments.Prepend(instance!),
-                    nullable: false,
+                    nullable: true,
                     argumentsPropagateNullability: Enumerable.Repeat(true, arguments.Count + 1),
                     returnType: typeof(int)),
                 _sqlExpressionFactory.Constant(0));
@@ -274,32 +302,66 @@ public class ClickHouseStringTranslator : IMethodCallTranslator, IMemberTranslat
         if (FirstOrDefaultWithoutArgs.Equals(method))
         {
             var argument = arguments[0];
-
-            return _sqlExpressionFactory.Function(
+            var length = _sqlExpressionFactory.Function(
+                "lengthUTF8",
+                [argument],
+                nullable: true,
+                argumentsPropagateNullability: [true],
+                returnType: typeof(int));
+            var firstCharacter = _sqlExpressionFactory.Function(
                 "substring",
                 [argument, _sqlExpressionFactory.Constant(1), _sqlExpressionFactory.Constant(1)],
                 nullable: true,
-                argumentsPropagateNullability: [true, true, true],
+                argumentsPropagateNullability: [true, false, false],
+                method.ReturnType);
+
+            return _sqlExpressionFactory.Function(
+                "if",
+                [
+                    _sqlExpressionFactory.Equal(length, _sqlExpressionFactory.Constant(0)),
+                    _sqlExpressionFactory.Function(
+                        "char",
+                        [_sqlExpressionFactory.Constant(0)],
+                        nullable: false,
+                        argumentsPropagateNullability: [false],
+                        method.ReturnType),
+                    firstCharacter
+                ],
+                nullable: true,
+                argumentsPropagateNullability: [true, false, true],
                 method.ReturnType);
         }
 
         if (LastOrDefaultWithoutArgs.Equals(method))
         {
             var argument = arguments[0];
-            return _sqlExpressionFactory.Function(
+            var length = _sqlExpressionFactory.Function(
+                "lengthUTF8",
+                [argument],
+                nullable: true,
+                argumentsPropagateNullability: [true],
+                typeof(int));
+            var lastCharacter = _sqlExpressionFactory.Function(
                 "substring",
+                [argument, length, _sqlExpressionFactory.Constant(1)],
+                nullable: true,
+                argumentsPropagateNullability: [true, true, false],
+                method.ReturnType);
+
+            return _sqlExpressionFactory.Function(
+                "if",
                 [
-                    argument,
+                    _sqlExpressionFactory.Equal(length, _sqlExpressionFactory.Constant(0)),
                     _sqlExpressionFactory.Function(
-                        "lengthUTF8",
-                        [argument],
-                        nullable: true,
-                        argumentsPropagateNullability: [true],
-                        typeof(int)),
-                    _sqlExpressionFactory.Constant(1)
+                        "char",
+                        [_sqlExpressionFactory.Constant(0)],
+                        nullable: false,
+                        argumentsPropagateNullability: [false],
+                        method.ReturnType),
+                    lastCharacter
                 ],
                 nullable: true,
-                argumentsPropagateNullability: [true, true, true],
+                argumentsPropagateNullability: [true, false, true],
                 method.ReturnType);
         }
 

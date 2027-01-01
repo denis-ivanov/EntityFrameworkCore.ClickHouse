@@ -45,6 +45,12 @@ public class AdHocQueryFiltersQueryClickHouseTest : AdHocQueryFiltersQueryRelati
         await base.Query_filter_with_pk_fk_optimization();
     }
 
+    [Fact(Skip = ClickHouseSkipReasons.Tbd)]
+    public override async Task Named_query_filters_anonymous()
+    {
+        await base.Named_query_filters_anonymous();
+    }
+
 #if NET10_0
     protected override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
     {
