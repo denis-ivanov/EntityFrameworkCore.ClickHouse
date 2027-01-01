@@ -47,12 +47,6 @@ public class SqlQueryClickHouseTest : SqlQueryTestBase<NorthwindQueryClickHouseF
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQueryRaw_queryable_composed_compiled_with_nameless_DbParameter(bool async)
-    {
-        await base.SqlQueryRaw_queryable_composed_compiled_with_nameless_DbParameter(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task SqlQueryRaw_queryable_multiple_composed(bool async)
     {
         await base.SqlQueryRaw_queryable_multiple_composed(async);
@@ -71,30 +65,6 @@ public class SqlQueryClickHouseTest : SqlQueryTestBase<NorthwindQueryClickHouseF
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQueryRaw_queryable_with_parameters(bool async)
-    {
-        await base.SqlQueryRaw_queryable_with_parameters(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQueryRaw_queryable_with_parameters_inline(bool async)
-    {
-        await base.SqlQueryRaw_queryable_with_parameters_inline(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQuery_queryable_with_parameters_interpolated(bool async)
-    {
-        await base.SqlQuery_queryable_with_parameters_interpolated(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQuery_queryable_with_parameters_inline_interpolated(bool async)
-    {
-        await base.SqlQuery_queryable_with_parameters_inline_interpolated(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task SqlQuery_queryable_multiple_composed_with_parameters_and_closure_parameters_interpolated(bool async)
     {
         await base.SqlQuery_queryable_multiple_composed_with_parameters_and_closure_parameters_interpolated(async);
@@ -106,66 +76,10 @@ public class SqlQueryClickHouseTest : SqlQueryTestBase<NorthwindQueryClickHouseF
         await base.SqlQueryRaw_queryable_with_null_parameter(async);
     }
 
-#if NET10_0
-    [ConditionalTheory(Skip = ClickHouseSkipReasons.Tbd)]
-#else
-#pragma warning disable xUnit1028 // The EF Core specification method returns a value used by other tests.
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-#endif
-    public override async Task<string> SqlQueryRaw_queryable_with_parameters_and_closure(bool async)
-    {
-        return await base.SqlQueryRaw_queryable_with_parameters_and_closure(async);
-    }
-#if NET11_0_OR_GREATER
-#pragma warning restore xUnit1028
-#endif
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQueryRaw_queryable_with_parameters_cache_key_includes_parameters(bool async)
-    {
-        await base.SqlQueryRaw_queryable_with_parameters_cache_key_includes_parameters(async);
-    }
-
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task SqlQueryRaw_queryable_simple_projection_composed(bool async)
     {
         await base.SqlQueryRaw_queryable_simple_projection_composed(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQueryRaw_with_dbParameter(bool async)
-    {
-        await base.SqlQueryRaw_with_dbParameter(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQueryRaw_with_dbParameter_mixed(bool async)
-    {
-        await base.SqlQueryRaw_with_dbParameter_mixed(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQueryRaw_with_db_parameters_called_multiple_times(bool async)
-    {
-        await base.SqlQueryRaw_with_db_parameters_called_multiple_times(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQuery_with_inlined_db_parameter(bool async)
-    {
-        await base.SqlQuery_with_inlined_db_parameter(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQuery_with_inlined_db_parameter_without_name_prefix(bool async)
-    {
-        await base.SqlQuery_with_inlined_db_parameter_without_name_prefix(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SqlQuery_parameterization_issue_12213(bool async)
-    {
-        await base.SqlQuery_parameterization_issue_12213(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
