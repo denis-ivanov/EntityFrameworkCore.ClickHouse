@@ -69,13 +69,6 @@ public class NorthwindWhereQueryClickHouseTest : NorthwindWhereQueryRelationalTe
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     [MemberData(nameof(IsAsyncData))]
-    public override Task Where_Queryable_AsEnumerable_Count(bool async)
-    {
-        return base.Where_Queryable_AsEnumerable_Count(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
     public override Task Where_Queryable_ToArray_Contains(bool async)
     {
         return base.Where_Queryable_ToArray_Contains(async);
@@ -83,37 +76,9 @@ public class NorthwindWhereQueryClickHouseTest : NorthwindWhereQueryRelationalTe
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     [MemberData(nameof(IsAsyncData))]
-    public override Task Where_Queryable_ToArray_Count(bool async)
-    {
-        return base.Where_Queryable_ToArray_Count(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_Queryable_ToArray_Length_member(bool async)
-    {
-        return base.Where_Queryable_ToArray_Length_member(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
     public override Task Where_Queryable_ToList_Contains(bool async)
     {
         return base.Where_Queryable_ToList_Contains(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_Queryable_ToList_Count(bool async)
-    {
-        return base.Where_Queryable_ToList_Count(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    [MemberData(nameof(IsAsyncData))]
-    public override Task Where_Queryable_ToList_Count_member(bool async)
-    {
-        return base.Where_Queryable_ToList_Count_member(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]

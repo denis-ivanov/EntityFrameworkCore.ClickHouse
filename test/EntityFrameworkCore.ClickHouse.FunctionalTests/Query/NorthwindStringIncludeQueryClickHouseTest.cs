@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using System.Threading.Tasks;
-using Xunit;
 
 namespace EntityFrameworkCore.ClickHouse.FunctionalTests.Query;
 
@@ -12,18 +11,6 @@ public class NorthwindStringIncludeQueryClickHouseTest : NorthwindStringIncludeQ
     {
         Fixture.TestSqlLoggerFactory.Clear();
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Include_collection_order_by_collection_column(bool async)
-    {
-        await base.Include_collection_order_by_collection_column(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Include_collection_order_by_subquery(bool async)
-    {
-        await base.Include_collection_order_by_subquery(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -99,45 +86,9 @@ public class NorthwindStringIncludeQueryClickHouseTest : NorthwindStringIncludeQ
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Include_empty_reference_sets_IsLoaded(bool async)
-    {
-        await base.Include_empty_reference_sets_IsLoaded(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Include_in_let_followed_by_FirstOrDefault(bool async)
-    {
-        await base.Include_in_let_followed_by_FirstOrDefault(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Include_is_not_ignored_when_projection_contains_client_method_and_complex_expression(bool async)
     {
         await base.Include_is_not_ignored_when_projection_contains_client_method_and_complex_expression(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Include_reference_Join_GroupBy_Select(bool async)
-    {
-        await base.Include_reference_Join_GroupBy_Select(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Join_Include_collection_GroupBy_Select(bool async)
-    {
-        await base.Join_Include_collection_GroupBy_Select(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Include_reference_SelectMany_GroupBy_Select(bool async)
-    {
-        await base.Include_reference_SelectMany_GroupBy_Select(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Join_Include_reference_GroupBy_Select(bool async)
-    {
-        await base.Join_Include_reference_GroupBy_Select(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
@@ -162,18 +113,6 @@ public class NorthwindStringIncludeQueryClickHouseTest : NorthwindStringIncludeQ
     public override async Task Repro9735(bool async)
     {
         await base.Repro9735(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SelectMany_Include_collection_GroupBy_Select(bool async)
-    {
-        await base.SelectMany_Include_collection_GroupBy_Select(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task SelectMany_Include_reference_GroupBy_Select(bool async)
-    {
-        await base.SelectMany_Include_reference_GroupBy_Select(async);
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
