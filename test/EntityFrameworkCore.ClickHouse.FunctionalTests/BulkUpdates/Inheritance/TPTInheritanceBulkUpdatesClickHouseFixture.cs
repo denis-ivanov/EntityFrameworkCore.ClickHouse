@@ -1,4 +1,6 @@
-﻿using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+﻿using ClickHouse.EntityFrameworkCore.Extensions;
+using EntityFrameworkCore.ClickHouse.FunctionalTests.TestUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.BulkUpdates;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 #if NET11_0_OR_GREATER
@@ -11,4 +13,14 @@ public class TPTInheritanceBulkUpdatesClickHouseFixture : TPTInheritanceBulkUpda
 {
     protected override ITestStoreFactory TestStoreFactory
         => ClickHouseTestStoreFactory.Instance;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder, DbContext context)
+    {
+        base.OnModelCreating(modelBuilder, context);
+        
+        foreach (var mutableEntityType in modelBuilder.Model.GetEntityTypes())
+        {
+            mutableEntityType.SetMergeTreeTableEngine().SetOrderBy(["tuple()"]);
+        }
+    }
 }

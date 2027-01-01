@@ -14,18 +14,6 @@ public class TPHFiltersInheritanceBulkUpdatesClickHouseTest : FiltersInheritance
     }
 
     [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Delete_where_keyless_entity_mapped_to_sql_query(bool async)
-    {
-        await base.Delete_where_keyless_entity_mapped_to_sql_query(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
-    public override async Task Update_where_keyless_entity_mapped_to_sql_query(bool async)
-    {
-        await base.Update_where_keyless_entity_mapped_to_sql_query(async);
-    }
-
-    [Theory(Skip = ClickHouseSkipReasons.Tbd)]
     public override async Task Delete_GroupBy_Where_Select_First_3(bool async)
     {
         await base.Delete_GroupBy_Where_Select_First_3(async);
